@@ -1,0 +1,328 @@
+"""Network-free checks. Create only disposable audio and metadata in temporary projects."""
+
+import base64
+import csv
+import os
+import shutil
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+
+from studio import assets, plan, sound
+from studio.export import captions, chapters
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def tone(seconds, freq=310, peak=0.11):
+    t = np.arange(round(sound.RATE * seconds)) / sound.RATE
+    return (np.sin(2 * np.pi * freq * t) * peak).astype("f")
+
+
+class Project(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name) / "test"
+        shutil.copytree(REPO / "examples/harbour", self.root)
+        for d in ["voice", "audio", "out", "shots", "icons"]:
+            (self.root / d).mkdir(exist_ok=True)
+        net = mock.patch(
+            "studio.assets.post", side_effect=AssertionError("Unexpected network call")
+        )
+        self.post = net.start()
+        self.addCleanup(net.stop)
+
+    def put(self, key, obj):
+        plan.save(self.root / (key + ".json"), obj)
+
+    def get(self, key):
+        return plan.read(self.root, key)
+
+    def audio(self):
+        for s in self.get("film")["sections"]:
+            sound.wav(assets.voice_file(self.root, s), tone(s["end"] - s["start"]))
+        for name in ("music", "sfx"):
+            cues = self.get(name)
+            for i, r in enumerate(cues):
+                if "file" not in r:
+                    continue
+                r.update(source="Test signal", license="Local test", review="Test fixture only")
+                sound.wav(
+                    self.root / r["file"],
+                    tone(r["end"] - r["start"], 150 + 40 * i, 0.015 if i else 0.7),
+                )
+            self.put(name, cues)
+
+
+class Planning(Project):
+    def test_role_files(self):
+        expected = {
+            "researcher",
+            "story_editor",
+            "narrator",
+            "music_marker",
+            "sfx_marker",
+            "technique_marker",
+            "icon_artist",
+            "motion_2d",
+            "motion_3d",
+            "footage_assignator",
+            "finishing_editor",
+        }
+        files = list((REPO / ".codex/agents").glob("*.toml"))
+        self.assertEqual({p.stem for p in files}, expected)
+        for p in files:
+            role = tomllib.loads(p.read_text())
+            self.assertEqual(role["name"], p.stem)
+            self.assertTrue(role["description"] and role["developer_instructions"])
+
+    def test_text_only_example_and_briefs(self):
+        self.assertAlmostEqual(plan.validate(self.root), 29 / 30)
+        plan.briefs(self.root)
+        with (self.root / "out/music.csv").open(encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 3)
+        self.assertIn("ticket", rows[0]["Narration"])
+        self.assertIn("pixabay.com/music/search/", rows[0]["Pixabay search"])
+        self.assertEqual(rows[0]["Source out s"], "19")
+        self.assertEqual(rows[2]["Pixabay search"], "")
+        self.assertIn("pixabay.com/sound-effects/search/", (self.root / "out/sfx.csv").read_text())
+
+    def test_unlicensed_cue_cannot_be_sealed(self):
+        with self.assertRaisesRegex(ValueError, "source"):
+            plan.seal(self.root, "music")
+
+    def test_accidental_gap_or_long_crossfade(self):
+        cues = self.get("music")
+        for start in [20, 15]:
+            cues[1]["start"] = start
+            self.put("music", cues)
+            with self.assertRaisesRegex(ValueError, "Gap|crossfade"):
+                plan.validate(self.root)
+
+    def test_long_or_excessive_rests_rejected(self):
+        cues = self.get("music")
+        for end, reason in [(24, "five seconds"), (26, "90 percent")]:
+            cues[1]["end"] = end
+            cues[2]["start"] = end
+            self.put("music", cues)
+            with self.assertRaisesRegex(ValueError, reason):
+                plan.validate(self.root)
+
+    def test_music_exception_has_to_be_specific_and_time_limited(self):
+        cues = self.get("music")
+        for kind in [
+            "guitar",
+            "dramatic orchestra",
+            "loud trailer",
+            "brass fanfare",
+            "heavy drums",
+        ]:
+            cues[0]["instrumentation"] = kind
+            self.put("music", cues)
+            with self.assertRaisesRegex(ValueError, "exception"):
+                plan.validate(self.root)
+        cues[0]["exception"] = "On-screen action rises and stops at the cut."
+        self.put("music", cues)
+        f = self.get("film")
+        f["sections"][0]["intensity"] = "action"
+        self.put("film", f)
+        with self.assertRaisesRegex(ValueError, "outside action"):
+            plan.validate(self.root)
+        f["sections"][1]["intensity"] = "climax"
+        self.put("film", f)
+        plan.validate(self.root)
+
+    def test_wrong_sfx_reference(self):
+        fx = self.get("sfx")
+        fx[0]["music"] = "M02"
+        self.put("sfx", fx)
+        with self.assertRaisesRegex(ValueError, "Wrong music"):
+            plan.validate(self.root)
+
+    def test_visual_timeline_and_disclosure(self):
+        shots = self.get("techniques")
+        shots[0].pop("disclosure")
+        self.put("techniques", shots)
+        with self.assertRaisesRegex(ValueError, "disclosure"):
+            plan.validate(self.root)
+        shots[0].update(disclosure="Reconstruction", end=9)
+        self.put("techniques", shots)
+        with self.assertRaisesRegex(ValueError, "Gap"):
+            plan.validate(self.root)
+
+    def test_path_traversal(self):
+        with self.assertRaisesRegex(ValueError, "outside"):
+            plan.local(self.root, "../something")
+
+    def test_draft_captions_and_chapters(self):
+        f = plan.film(self.root)
+        captions(self.root, f)
+        self.assertTrue((self.root / "out/Draft.srt").is_file())
+        self.assertEqual(chapters(self.root, f), 2)
+        self.put("captions", [{"start": 0, "end": 1, "text": "wrong"}])
+        with self.assertRaisesRegex(ValueError, "wording"):
+            captions(self.root, f)
+
+
+class Animation(unittest.TestCase):
+    def test_motion_path_by_distance(self):
+        from studio.motion2d import ease, trace
+
+        points = [[100, 100], [150, 100], [150, 250]]
+        self.assertEqual(trace(points, 0.5)[-1], (150, 150))
+        self.assertEqual(trace(points, ease(2))[-1], (150, 250))
+        self.assertEqual(trace(points, ease(-1))[-1], (100, 100))
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            trace([[0, 0], [0, 0]], 0.5)
+
+
+class Providers(Project):
+    @mock.patch.dict(os.environ, {"GEMINI_API_KEY": "unit-test"})
+    def test_per_section_voice_and_retry(self):
+        self.post.side_effect = None
+        pcm = base64.b64encode(tone(0.2).astype("<i2").tobytes()).decode()
+        self.post.return_value = {
+            "steps": [{"type": "model_output", "content": [{"type": "audio", "data": pcm}]}]
+        }
+        assets.narrate(self.root)
+        assets.narrate(self.root)
+        self.assertEqual(self.post.call_count, 3)
+        f = self.get("film")
+        for call, section in zip(self.post.call_args_list, f["sections"]):
+            body = call.args[2]
+            self.assertEqual(body["model"], "gemini-3.8-flash-tts")
+            self.assertEqual(body["generation_config"]["speech_config"][0]["voice"], "Charon")
+            self.assertEqual(len(body["input"]), 1)
+            part = body["input"][0]["content"][0]
+            self.assertEqual(part["text"], section["text"])
+            self.assertIn(section["direction"], part["annotations"][0]["style"])
+        f["sections"][1]["direction"] = "Speak slowly."
+        self.put("film", f)
+        assets.narrate(self.root, only="S02")
+        self.assertEqual(self.post.call_count, 4)
+
+    def test_no_whole_script_tts(self):
+        f = self.get("film")
+        f["sections"] = f["sections"][:1]
+        f["sections"][0]["end"] = 30
+        self.put("film", f)
+        with self.assertRaisesRegex(ValueError, "Divide"):
+            assets.narrate(self.root)
+        self.post.assert_not_called()
+
+    def test_on_demand_icons_follow_context(self):
+        current = assets.jobs(self.root)
+        self.assertEqual(len(current), 1)
+        shot = self.get("techniques")
+        shot[1]["icons"].append(shot[1]["icons"][0])
+        self.put("techniques", shot)
+        self.assertEqual(len(assets.jobs(self.root)), 1)
+        f = self.get("film")
+        f["illustration_style"] = "Screen print"
+        self.put("film", f)
+        self.assertNotEqual(current[0]["key"], assets.jobs(self.root)[0]["key"])
+        with self.assertRaisesRegex(ValueError, "stale"):
+            assets.icons(self.root, generate=True)
+        self.post.assert_not_called()
+
+    def test_empty_icon_list_never_calls_provider(self):
+        shots = self.get("techniques")
+        shots[1]["icons"] = []
+        self.put("techniques", shots)
+        with mock.patch("studio.assets.locked"):
+            self.assertEqual(assets.icons(self.root, generate=True), [])
+        self.post.assert_not_called()
+        self.assertEqual(list((self.root / "icons").iterdir()), [])
+
+
+class Audio(Project):
+    def test_quiet_word_trailing_into_pause(self):
+        v = tone(8, peak=0.14)
+        v[3 * sound.RATE : 4 * sound.RATE] = 0
+        v[3 * sound.RATE : 3 * sound.RATE + 2400] = tone(0.1, peak=0.13)
+        m = np.repeat(tone(8, 130, 0.04)[:, None], 2, axis=1)
+        fx = np.zeros_like(m)
+        sound.balance(v, m, fx)
+        report, _ = sound.audit(v, m, fx)
+        self.assertFalse(report["masked_seconds"])
+        self.assertEqual(report["audible_music_fraction"], 1.0)
+
+    def test_audition_does_not_change_plan(self):
+        self.audio()
+        cues = self.get("music")
+        report = sound.audition(self.root, "M02", "audio/question.wav", 1)
+        self.assertEqual(cues, self.get("music"))
+        self.assertEqual(len(list((self.root / "out/auditions").glob("*.wav"))), 2)
+        self.assertFalse(report["problems"])
+        self.assertFalse((self.root / "locks/music.json").exists())
+
+    def test_reject_unsafe_trim(self):
+        m = self.get("music")
+        m[0]["trim_db"] = 9
+        self.put("music", m)
+        with self.assertRaisesRegex(ValueError, "trim_db"):
+            plan.validate(self.root)
+
+    def test_meter_reports_masked_speech_and_missing_bed(self):
+        v = tone(12)
+        m = np.repeat(v[:, None], 2, axis=1)
+        m[: 6 * sound.RATE] = 0
+        report, _ = sound.audit(v, m, np.zeros_like(m))
+        self.assertEqual(report["longest_quiet_run_s"], 6)
+        self.assertEqual(report["audible_music_fraction"], 0.5)
+        self.assertTrue(report["masked_seconds"])
+        self.assertTrue(report["problems"])
+
+    def test_silent_or_short_source(self):
+        self.audio()
+        path = self.root / "audio/question.wav"
+        sound.wav(path, tone(19, peak=0))
+        with self.assertRaisesRegex(ValueError, "Silent"):
+            plan.seal(self.root, "music")
+        sound.wav(path, tone(1))
+        with self.assertRaisesRegex(ValueError, "source length"):
+            plan.seal(self.root, "music")
+
+    def test_musical_order_and_audibility(self):
+        self.audio()
+        with self.assertRaisesRegex(ValueError, "music review"):
+            plan.seal(self.root, "sfx")
+        plan.seal(self.root, "music")
+        with self.assertRaisesRegex(ValueError, "score-preview"):
+            plan.seal(self.root, "sfx")
+        sound.mix(self.root, True)
+        plan.seal(self.root, "sfx")
+        with self.assertRaisesRegex(ValueError, "mix"):
+            plan.seal(self.root, "techniques")
+        report = sound.mix(self.root)
+        self.assertGreaterEqual(report["audible_music_fraction"], 0.90)
+        self.assertFalse(report["masked_seconds"])
+        self.assertLessEqual(report["median_lead_db"], 19)
+        plan.seal(self.root, "techniques")
+        self.assertEqual(len(assets.icons(self.root)), 1)
+        self.post.assert_not_called()
+        self.assertFalse(list((self.root / "icons").iterdir()))
+        sound.wav(assets.voice_file(self.root, self.get("film")["sections"][0]), tone(10, 250))
+        with self.assertRaisesRegex(ValueError, "stale music"):
+            plan.locked(self.root, "techniques")
+
+    def test_stale_preview_or_replaced_track(self):
+        self.audio()
+        plan.seal(self.root, "music")
+        sound.mix(self.root, True)
+        (self.root / "out/score-preview.wav").write_bytes(b"invalid")
+        with self.assertRaisesRegex(ValueError, "changed"):
+            plan.seal(self.root, "sfx")
+        sound.wav(self.root / "audio/answer.wav", tone(11, 220))
+        with self.assertRaisesRegex(ValueError, "stale music"):
+            plan.locked(self.root, "music")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codex-documentary-studio"
+version = "0.1.0"
+description = "Documentary workflow, cue validation and media tools for Codex"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26,<3", "scipy>=1.11,<2", "Pillow>=10.3,<14"]
+
+[project.scripts]
+documentary = "studio.__main__:main"
+
+[tool.setuptools]
+packages = ["studio"]
+
+[tool.ruff]
+line-length = 100

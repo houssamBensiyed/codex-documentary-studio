@@ -1,0 +1,14 @@
+[
+  {"id": "V01", "start": 0, "end": 10, "section": "S01", "mode": "3d",
+   "technique": "Spatial reconstruction", "why": "Establish the abandoned desk before revealing the object.",
+   "movement": "Dolly across a pool of window light. Rack focus onto the ticket as it slides to a stop at 3.25 s.",
+   "disclosure": "Illustrative reconstruction", "icons": []},
+  {"id": "V02", "start": 10, "end": 20, "section": "S02", "mode": "2d",
+   "technique": "Evidence comparison", "why": "Separate a destination from a passenger identity.",
+   "movement": "Match cut from the paper edge. Underline the destination, then move a ferry symbol along a route. Hold the passenger slot empty.",
+   "icons": [{"subject": "one small passenger ferry, side view", "purpose": "mark the stated destination without showing any passengers"}]},
+  {"id": "V03", "start": 20, "end": 30, "section": "S03", "mode": "footage",
+   "technique": "Contextual footage", "why": "Let viewers consider which records could resolve the question.",
+   "movement": "Cut to a quiet wide harbour view. No visible names or identifiable passenger claims.",
+   "icons": []}
+]

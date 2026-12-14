@@ -1,0 +1,131 @@
+import argparse
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+from . import assets, plan, sound
+from .export import captions, export
+
+
+def init(root, args):
+    plan.require(not root.exists(), "Choose a new project directory")
+    plan.require(
+        math.isfinite(args.minutes) and args.minutes * 60 * 24 >= 1, "Use at least one frame"
+    )
+    plan.require(args.topic.strip(), "Give this project a topic")
+    root.mkdir(parents=True)
+    for sub in ("shots", "voice", "audio", "out", "icons"):
+        (root / sub).mkdir()
+    plan.save(
+        root / "film.json",
+        {
+            "title": args.topic,
+            "audience": "Adults 35+, TV",
+            "target_seconds": round(args.minutes * 60 * 24) / 24,
+            "fps": 24,
+            "illustration_style": "Cut paper, dark ink and one warm accent, legible silhouettes",
+            "sections": [],
+        },
+    )
+    for k in (*plan.STAGES, "shots"):
+        plan.save(root / (k + ".json"), [])
+    print("Write timed sections to", root / "film.json")
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="python -m studio")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    for cmd, helptext in {
+        "init": "Start an empty production",
+        "check": "Validate editorial decisions without calling a provider",
+        "briefs": "Create music and effects shopping sheets",
+        "audition": "Compare a proposed music excerpt with narration in stereo and mono",
+        "voice": "Generate missing Gemini takes, one request per section",
+        "seal": "Record an approved handoff, with source hashes",
+        "preview": "Create the music and narration audition for the effects agent",
+        "icons": "List missing icons, import one, or explicitly request generation",
+        "mix": "Balance speech, music and effects and report weak passages",
+        "captions": "Export a draft or manually aligned captions",
+        "export": "Conform finished clips and verify two 1080p masters",
+        "status": "Show stale handoffs",
+    }.items():
+        p = sub.add_parser(cmd, help=helptext)
+        p.add_argument("project", type=Path)
+        if cmd == "init":
+            p.add_argument("--topic", required=True)
+            p.add_argument("--minutes", type=float, default=20)
+        if cmd == "briefs":
+            p.add_argument("--music-only", action="store_true")
+        if cmd == "audition":
+            p.add_argument("cue")
+            p.add_argument("file", help="Path relative to the project")
+            p.add_argument("--offset", type=float, default=0)
+        if cmd == "voice":
+            p.add_argument("--only", metavar="SECTION")
+        if cmd == "check":
+            p.add_argument("--through", choices=plan.STAGES, default="techniques")
+        if cmd == "seal":
+            p.add_argument("stage", choices=plan.STAGES)
+        if cmd == "icons":
+            g = p.add_mutually_exclusive_group()
+            g.add_argument(
+                "--generate", action="store_true", help="Call the image API for pending jobs only"
+            )
+            g.add_argument("--import-png", nargs=2, metavar=("KEY", "PNG"))
+            p.add_argument("--model")
+    p = sub.add_parser("inspect", help="Measure a candidate before selecting an excerpt")
+    p.add_argument("audio", type=Path)
+    p.add_argument("--offset", type=float, default=0)
+    p.add_argument("--seconds", type=float, default=20)
+    args = parser.parse_args()
+    try:
+        if args.cmd == "inspect":
+            print(
+                json.dumps(
+                    sound.measure(sound.decode(args.audio, args.offset, args.seconds)), indent=2
+                )
+            )
+            return
+        root = args.project.resolve()
+        match args.cmd:
+            case "init":
+                init(root, args)
+            case "check":
+                print(
+                    f"Plan valid through {args.through}. Score coverage {plan.validate(root, args.through):.1%}"
+                )
+            case "briefs":
+                plan.briefs(root, args.music_only)
+            case "audition":
+                sound.audition(root, args.cue, args.file, args.offset)
+            case "voice":
+                assets.narrate(root, args.only)
+            case "seal":
+                plan.seal(root, args.stage)
+            case "preview":
+                sound.mix(root, True)
+            case "mix":
+                sound.mix(root)
+            case "icons":
+                assets.icons(root, args.generate, args.import_png, args.model)
+            case "export":
+                export(root)
+            case "captions":
+                (root / "out").mkdir(exist_ok=True)
+                captions(root, plan.film(root))
+            case "status":
+                for stage in plan.STAGES:
+                    try:
+                        plan.locked(root, stage)
+                    except (ValueError, FileNotFoundError):
+                        print(stage, "pending or changed")
+                    else:
+                        print(stage, "reviewed")
+    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as error:
+        sys.exit(f"studio: {error}")
+
+
+if __name__ == "__main__":
+    main()

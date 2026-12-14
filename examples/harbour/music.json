@@ -1,0 +1,20 @@
+[
+  {
+    "id": "M01", "start": 0, "end": 19, "category": "mystery",
+    "why": "A sparse unresolved figure follows the first question through the destination reveal.",
+    "search": "quiet investigative felt piano spacious documentary",
+    "instrumentation": "felt piano, sustained low air", "energy": "low",
+    "file": "audio/question.wav", "offset": 0, "source": "", "license": "", "review": ""
+  },
+  {
+    "id": "M02", "start": 18, "end": 29, "category": "reflection",
+    "why": "As the boarding question lands, carry the same piano into a short settled ending.",
+    "search": "soft reflective piano minimal resolution",
+    "instrumentation": "solo piano", "energy": "low",
+    "file": "audio/answer.wav", "offset": 0, "source": "", "license": "", "review": ""
+  },
+  {
+    "id": "M03", "start": 29, "end": 30, "category": "rest",
+    "why": "Leave a single beat of room after the final word."
+  }
+]

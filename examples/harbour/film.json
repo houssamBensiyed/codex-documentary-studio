@@ -1,0 +1,27 @@
+{
+  "title": "The ticket on the desk",
+  "audience": "Adults 35+, living room TV",
+  "target_seconds": 30,
+  "fps": 24,
+  "illustration_style": "Textured cut paper, ink blue, warm white and one amber accent. Three-quarter view from upper left.",
+  "sections": [
+    {
+      "id": "S01", "chapter": "The question", "start": 0, "end": 10,
+      "text": "Suppose a passenger left a ticket on a desk. Could you tell where that person went, just by looking at it?",
+      "direction": "A quiet puzzle. Pause briefly after desk.",
+      "tone": "mystery", "intensity": "low", "evidence": "Explicit hypothetical example."
+    },
+    {
+      "id": "S02", "start": 10, "end": 20,
+      "text": "The ticket names a harbour. It tells us where the ferry was going. Does it tell us who actually boarded?",
+      "direction": "Conversational curiosity, letting the last question hang.",
+      "tone": "investigation", "intensity": "low", "evidence": "Continuation of the same hypothetical."
+    },
+    {
+      "id": "S03", "chapter": "The distinction", "start": 20, "end": 30,
+      "text": "A ticket records a purchase. To put someone on that ferry, we would look for another record. Perhaps a passenger list.",
+      "direction": "Measured, warm resolution. Stress another record.",
+      "tone": "reflection", "intensity": "low", "evidence": "Illustrative reasoning, no actual passenger identified."
+    }
+  ]
+}
