@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import assets, plan, sound
+from . import assets, plan, review, sound
 from .export import captions, export
 
 
@@ -48,11 +48,15 @@ def main():
         "icons": "List missing icons, import one, or explicitly request generation",
         "mix": "Balance speech, music and effects and report weak passages",
         "captions": "Export a draft or manually aligned captions",
-        "export": "Conform finished clips and verify two 1080p masters",
+        "export": "Export two 1080p review candidates and prepare independent reviewer assignments",
+        "verify": "Validate playback reviews and write timecoded fixes for workers",
+        "replay": "Extract one review item with two seconds of context on either side",
         "status": "Show stale handoffs",
     }.items():
         p = sub.add_parser(cmd, help=helptext)
         p.add_argument("project", type=Path)
+        if cmd == "replay":
+            p.add_argument("item")
         if cmd == "init":
             p.add_argument("--topic", required=True)
             p.add_argument("--minutes", type=float, default=20)
@@ -110,6 +114,10 @@ def main():
                 sound.mix(root)
             case "icons":
                 assets.icons(root, args.generate, args.import_png, args.model)
+            case "verify":
+                review.verify(root)
+            case "replay":
+                review.replay(root, args.item)
             case "export":
                 export(root)
             case "captions":
@@ -123,6 +131,12 @@ def main():
                         print(stage, "pending or changed")
                     else:
                         print(stage, "reviewed")
+                if (root / "reviews/current.json").exists():
+                    try:
+                        verdict, directory = review.status(root)
+                        print("Final review", verdict, directory)
+                    except (ValueError, KeyError, FileNotFoundError):
+                        print("Final review stale. Re-export the film.")
     except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as error:
         sys.exit(f"studio: {error}")
 

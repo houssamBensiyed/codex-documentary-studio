@@ -73,7 +73,7 @@ python -m studio icons "$P"
 
 Have each picture specialist return a finished moving clip and a matching shot record with `id`, local `file`, `offset` in seconds, `source`, `license` and `review`. Record the origin of every ingredient used in a composite. The editor collates records into `shots.json` in technique order. Each clip must supply at least `round(end * 24) - round(start * 24)` frames after its offset. Source audio is discarded. Include any essential synchronous sound in the separate sound plan.
 
-## 6. Caption and export
+## 6. Caption and export a review candidate
 
 ```sh
 python -m studio status "$P"
@@ -95,3 +95,7 @@ Export checks unfilled icon requests, shot order, media duration and frame count
 | `chapters.txt` | FFmetadata chapter timings |
 
 Watch the actual masters at TV distance. Verify names and subtitles, cuts, disclosures, music continuity, mono playback and the final frame. Log which checks were performed in `delivery.md` along with any missing inputs. A successful encode alone is insufficient for release.
+
+## 7. Inspect the exported result
+
+Follow [independent final review](review.md). Use the current `reviews/<cut>/manifest.json` and the encoded `out/Film.mp4`. Once the reviewers return their forms, run `python -m studio verify "$P"`. Route timecoded corrections from `fixes.csv` to the workers. Repeat the required seals, re-export, and have the independent reviewers check the revision. A successful verdict applies only to the exact reviewed files.

@@ -143,6 +143,12 @@ def score(root, f, m, ready=False):
                 and (j < 2 or a >= m[j - 2]["end"]),
                 f"Invalid crossfade at {r['id']}",
             )
+        if j and r["category"] != "rest" and m[j - 1]["category"] != "rest" and overlap < 0.5:
+            require(
+                isinstance(r.get("transition_reason"), str)
+                and r["transition_reason"].strip().lower() not in {"", "pending", "tbd", "todo"},
+                f"{r['id']} needs a 0.5 to 3 second crossfade or a transition_reason for an intentional short cut",
+            )
         cursor = b
         if r["category"] == "rest":
             rest += b - a

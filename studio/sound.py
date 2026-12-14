@@ -131,10 +131,12 @@ def arrange(root, seq, total, fx=False):
         x *= gain(target + q.get("trim_db", 0) - measure(x)["typical_dbfs"])
         left = right = 0.025 if fx else 0.46
         if not fx:
-            if j:
-                left = max(0.0, seq[j - 1]["end"] - q["start"]) or left
-            if j + 1 < len(seq):
-                right = max(0.0, q["end"] - seq[j + 1]["start"]) or right
+            # A documented direct cut needs only a de-click ramp. Two normal
+            # end fades in a row would create a hole at the edit.
+            if j and seq[j - 1]["category"] != "rest":
+                left = seq[j - 1]["end"] - q["start"] or 0.008
+            if j + 1 < len(seq) and seq[j + 1]["category"] != "rest":
+                right = q["end"] - seq[j + 1]["start"] or 0.008
         for y, length in [(x, left), (x[::-1], right)]:
             n = min(len(y), round(length * RATE))
             y[:n] *= np.sin(np.linspace(0, np.pi / 2, n))[:, None]
@@ -270,6 +272,8 @@ def mix(root, preview=False):
     wav(out / (name + ".wav"), master * scale)
     if not preview:
         wav(out / "narration.wav", v * scale)
+        wav(out / "music-bed.wav", music * scale)
+        wav(out / "effects.wav", effects * scale)
     print(name, {k: v for k, v in report.items() if not k.endswith("seconds")})
     require(not report["problems"], f"Review {name}.json and {name}-seconds.csv before delivery")
     with (out / (name + ".wav")).open("rb") as fp:

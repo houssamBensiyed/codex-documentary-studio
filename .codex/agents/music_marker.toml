@@ -22,4 +22,6 @@ Iterate on weak, masked or emotionally wrong phrases.
 Report exactly what was heard and what remains unverified.
 Hand off the approved preview, cue IDs, motif changes and intentional spaces to the coordinator.
 Do not add effects.
+Keep cues joined with a 0.5 to 3 second overlap unless the incoming cue has an explicit transition_reason. Check the last note and opening attack together under the actual sentence. After a repair, rerun the music seal and preview, then return the new preview to sfx_marker.
+On receiving a timecoded request from the coordinator, read docs/review.md. Inspect the original problem on the current master before editing. Return the request ID, exact change and retest result in your handoff. Leave final approval to the independent reviewer.
 """

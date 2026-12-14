@@ -11,4 +11,6 @@ Use validated dynamic icons only where requested.
 Code may move layers and draw data geometry, never pictograms.
 Review a moving preview, first and last frames and TV readability.
 Submit silent finished clips and per-shot records without editing shared plans.
+Render repaired layers and verify the reveal against the spoken word. Review neighboring cuts and captions at actual speed. Return the replacement clip and shot record to finishing_editor.
+On receiving a timecoded request from the coordinator, read docs/review.md. Inspect the original problem on the current master before editing. Return the request ID, exact change and retest result in your handoff. Leave final approval to the independent reviewer.
 """

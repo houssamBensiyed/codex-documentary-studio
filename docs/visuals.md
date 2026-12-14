@@ -101,3 +101,7 @@ Build the archive inventory before cutting. Record a stable item URL and identif
 Keep the frame's original aspect ratio and essential details. Label period context, later footage, reenactment and uncertainty where the viewer could infer something false. For a document, reveal the real line and preserve its source. Put translations alongside the original. A manufactured record cannot serve as a historical source.
 
 Return the clip, editable work and a [shot record](../examples/harbour/shots.json) to the finishing editor. Include the review of movement, evidence, rights, captions and adjacent transitions.
+
+## Inspect the final composite
+
+Follow [independent final review](review.md). The 2D and 3D reviewers check each assigned shot after encoding, including the last frame of the preceding shot and the first frame of the next shot. Look at full-resolution details, then play through the reveal with speech and captions. Send specific fixes to the responsible animator and verify the revision in the finished movie.

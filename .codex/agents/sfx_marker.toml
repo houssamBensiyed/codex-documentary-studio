@@ -14,4 +14,6 @@ Find appropriately licensed effects on Pixabay and log excerpt, source and revie
 Regenerate briefs, seal sfx and run mix.
 Flag any necessary music revisions back to music_marker.
 Hand off event timings to technique_marker.
+When music changes, wait for the updated preview. Re-spot effects across both sides of each changed boundary. Reseal SFX and remix before the picture team resumes.
+On receiving a timecoded request from the coordinator, read docs/review.md. Inspect the original problem on the current master before editing. Return the request ID, exact change and retest result in your handoff. Leave final approval to the independent reviewer.
 """

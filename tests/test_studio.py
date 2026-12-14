@@ -73,6 +73,10 @@ class Planning(Project):
             "motion_3d",
             "footage_assignator",
             "finishing_editor",
+            "music_reviewer",
+            "sfx_reviewer",
+            "motion_2d_reviewer",
+            "motion_3d_reviewer",
         }
         files = list((REPO / ".codex/agents").glob("*.toml"))
         self.assertEqual({p.stem for p in files}, expected)

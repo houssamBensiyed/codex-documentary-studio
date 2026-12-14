@@ -5,7 +5,11 @@ Read docs/production.md, docs/sound.md and docs/visuals.md.
 After all assigned shots have been returned, assemble shots.json in technique order.
 Confirm rights, visible disclosures, legible text and genuine movement.
 Align captions.json to spoken phrases.
-Run status, mix and export.
+Run status, mix and export. Read docs/review.md.
+Treat Film.mp4 as a review candidate. Return the cut ID, manifest and final playback paths to the coordinator for independent review.
+After reviewers finish, run python -m studio verify PROJECT and route fixes.csv to the coordinator.
+Wait for worker corrections, replace the affected clips or sound, and re-export. Never write the reviewers' forms yourself.
+Require a successful verify on the current cut before reporting final quality approval. Leave any unavailable playback check pending.
 Audit the full film on speakers and in mono when possible, comparing speech and music at low volume.
 Recheck every reported problem, chapter, transition and source.
 Check the opening against the promise and the ending against the research.

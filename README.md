@@ -2,13 +2,13 @@
 
 A reusable Codex project for researching, writing, scoring and editing a documentary. Give Codex a topic or resume a local production. The default brief is a 20-minute English-language YouTube film for adults watching on a TV.
 
-**The score comes first after narration.** Compare music under the actual voice, listen to the transitions, then place sound effects. The picture team receives a timed script and sound decisions. The editor delivers a 1080p film, a voice-only version, captions and source records.
+**The score comes first after narration.** Compare music under the actual voice, listen to the transitions, then place sound effects. The picture team receives a timed script and sound decisions. After export, independent reviewers inspect the actual 1080p film, send timecoded repairs to the original specialists and check the revised cut.
 
 ## Start in Codex
 
 Open the repository root in Codex. Use the project skill and explicitly request separate agents. For example, paste this prompt and change the topic.
 
-> $documentary Create a 20-minute history documentary about the Berlin Airlift for adults 35+ watching on TV. Use separate agents in the order in AGENTS.md. Explain how a city stayed supplied through one winter. Verify the opening question and its answer. Use a mature male narrator, a continuous understated score, precise effects, animated maps and clearly labelled 3D reconstructions where useful. Generate icons only for scenes that request them. Keep the production local and report any unavailable sources or listening checks.
+> $documentary Create a 20-minute history documentary about the Berlin Airlift for adults 35+ watching on TV. Use separate agents in the order in AGENTS.md. Explain how a city stayed supplied through one winter. Verify the opening question and its answer. Use a mature male narrator, a continuous understated score, precise effects, animated maps and clearly labelled 3D reconstructions where useful. Generate icons only for scenes that request them. Have the independent reviewers play the final cut. Route any fixes to the workers and repeat verification after edits. Keep the production local and report any unavailable sources or listening checks.
 
 For a free planning pass, add “Stop after research and a timed draft. Do not call any media providers.” For a continuation, give Codex the path under `projects/` and the stage you want it to revisit.
 
@@ -44,14 +44,22 @@ python -m studio --help
 | 4 | technique_marker | One visual decision for every interval and a reason for each choice |
 | 5 | icon_artist, only when requested | Scene-specific transparent AI artwork, generated during production and reused by prompt |
 | 6 | motion_2d, motion_3d and footage_assignator in parallel | Original Vox-inspired explanations, fern-inspired spatial reconstructions and sourced evidence |
-| 7 | finishing_editor | Two checked video masters, captions, chapter markers and source records |
+| 7 | finishing_editor | Two exported candidates, captions, chapter markers and source records |
+| 8 | music_reviewer, sfx_reviewer, motion_2d_reviewer, motion_3d_reviewer | Independent playback, timecoded fixes to workers and rechecks on the new cut |
 
-[AGENTS.md](AGENTS.md) coordinates the [11 specialist profiles](.codex/agents). The [documentary skill](.agents/skills/documentary/SKILL.md) is the entry point. Codex coordinates the work. The Python CLI validates decisions, handles media and records review states. It does not start agents by itself.
+[AGENTS.md](AGENTS.md) coordinates the [15 specialist profiles](.codex/agents). The [documentary skill](.agents/skills/documentary/SKILL.md) is the entry point. Codex coordinates the work. The Python CLI validates decisions, handles media and records review states. It does not start agents by itself.
+
+## Review a finished cut
+
+`python -m studio export projects/airlift` prepares a versioned checklist for the actual movie. Reviewers compare music to every spoken beat, check transitions and effects and inspect animated shots in motion. The scanner highlights short audio gaps, mono loss, near-black frames, flashes and potential freezes. Every flagged moment requires an observation.
+
+`python -m studio verify projects/airlift` writes the current verdict and a CSV of corrections for the workers. It fails while reviews are missing, stale or unresolved. The CLI cannot judge emotional fit or watch a film on its own. Codex needs playback access or an independent human review.
 
 ## Production guides
 
 - [Production and delivery](docs/production.md) covers the script, timing, voice generation, handoffs and exports.
 - [Music and effects](docs/sound.md) covers tone-by-tone searches, auditioning, swaps and speech clarity.
+- [Independent final review](docs/review.md) covers playback, timecoded corrections, worker handoffs and approval.
 - [Visual direction](docs/visuals.md) covers technique selection, artwork on demand, the map animator and Blender camera rig.
 
 ## Services and privacy

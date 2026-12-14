@@ -30,7 +30,7 @@ Write a chronological array in `music.json`. Every row needs `id`, `start`, `end
 
 For music, add `search`, `instrumentation`, `energy` (low, moderate or high), `file` relative to the production, and `offset` in seconds inside that file. Record the title, tags and provider URL when known. Include `source`, `license` and `review` for every selected source. During planning those three fields can be blank. The excerpt runs from offset to offset plus the duration of the cue.
 
-- Aim for a one- to two-second crossfade where the mood changes. The validator allows up to three seconds between two cues. Avoid three-way overlaps. An explicit rest must adjoin its neighbors.
+- Aim for a one- to two-second crossfade where the mood changes. Two musical cues require a 0.5 to 3 second overlap. For a deliberate shorter join or direct cut, record the exact audible motivation in `transition_reason` on the incoming cue. A zero-overlap edit gets a short de-click ramp. Avoid three-way overlaps. An explicit rest must adjoin its neighbors.
 - Reject loud arrangements, prominent guitar, dramatic orchestras, trailer drops, busy percussion and competing vocals. Check the entire excerpt. A quiet file can still be emotionally wrong.
 - An exceptional dramatic arrangement requires an `exception` explaining the action, the precise cut out and why a lighter alternative failed. Every overlapping spoken section must be marked `action` or `climax`. Keep the same speech protection. Never reclassify calm exposition to admit a track.
 - A high-to-typical level difference over 9 dB requires replacement or a documented `swell_review`. Listen to the loudest phrase against the softest word it overlaps. The metadata filter and signal measurements cannot identify instruments reliably by ear.
@@ -91,3 +91,5 @@ The mixer normalizes each selected portion separately, reduces competing frequen
 | Source integrity | Full source duration, valid audio, at most 10% near-silence in music | Replace truncated downloads and long empty passages |
 
 Meters describe the working mix before common peak scaling and final encoding. Active windows use voice RMS of at least −32 dBFS and combined background above −50 dBFS. The thresholds are practical defaults. Validate the result with real listeners, especially at low volume. Check each written cue against what is actually heard. Preserve any unresolved listening limitations in the delivery notes.
+
+After export, the independent music and effects reviewers use [the final playback protocol](review.md). Give them the master, post-ducking `music-bed.wav` and `effects.wav`, the voice-only comparison and the accepted score preview. Check every join and every change of tone with the picture playing. Compare a suspect passage against its reference stem, then make the decision on the encoded film.

@@ -11,4 +11,6 @@ Use validated dynamic icons only for requested explanatory overlays.
 Do not fake 3D with a warped still.
 Review movement in real time, including collisions, silhouette, occlusion, light flicker and the transition to the next shot.
 Deliver silent finished clips and per-shot records without changing any shared plan.
+Rerender the affected frames and the adjacent motion. Review the final composite including its visible reconstruction label. Return the replacement clip and shot record to finishing_editor.
+On receiving a timecoded request from the coordinator, read docs/review.md. Inspect the original problem on the current master before editing. Return the request ID, exact change and retest result in your handoff. Leave final approval to the independent reviewer.
 """

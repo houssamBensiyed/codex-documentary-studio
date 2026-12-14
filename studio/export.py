@@ -6,7 +6,8 @@ import subprocess as sp
 import textwrap
 
 from .assets import icons
-from .plan import briefs, check_asset, film, local, locked, read, require, sheet
+from .plan import briefs, check_asset, film, local, locked, read, require, save, sheet
+from .review import prepare
 from .sound import mix
 
 
@@ -137,6 +138,7 @@ def conform(root, scene, shot, out):
 
 
 def export(root):
+    save(root / "out/review-status.json", {"status": "export in progress or incomplete"})
     locked(root, "techniques")
     require(not icons(root), "Unfilled icon requests in out/icon-requests.json")
     f = film(root)
@@ -266,3 +268,4 @@ def export(root):
             check=True,
         )
         path.replace(root / "out" / path.name)
+    prepare(root)
