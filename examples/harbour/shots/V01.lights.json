@@ -1,0 +1,15 @@
+{
+  "background": "#151d25",
+  "exposure": 1.05,
+  "lights": [
+    {
+      "name": "Window", "type": "spot", "color": "#ffe1b4", "intensity": 55,
+      "position": [-2, 3.2, 1], "target": [0, 0.75, 0],
+      "angle": 0.72, "penumbra": 0.65, "shadows": true
+    },
+    {
+      "name": "Sky fill", "type": "hemisphere", "color": "#d5e5f0",
+      "ground": "#584338", "intensity": 0.5, "position": [0, 2, 0]
+    }
+  ]
+}

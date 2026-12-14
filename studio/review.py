@@ -20,6 +20,11 @@ ROLES = {
         "motion_2d",
         ("tv_legibility", "geometry_and_sources", "movement_and_cuts"),
     ),
+    "cinematography": (
+        "cinematography_reviewer",
+        "camera_3d",
+        ("lighting_continuity", "camera_movement", "focus_and_depth"),
+    ),
     "3d": (
         "motion_3d_reviewer",
         "motion_3d",
@@ -34,7 +39,7 @@ def file_hash(path):
 
 
 def fingerprint(root):
-    locked(root, "techniques")
+    locked(root, "sfx")
     out = root / "out"
     sub = "English.srt" if (root / "captions.json").exists() else "Draft.srt"
     outputs = {
@@ -43,7 +48,7 @@ def fingerprint(root):
     }
     shots = read(root, "shots")
     inputs = {
-        "timeline": read(root, "locks/techniques"),
+        "timeline": read(root, "locks/sfx"),
         "shots": shots,
         "sources": {
             name: file_hash(local(root, name)) for name in sorted({s["file"] for s in shots})
@@ -110,6 +115,18 @@ def assignments(root, flags, previous):
                 purpose=shot["why"],
                 disclosure=shot.get("disclosure", ""),
             )
+        if shot["mode"] == "3d":
+            for aspect, worker in (("lighting", "lighting_3d"), ("camera", "camera_3d")):
+                add(
+                    "cinematography",
+                    aspect,
+                    shot["start"],
+                    shot["end"],
+                    shot=shot["id"],
+                    purpose=shot["why"],
+                    movement=shot["movement"],
+                    worker=worker,
+                )
     for role in ROLES:
         if items[role] or role in ("music", "sfx"):
             add(
@@ -140,6 +157,10 @@ def template(cut, role, tasks):
     rows = {}
     for key, item in tasks.items():
         row = {"decision": "pending", "evidence": "", "at": item["start"], "fix": "", "retest": ""}
+        if role == "2d":
+            row["worker"] = item.get("original", {}).get("worker", "motion_2d")
+        if role == "cinematography":
+            row["worker"] = item.get("worker", item.get("original", {}).get("worker", "camera_3d"))
         if item["kind"] == "tone":
             row.update(heard_tone="", fit_to_words="")
         if item["kind"] == "recheck":
@@ -298,6 +319,17 @@ def evaluate(role, report, packet):
             needed += ["heard_tone", "fit_to_words"]
         if task["kind"] == "recheck":
             needed.append("worker_response")
+        assigned = task.get("worker", task.get("original", {}).get("worker", owner))
+        if role == "2d":
+            assigned = row.get("worker", assigned)
+            require(assigned in ("style_2d", "frame_2d", "motion_2d"), "Unknown 2D repair owner")
+        if role == "cinematography":
+            if task["kind"] == "overview":
+                assigned = row.get("worker", assigned)
+            require(
+                assigned in ("camera_3d", "lighting_3d") and row.get("worker") == assigned,
+                "Route to the assigned camera or lighting specialist",
+            )
         if decision == "revise":
             needed += ["fix", "retest"]
         elif row.get("fix") or row.get("retest"):
@@ -322,7 +354,7 @@ def evaluate(role, report, packet):
                     "id": packet["cut"][:12] + "/" + key,
                     "role": role,
                     "reviewer": reviewer,
-                    "worker": owner,
+                    "worker": assigned,
                     "start": task["start"],
                     "end": task["end"],
                     "at": at,
@@ -340,7 +372,7 @@ def review_digest(directory):
     return digest(
         {
             name: file_hash(directory / name)
-            for name in ["music.json", "sfx.json", "2d.json", "3d.json", "requests.json"]
+            for name in [*(k + ".json" for k in ROLES), "requests.json"]
             if (directory / name).exists()
         }
     )
@@ -365,7 +397,7 @@ def verify(root):
     notes = read(directory, "requests") if (directory / "requests.json").exists() else []
     recorded = {row["id"]: row for row in notes}
     for role, items in packet["assignments"].items():
-        if role in ("2d", "3d") and not items:
+        if role not in ("music", "sfx") and not items:
             state[role] = "no applicable shots"
             continue
         try:

@@ -5,7 +5,8 @@ Read docs/production.md, docs/sound.md and docs/visuals.md.
 After all assigned shots have been returned, assemble shots.json in technique order.
 Confirm rights, visible disclosures, legible text and genuine movement.
 Align captions.json to spoken phrases.
-Run status, mix and export. Read docs/review.md.
+Run python -m studio picture PROJECT before music spotting. Hand out/Picture.mp4 and the music form to music_marker. Wait for the scored movie and the SFX viewing pass before mix and export. For picture changes, repeat picture, music and SFX in that order. For music changes repeat preview and SFX. Keep visual decisions intact when only sound changes.
+Read docs/review.md. Run status, mix and export after both viewing stages are sealed.
 Treat Film.mp4 as a review candidate. Return the cut ID, manifest and final playback paths to the coordinator for independent review.
 After reviewers finish, run python -m studio verify PROJECT and route fixes.csv to the coordinator.
 Wait for worker corrections, replace the affected clips or sound, and re-export. Never write the reviewers' forms yourself.

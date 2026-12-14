@@ -1,4 +1,4 @@
-"""Animate a verified map plate, measured route, labels and an optional requested icon."""
+"""Animate layered editorial frames or a measured map route."""
 
 import argparse
 import itertools
@@ -43,6 +43,12 @@ def render(root, scene_id):
     require(scene, "Choose a 2d shot from the approved timeline")
     recipe = read(root, "shots/" + scene_id + ".motion")
     frames = round(scene["end"] * 24) - round(scene["start"] * 24)
+    if "tracks" in recipe:
+        from .layers import render_layers
+
+        return render_layers(
+            root, scene_id, read(root, "shots/" + scene_id + ".frame"), recipe, frames
+        )
     start, end = recipe["reveal"]
     require(0 <= start < end <= (frames - 1) / 24, "Leave time for the route to finish")
     with Image.open(local(root, recipe["plate"])) as im:

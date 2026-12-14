@@ -98,10 +98,10 @@ class FinalReview(unittest.TestCase):
             path = self.root / "out" / name
             path.parent.mkdir(exist_ok=True)
             path.write_bytes(b"fixture")
-        (self.root / "shots").mkdir()
+        (self.root / "shots").mkdir(exist_ok=True)
         for shot in plan.read(self.root, "shots"):
             (self.root / shot["file"]).write_bytes(b"test")
-        plan.save(self.root / "locks/techniques.json", {"signature": "example"})
+        plan.save(self.root / "locks/sfx.json", {"signature": "example"})
         for patch in [
             mock.patch("studio.review.locked"),
             mock.patch("studio.review.inspect_export", return_value=[]),
@@ -140,6 +140,37 @@ class FinalReview(unittest.TestCase):
     def reject(self):
         with self.assertRaisesRegex(ValueError, "Review incomplete"):
             review.verify(self.root)
+
+    def test_camera_lighting_and_layout_are_routed_separately(self):
+        self.reports()
+        packet = plan.read(self.directory, "manifest")["assignments"]
+        for role, key, worker in [
+            ("cinematography", "cinematography-0001", "lighting_3d"),
+            ("cinematography", "cinematography-0002", "camera_3d"),
+            ("2d", "2d-0001", "frame_2d"),
+        ]:
+            self.assertIn(key, packet[role])
+            self.change(
+                role,
+                key,
+                decision="revise",
+                worker=worker,
+                fix="Make the specific correction",
+                retest="Review on the full cut",
+            )
+        self.reject()
+        self.assertEqual(
+            {r["worker"] for r in plan.read(self.directory, "requests")},
+            {"lighting_3d", "camera_3d", "frame_2d"},
+        )
+
+    def test_cinematography_is_required_per_reconstruction(self):
+        self.reports()
+        self.change("cinematography", "cinematography-0002", decision="pending")
+        self.reject()
+        self.assertEqual(
+            set(plan.read(self.root, "out/review-status")["pending"]), {"cinematography"}
+        )
 
     def test_blank_and_missing_forms_cannot_pass(self):
         self.reject()

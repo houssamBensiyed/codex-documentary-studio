@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from . import assets, plan, review, sound
-from .export import captions, export
+from .export import captions, export, picture, preview
 
 
 def init(root, args):
@@ -44,8 +44,10 @@ def main():
         "audition": "Compare a proposed music excerpt with narration in stereo and mono",
         "voice": "Generate missing Gemini takes, one request per section",
         "seal": "Record an approved handoff, with source hashes",
-        "preview": "Create the music and narration audition for the effects agent",
-        "icons": "List missing icons, import one, or explicitly request generation",
+        "picture": "Build the narrated picture cut for music spotting",
+        "preview": "Build the scored picture cut for SFX spotting",
+        "artwork": "List or fulfil scene artwork and separately editable GPT Image layers",
+        "icons": "Compatibility alias for artwork",
         "mix": "Balance speech, music and effects and report weak passages",
         "captions": "Export a draft or manually aligned captions",
         "export": "Export two 1080p review candidates and prepare independent reviewer assignments",
@@ -69,10 +71,11 @@ def main():
         if cmd == "voice":
             p.add_argument("--only", metavar="SECTION")
         if cmd == "check":
-            p.add_argument("--through", choices=plan.STAGES, default="techniques")
+            p.add_argument("--through", choices=plan.STAGES, default="sfx")
         if cmd == "seal":
             p.add_argument("stage", choices=plan.STAGES)
-        if cmd == "icons":
+        if cmd in ("artwork", "icons"):
+            p.add_argument("--shot")
             g = p.add_mutually_exclusive_group()
             g.add_argument(
                 "--generate", action="store_true", help="Call the image API for pending jobs only"
@@ -97,8 +100,10 @@ def main():
             case "init":
                 init(root, args)
             case "check":
+                coverage = plan.validate(root, args.through)
                 print(
-                    f"Plan valid through {args.through}. Score coverage {plan.validate(root, args.through):.1%}"
+                    f"Plan valid through {args.through}."
+                    + (f" Score coverage {coverage:.1%}" if coverage is not None else "")
                 )
             case "briefs":
                 plan.briefs(root, args.music_only)
@@ -108,12 +113,14 @@ def main():
                 assets.narrate(root, args.only)
             case "seal":
                 plan.seal(root, args.stage)
+            case "picture":
+                picture(root)
             case "preview":
-                sound.mix(root, True)
+                preview(root)
             case "mix":
                 sound.mix(root)
-            case "icons":
-                assets.icons(root, args.generate, args.import_png, args.model)
+            case "artwork" | "icons":
+                assets.artwork(root, args.generate, args.import_png, args.model, args.shot)
             case "verify":
                 review.verify(root)
             case "replay":

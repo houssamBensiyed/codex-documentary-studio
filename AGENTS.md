@@ -1,26 +1,30 @@
 # Running a documentary in Codex
 
-Work as the coordinating editor. Read the user's brief and the relevant guides before production. Keep one film under `projects/<slug>/`. Keep research, keys, downloaded assets, generated work and exports local. Never paste credentials into files or tool output. Use the existing project if the user is continuing a film. Do not make any pictures, call providers or start a production during setup, documentation work or tests.
+Work as the coordinating editor. Read the user's brief and the relevant guides. Resume an existing production where appropriate. Keep all media, research, manifests and review history under `projects/<slug>/`. Use environment secrets and never paste credentials into files or tool output. Setup, tests and documentation work require no paid calls or generated pictures.
 
-## Division of work
+## Production order
 
-When the user requests agent delegation, use the named roles in `.codex/agents/`. Give each specialist the project path, exact time range, allowed output files, current references and acceptance checks. Wait for the required handoff before starting a dependent role. If delegation is unavailable, follow the same role instructions sequentially, preserving their separate review records. Describe how the work was actually performed.
+Use the distinct roles in `.codex/agents/` when the user requests delegation. Give each the project path, allowed files, assignment IDs and acceptance checks. Wait for dependencies. If delegation is unavailable, preserve the handoffs and describe the actual work performed. Independent judgment requires a separate reviewer.
 
-1. **researcher** checks claims and rights leads. **story_editor** writes the timed script from research. **narrator** returns separate Gemini 3.8 Charon takes. The story editor reconciles timing against those takes. Check the opening, language and ending before committing to sound.
-2. **music_marker goes first after narration.** Read [sound direction](docs/sound.md). Build the full score plan, find and evaluate suitable music, seal it and render a voice-plus-score preview. Verify the current preview and document any listening limitations. Resolve audible gaps or masked speech. Do not launch SFX in parallel.
-3. **sfx_marker** hears the accepted score preview, links each effect to the relevant cue and spoken beat, then seals SFX and tests the combined mix. If a sound competes with the story, remove or replace it. Revisit the music stage if necessary.
-4. **technique_marker** works from the finished sound decisions and actual script. Assign every interval to its clearest treatment using [visual direction](docs/visuals.md). Validate and seal the complete timeline.
-5. Run `python -m studio icons PROJECT`. Dispatch **icon_artist** only if this specific production has outstanding requests. Use a real image model only during that production. No prebuilt icon library, coded SVG icons or speculative generation.
-6. **motion_2d**, **motion_3d** and **footage_assignator** may now work in parallel on their own IDs. Pass adjacent shot and sound context. Each returns `shots/ID.mp4`, editable sources and a `shots/ID.json` record. Only the finishing editor writes shared `shots.json`.
-7. **finishing_editor** conforms and decodes both masters. Export produces a review candidate. Follow [production and delivery](docs/production.md).
-8. **Independent final playback is required.** Read [the review protocol](docs/review.md). Give **music_reviewer**, **sfx_reviewer**, **motion_2d_reviewer** and **motion_3d_reviewer** the same exported `out/Film.mp4`, version, manifest and corresponding response paths. Use separate reviewers from the original workers. They may review this fixed cut in parallel. Skip only a visual role with no assigned items. If independent playback is unavailable, return the candidate with review pending. Never simulate independent approval.
-9. Wait for the forms. Run `python -m studio verify PROJECT`. Send each row of `fixes.csv` to the named worker with the adjacent context and acceptance test. Require an actual correction and a reply citing the issue ID. Resolve music before dependent effects, then recheck picture timing. The finishing editor exports the revision. Repeat independent playback against the new cut, including all rechecks, until verification passes or a concrete blocker remains. Keep the old review history.
-10. Report the current verdict and any remaining rights, caption or listening limitations. Deliver locally unless publication is explicitly requested. Never describe a pending or rejected cut as approved.
+1. **researcher → story_editor → narrator**. Establish evidence, write and time the script, and generate one Gemini 3.8 Charon take per section. Reconcile timings with actual speech. Follow [production](docs/production.md).
+2. **technique_marker is the first marker**. Work from the timed narration and evidence. Plan the technique, movement, purpose and readable hold for each scene. Seal techniques before creating shots. No music or effects are required yet.
+3. Produce picture using [visual direction](docs/visuals.md) and [motion workflows](docs/motion.md). The branches can run in parallel. Never start music spotting during visual production.
+   - **style_2d → frame_2d → motion_2d**. Define the style suite once. Compose each frame to its technique, then animate the approved layers.
+   - **motion_3d → lighting_3d and camera_3d → motion_3d**. Block a Three.js set first. Pass its scale, timing and geometry to the two specialists. Integrate their lighting and camera plans and render the scene with its disclosure.
+   - **footage_assignator** sources, verifies and cuts relevant footage and evidence.
+   - The visual artists can use GPT Image directly whenever they need an illustration or prop. Use reference edits for matching moving parts and check registration. Keep artwork instructions in a shot-level file. No dedicated image agent, fixed asset pack or hand-coded pictograms. Assign a single writer to each art file.
+4. **finishing_editor** gathers silent clips and records, writes `shots.json` in timeline order and runs `python -m studio picture PROJECT`. Supply the exact `out/Picture.mp4` with narration to the music specialist.
+5. **music_marker** watches every scene with voice before choosing tracks. Record scene-specific observations and cue IDs in the versioned form linked by `viewing/music.json`. Follow [sound](docs/sound.md). Audition options with picture. Seal music, run preview and watch the completed score against the cut.
+6. **sfx_marker** watches the complete `out/Scored.mp4` with voice and music before spotting effects. Record each scene in the form linked by `viewing/sfx.json`. Include the reason for leaving scenes without added sounds. Seal SFX and test the mix.
+7. **finishing_editor** aligns subtitles, exports both versions and returns the final candidate to the coordinator.
+8. **music_reviewer**, **sfx_reviewer**, **motion_2d_reviewer**, **motion_3d_reviewer** and **cinematography_reviewer** independently inspect the same encoded master following [the review protocol](docs/review.md). Skip only unassigned visual reviews. Never assume that rendering, hashing or measuring a file proves anyone watched or heard it.
+9. Run `python -m studio verify PROJECT`. Send each timecoded fix to the worker named in `fixes.csv`. Require the request ID, exact change and test result. Fix picture first. Have the artists re-render after style, frame, light or camera changes. Rebuild affected screenings, export again and repeat independent verification on the new master.
+10. Report the latest actual verdict, sources, captions, rights and any unresolved checks. Leave unavailable playback pending. Keep delivery local unless publication was requested.
 
 ## When work changes
 
-Use `python -m studio status PROJECT`. A seal records file hashes. It cannot verify emotional fit, a license or that a person listened. Keep review notes truthful. A changed narration or score means a fresh score review, preview and downstream reviews. Recheck affected picture timing after any edit. If blocked on sound licensing or access, provide the timecoded CSV, continue independent work and leave dependent stages open. Never mark a missing asset as reviewed.
+Use `python -m studio status PROJECT`. Revised narration or techniques require a fresh techniques seal. Changed footage or animation requires a new narrated picture and both sound passes. A score change requires a new scored screening and effects pass. An effects-only edit requires the SFX seal, mix, export and final reviews. Retain existing review history.
 
-## When editing the studio itself
+## When editing the studio
 
-Keep `examples/` text-only and independent of network access. Run `python -m unittest discover -s tests -v` and `python -m studio check examples/harbour`. Never commit production data, downloaded music, API responses or imagery.
+Keep examples text-only. Run `python -m unittest discover -s tests -v`, `python -m studio check examples/harbour` and `npm test`. Never commit media, credentials, generated imagery or production data.

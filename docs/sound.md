@@ -1,10 +1,10 @@
-# Score first, effects second
+# Scoring the narrated cut and adding effects
 
 The music marker answers one question for every passage. What changed for the viewer, and how should it feel? A soft sustained line can keep a question open while leaving room for names and dates. A change of instrumentation should signal a change of meaning.
 
-## Spot the script
+## Watch the complete picture
 
-Read the timed script while playing the actual narration. Mark the line where each feeling begins, what brings it to an end and what the next passage needs. Use specific tone names. The following searches are starting points. Add categories when the story needs them and omit unused ones.
+The technique marker and visual team finish the picture first. Watch every scene of `out/Picture.mp4` with narration before searching for tracks. Check the timed script against visible movement, the exact moment a clue appears, and how much time the audience needs to read it. Mark the line where each feeling begins, what brings it to an end and what the next passage needs. Use specific tone names. The following searches are starting points. Add categories when the story needs them and omit unused ones.
 
 | Story event | Intended tone | Pixabay music search | What to listen for |
 | --- | --- | --- | --- |
@@ -24,6 +24,22 @@ Read the timed script while playing the actual narration. Mark the line where ea
 
 Plan roughly 95–100% scored time. Carry a motif through adjacent beats while it still fits. Use different musical material for real narrative turns. Choose the quiet middle of a piece when an intro is empty or its ending swells. Keep room tone or a natural tail at an intentional rest. Never insert arbitrary filler just to pass a meter.
 
+## Record each screening
+
+The music form path is in `viewing/music.json` after `picture`. The SFX form path is in `viewing/sfx.json` after `preview`. Edit the file referenced by `form`, inside the production directory. Keep the cut ID and role. Each scene needs a distinct observation. For example, a music entry could read as follows.
+
+```json
+{
+  "watched": true,
+  "at": 18.42,
+  "seen": "The route reaches the harbour but the passenger name is still blank.",
+  "decision": "Carry the unresolved pulse under the question. Ease into the softer piano without a resolving chord.",
+  "cues": ["M01", "M02"]
+}
+```
+
+Use master seconds inside the scene. Include every intersecting cue ID in timeline order, including rests and both sides of a crossfade. In the SFX form list overlapping **effect** IDs. If a sound would duplicate the piano or obscure the word, describe that and use an empty array. Each effect in `sfx.json` also points to the active music cue. Watch the complete cut again if the screening changes. Marks remain pending without playback.
+
 ## Build the music sheet
 
 Write a chronological array in `music.json`. Every row needs `id`, `start`, `end`, `category` and a scene-specific `why`. Use `category` of `rest` only for intentional unscored moments. Explain the word or event that earns the pause.
@@ -41,7 +57,7 @@ Run `python -m studio briefs "$P" --music-only` to get `out/music.csv`. It inclu
 
 Use actual asset pages and authorized downloads. Respect [Pixabay's license](https://pixabay.com/service/license-summary/), usage restrictions and any Content ID notices. Record creator, original URL, acquisition date, license proof and attribution requirements. Never treat a search result or a file name as rights clearance.
 
-With narration available, compare at least two plausible tracks for a new motif when possible. The paths below are examples for a 19-second cue. Replace them with real files.
+With the narrated picture available, compare at least two plausible tracks for a new motif when possible. The paths below are examples for a 19-second cue. Replace them with real files.
 
 ```sh
 python -m studio inspect "$P/audio/option-a.mp3" --offset 12 --seconds 19
@@ -49,18 +65,18 @@ python -m studio audition "$P" M01 audio/option-a.mp3 --offset 12
 python -m studio audition "$P" M01 audio/option-b.mp3 --offset 24
 ```
 
-The command writes a stereo WAV, a mono fold-down and a report per option in `out/auditions/`. It leaves the plan unchanged. Keep the speaker level fixed. Check whether the cue anticipates a reveal too early, suggests triumph during a loss, distracts from names, disappears in mono or grows tiring. Log rejected choices in `music-notes.md`. Update the selected cue's file, offset, actual instruments, source and listening notes before sealing.
+The command writes a synchronized MP4 audition, a stereo WAV, a mono fold-down and a report per option in `out/auditions/`. It leaves the plan unchanged. Keep the speaker level fixed. Check whether the cue anticipates a reveal too early, suggests triumph during a loss, distracts from names, disappears in mono or grows tiring. Log rejected choices in `music-notes.md`. Update the selected cue's file, offset, actual instruments, source and listening notes before sealing.
 
 ```sh
 python -m studio seal "$P" music
 python -m studio preview "$P"
 ```
 
-Review `out/score-preview.wav` across transitions, especially with quiet TV speakers. Record the exact preview reviewed. If you cannot play audio, label the listening review pending. Do not infer an audition from a successful command.
+Watch `out/Scored.mp4` across transitions, especially with quiet TV speakers. Record the exact preview reviewed. If you cannot play audio, label the listening review pending. Do not infer an audition from a successful command.
 
 ## Place effects against the accepted score
 
-The SFX specialist starts here. Listen to the preview and mark the physical event or change of location. Identify gaps between notes and consonants. Omit effects that duplicate the score or imply unsupported events. If nothing helps a passage, leave the score alone.
+The SFX specialist starts here. Watch every scene in `out/Scored.mp4` with narration and music. Match the exact visible contact frame to the nearest score attack. In each scene mark the physical event or change of location. Identify gaps between notes and consonants. Omit effects that duplicate the score or imply unsupported events. If nothing helps a passage, leave the score alone.
 
 | Effect family | Search terms for Pixabay | Place it when |
 | --- | --- | --- |

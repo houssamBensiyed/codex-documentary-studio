@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 from urllib.parse import quote
 
-STAGES = ("music", "sfx", "techniques")
+STAGES = ("techniques", "music", "sfx")
 MIN_SCORE = 0.90
 MAX_REST = 5
 RISK = re.compile(
@@ -178,24 +178,8 @@ def score(root, f, m, ready=False):
     return 1 - silence / end
 
 
-def validate(root, through="techniques", ready=False):
+def validate(root, through="sfx", ready=False):
     f = film(root)
-    m = read(root, "music")
-    coverage = score(root, f, m, ready)
-    if through == "music":
-        return coverage
-    fx = read(root, "sfx")
-    rows(fx, f["target_seconds"])
-    for r in fx:
-        fields(r, "category", "search", "why", "music")
-        require(r["category"] != "rest", "Omit silent SFX entries")
-        check_asset(root, r, ready)
-        require(
-            any(q["id"] == r["music"] and q["start"] <= r["start"] < q["end"] for q in m),
-            f"Wrong music reference on {r['id']}",
-        )
-    if through == "sfx":
-        return coverage
     v = read(root, "techniques")
     rows(v, f["target_seconds"], contiguous=True, frame_grid=True)
     for r in v:
@@ -210,65 +194,66 @@ def validate(root, through="techniques", ready=False):
         require(r["mode"] in ("2d", "3d", "footage", "evidence"), "Choose a visual mode")
         if r["mode"] == "3d":
             fields(r, "disclosure")
-        require(isinstance(r["icons"], list), "icons must be an array")
-        for icon in r["icons"]:
+        require(isinstance(r.get("icons", []), list), "icons must be an array")
+        for icon in r.get("icons", []):
             fields(icon, "subject", "purpose")
             require(r["mode"] in ("2d", "3d"), "Put illustrative overlays in a separate animation")
+    if through == "techniques":
+        return None
+    m = read(root, "music")
+    coverage = score(root, f, m, ready)
+    if through == "music":
+        return coverage
+    fx = read(root, "sfx")
+    rows(fx, f["target_seconds"])
+    for r in fx:
+        fields(r, "category", "search", "why", "music")
+        require(r["category"] != "rest", "Omit silent SFX entries")
+        check_asset(root, r, ready)
+        require(
+            any(q["id"] == r["music"] and q["start"] <= r["start"] < q["end"] for q in m),
+            f"Wrong music reference on {r['id']}",
+        )
     return coverage
 
 
 def signature(root, stage):
-    names = ("film",) + STAGES[: STAGES.index(stage) + 1]
-    docs = [read(root, k) for k in names]
-    hashes = {}
-    for r in docs[1] + (docs[2] if len(docs) > 2 else []):
-        if r.get("file"):
-            with local(root, r["file"]).open("rb") as fp:
-                hashes[r["id"], r["file"]] = hashlib.file_digest(fp, "sha256").hexdigest()
     from .assets import voice_file
+    from .spotting import checksum, viewing
 
-    for section in docs[0]["sections"]:
-        wav = voice_file(root, section)
-        require(wav.is_file(), f"Missing narration take {wav.name}")
-        with wav.open("rb") as fp:
-            hashes["voice", wav.name] = hashlib.file_digest(fp, "sha256").hexdigest()
-    return digest([docs, sorted(hashes.items())])
+    if stage == "techniques":
+        f = film(root)
+        return digest(
+            [f, read(root, stage), {s["id"]: checksum(voice_file(root, s)) for s in f["sections"]}]
+        )
+    docs = read(root, stage)
+    sources = {
+        filename: checksum(local(root, filename))
+        for filename in {r["file"] for r in docs if r.get("file")}
+    }
+    return digest([docs, sources, viewing(root, stage)])
 
 
 def locked(root, through):
-    for s in STAGES[: STAGES.index(through) + 1]:
-        p = root / "locks" / (s + ".json")
+    for stage in STAGES[: STAGES.index(through) + 1]:
+        p = root / "locks" / (stage + ".json")
         require(
-            p.exists() and json.loads(p.read_text())["signature"] == signature(root, s),
-            f"Missing or stale {s} review. Review and seal {s} first.",
+            p.exists() and json.loads(p.read_text())["signature"] == signature(root, stage),
+            f"Missing or stale {stage} review. Review and seal {stage} first.",
         )
 
 
 def seal(root, stage):
-    idx = STAGES.index(stage)
-    if idx:
-        locked(root, STAGES[idx - 1])
-    if stage in ("sfx", "techniques"):
-        name = "score-preview" if stage == "sfx" else "mix"
-        previous = STAGES[idx - 1]
-        preview = root / "out" / (name + ".wav")
-        receipt = root / "out" / (name + "-lock.json")
-        require(preview.is_file() and receipt.is_file(), f"Run and review {name} first")
-        with preview.open("rb") as fp:
-            require(
-                json.loads(receipt.read_text())
-                == {
-                    "signature": signature(root, previous),
-                    "audio": hashlib.file_digest(fp, "sha256").hexdigest(),
-                },
-                f"The {name} has changed. Render and review it again.",
-            )
+    pos = STAGES.index(stage)
+    if pos:
+        locked(root, STAGES[pos - 1])
     validate(root, stage, True)
+    key = signature(root, stage)
     if stage in ("music", "sfx"):
         from .sound import inspect_sources
 
         inspect_sources(root, stage)
-    save(root / "locks" / (stage + ".json"), {"signature": signature(root, stage)})
+    save(root / "locks" / (stage + ".json"), {"signature": key})
 
 
 def sheet(path, header, lines):
@@ -312,6 +297,7 @@ def briefs(root, music_only=False):
                     a,
                     b,
                     names,
+                    " / ".join(v["id"] for v in read(root, "techniques") if intersects(q, v)),
                     lines,
                     q["category"],
                     q["why"],
@@ -333,6 +319,7 @@ def briefs(root, music_only=False):
                 "Start s",
                 "End s",
                 "Story beats",
+                "Scenes",
                 "Narration",
                 "Category",
                 "Reason",

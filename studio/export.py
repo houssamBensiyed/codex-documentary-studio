@@ -5,10 +5,13 @@ import re
 import subprocess as sp
 import textwrap
 
-from .assets import icons
+import numpy as np
+
+from .assets import artwork
 from .plan import briefs, check_asset, film, local, locked, read, require, save, sheet
 from .review import prepare
-from .sound import mix
+from .sound import capture, mix, wav
+from .spotting import issue
 
 
 def clock(t):
@@ -137,10 +140,9 @@ def conform(root, scene, shot, out):
     require(int(v.get("nb_frames", 0)) == count, f"Short clip {scene['id']}. Supply more footage.")
 
 
-def export(root):
-    save(root / "out/review-status.json", {"status": "export in progress or incomplete"})
+def picture(root):
     locked(root, "techniques")
-    require(not icons(root), "Unfilled icon requests in out/icon-requests.json")
+    require(not artwork(root), "Unresolved scene artwork. Run the artwork command.")
     f = film(root)
     scenes = read(root, "techniques")
     shots = read(root, "shots")
@@ -150,10 +152,11 @@ def export(root):
     )
     for shot in shots:
         check_asset(root, shot, True)
-    mix(root)
-    briefs(root)
-    captions(root, f)
-    total_chapters = chapters(root, f)
+    narration = capture(root, f)
+    wav(
+        root / "out/picture-voice.wav",
+        narration * min(1.0, 0.88 / max(np.max(np.abs(narration)), 0.001)),
+    )
     work = root / "build"
     work.mkdir(exist_ok=True)
     rows = []
@@ -195,77 +198,101 @@ def export(root):
         rows,
     )
     (work / "list").write_text("\n".join(manifest) + "\n")
+    mux(root, "Picture", "picture-voice", concat=True)
+    issue(root, "music")
+
+
+def mux(root, name, stem, concat=False):
+    f = film(root)
+    total_chapters = chapters(root, f)
+    work = root / "build"
+    work.mkdir(exist_ok=True)
+    video_input = (
+        ["-f", "concat", "-safe", "1", "-i", str(work / "list")]
+        if concat
+        else ["-i", str(root / "out/Picture.mp4")]
+    )
+    path = work / f"{name}.mp4"
+    sp.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-xerror",
+            "-nostdin",
+            "-y",
+            *video_input,
+            "-i",
+            str(root / f"out/{stem}.wav"),
+            "-f",
+            "ffmetadata",
+            "-i",
+            str(root / "out/chapters.txt"),
+            "-map",
+            "0:v",
+            "-map",
+            "1:a",
+            "-map_chapters",
+            "2",
+            "-map_metadata",
+            "2",
+            "-c:v",
+            "copy",
+            "-af",
+            "loudnorm=I=-16:TP=-2:LRA=8",
+            "-ar",
+            "48000",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-movflags",
+            "+faststart",
+            str(path),
+        ],
+        check=True,
+    )
+    result = probe(path)
+    require(
+        abs(float(result["format"]["duration"]) - f["target_seconds"]) < 0.055
+        and len(result["chapters"]) == total_chapters
+        and int(result["streams"][0]["nb_frames"]) == round(f["target_seconds"] * 24),
+        "Master timing mismatch",
+    )
+    sp.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-xerror",
+            "-nostdin",
+            "-i",
+            str(path),
+            "-map",
+            "0:v",
+            "-map",
+            "0:a",
+            "-f",
+            "null",
+            "-",
+        ],
+        check=True,
+    )
+    path.replace(root / "out" / path.name)
+
+
+def preview(root):
+    mix(root, True)
+    mux(root, "Scored", "score-preview")
+    issue(root, "sfx")
+
+
+def export(root):
+    locked(root, "sfx")
+    save(root / "out/review-status.json", {"status": "export in progress or incomplete"})
+    mix(root)
+    briefs(root)
+    captions(root, film(root))
     for name, stem in [("Film", "mix"), ("Voice-only", "narration")]:
-        path = work / f"{name}.mp4"
-        sp.run(
-            [
-                "ffmpeg",
-                "-v",
-                "error",
-                "-xerror",
-                "-nostdin",
-                "-y",
-                "-f",
-                "concat",
-                "-safe",
-                "1",
-                "-i",
-                str(work / "list"),
-                "-i",
-                str(root / f"out/{stem}.wav"),
-                "-f",
-                "ffmetadata",
-                "-i",
-                str(root / "out/chapters.txt"),
-                "-map",
-                "0:v",
-                "-map",
-                "1:a",
-                "-map_chapters",
-                "2",
-                "-map_metadata",
-                "2",
-                "-c:v",
-                "copy",
-                "-af",
-                "loudnorm=I=-16:TP=-2:LRA=8",
-                "-ar",
-                "48000",
-                "-c:a",
-                "aac",
-                "-b:a",
-                "192k",
-                "-movflags",
-                "+faststart",
-                str(path),
-            ],
-            check=True,
-        )
-        result = probe(path)
-        require(
-            abs(float(result["format"]["duration"]) - f["target_seconds"]) < 0.055
-            and len(result["chapters"]) == total_chapters
-            and int(result["streams"][0]["nb_frames"]) == round(f["target_seconds"] * 24),
-            "Master timing mismatch",
-        )
-        sp.run(
-            [
-                "ffmpeg",
-                "-v",
-                "error",
-                "-xerror",
-                "-nostdin",
-                "-i",
-                str(path),
-                "-map",
-                "0:v",
-                "-map",
-                "0:a",
-                "-f",
-                "null",
-                "-",
-            ],
-            check=True,
-        )
-        path.replace(root / "out" / path.name)
+        mux(root, name, stem)
     prepare(root)

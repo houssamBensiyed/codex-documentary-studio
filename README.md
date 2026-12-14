@@ -1,20 +1,20 @@
 # Codex Documentary Studio
 
-A reusable Codex project for researching, writing, scoring and editing a documentary. Give Codex a topic or resume a local production. The default brief is a 20-minute English-language YouTube film for adults watching on a TV.
+A production workflow for researched YouTube documentaries made for TV viewing. The default brief is a 20-minute English-language film for adults 35 and older.
 
-**The score comes first after narration.** Compare music under the actual voice, listen to the transitions, then place sound effects. The picture team receives a timed script and sound decisions. After export, independent reviewers inspect the actual 1080p film, send timecoded repairs to the original specialists and check the revised cut.
+**Choose the visual technique first. Score the scenes once they move.** The music specialist watches the narrated picture cut. The effects specialist then watches the same cut with its score. Each records what happens on screen and why their choice belongs there.
 
 ## Start in Codex
 
-Open the repository root in Codex. Use the project skill and explicitly request separate agents. For example, paste this prompt and change the topic.
+Open this repository at its root. Paste the prompt below and change the subject.
 
-> $documentary Create a 20-minute history documentary about the Berlin Airlift for adults 35+ watching on TV. Use separate agents in the order in AGENTS.md. Explain how a city stayed supplied through one winter. Verify the opening question and its answer. Use a mature male narrator, a continuous understated score, precise effects, animated maps and clearly labelled 3D reconstructions where useful. Generate icons only for scenes that request them. Have the independent reviewers play the final cut. Route any fixes to the workers and repeat verification after edits. Keep the production local and report any unavailable sources or listening checks.
+> $documentary Create a 20-minute documentary about the Berlin Airlift for adults watching on TV. Use separate agents in AGENTS.md. Start with the technique marker after narration. Make original Vox-inspired 2D explanations and fern-inspired Three.js scenes where they clarify the story. Let the motion artists generate and separate GPT Image props when needed. Have music watch the narrated picture and SFX watch the scored version. Send final review findings back to the workers and check the revised cut. Keep the production local.
 
-For a free planning pass, add “Stop after research and a timed draft. Do not call any media providers.” For a continuation, give Codex the path under `projects/` and the stage you want it to revisit.
+For a planning pass, add “Stop at the timed draft. Make no media provider calls.” For a continuation, give the production folder and the stage you want to revisit.
 
-## Install and check
+## Installation
 
-Use Python 3.11 or newer, FFmpeg with libx264 and AAC, and ffprobe on the system path. Blender 4.3 is optional for 3D work. These commands run from the repository root on macOS or Linux.
+Use Python 3.11+, FFmpeg with libx264 and AAC, and ffprobe. The optional Three.js renderer uses Node.js 20+, npm and a local Chromium browser. Run these commands from the repository root on macOS or Linux.
 
 ```sh
 python3 -m venv .venv
@@ -22,50 +22,41 @@ python3 -m venv .venv
 python -m pip install -e .
 python -m studio check examples/harbour
 python -m unittest discover -s tests -v
+npm ci
+npm test
 ```
 
-The [30-second example](examples/harbour) is a fictional ticket puzzle. It demonstrates timing, an overlapping score transition, a deliberate rest, a sound tied to a cue and three picture treatments. It contains only text. Validation and tests need no credentials, network requests or generated pictures once dependencies are installed.
+The [30-second example](examples/harbour) is a fictional ticket puzzle. It contains text only. After installation the checks run offline without generating any artwork. Use `python -m studio --help` for all commands.
 
-To start manually, create a new directory once and tell Codex to continue there.
+## The 19 specialist roles
 
-```sh
-python -m studio init projects/airlift --topic "The Berlin Airlift" --minutes 20
-python -m studio status projects/airlift
-python -m studio --help
-```
-
-## Who does what
-
-| Order | Codex roles | Handoff |
+| Stage | Who owns it | Result |
 | --- | --- | --- |
-| 1 | researcher → story_editor → narrator | Verifiable claims, timed sections, retention review and individual male voice takes |
-| 2 | music_marker | Tone map, Pixabay searches, stereo and mono auditions, reviewed music and narration preview |
-| 3 | sfx_marker | Effects attached to score cues and verified combined mix |
-| 4 | technique_marker | One visual decision for every interval and a reason for each choice |
-| 5 | icon_artist, only when requested | Scene-specific transparent AI artwork, generated during production and reused by prompt |
-| 6 | motion_2d, motion_3d and footage_assignator in parallel | Original Vox-inspired explanations, fern-inspired spatial reconstructions and sourced evidence |
-| 7 | finishing_editor | Two exported candidates, captions, chapter markers and source records |
-| 8 | music_reviewer, sfx_reviewer, motion_2d_reviewer, motion_3d_reviewer | Independent playback, timecoded fixes to workers and rechecks on the new cut |
+| Research and narration | researcher → story_editor → narrator | Evidence, timed sections and individual male voice takes |
+| Visual choices | technique_marker | A treatment, purpose and timed reveal for every shot |
+| 2D | style_2d → frame_2d → motion_2d | Typography and colors, composed layers, then animation |
+| Three.js | motion_3d → lighting_3d and camera_3d → motion_3d | Staged geometry, lights, camera movement, focus and depth of field, integrated render |
+| Archive | footage_assignator | Verified footage and evidence |
+| Assembly | finishing_editor | `Picture.mp4` with narration |
+| Music | music_marker | Scored picture, cue comparisons and `Scored.mp4` |
+| Sound effects | sfx_marker | Effects tied to visible events and the approved score |
+| Export | finishing_editor | 1080p mixed and voice-only cuts, chapters, subtitles and source records |
+| Review | music_reviewer, sfx_reviewer, motion_2d_reviewer, motion_3d_reviewer, cinematography_reviewer | Independent playback, timecoded repairs and rechecks |
 
-[AGENTS.md](AGENTS.md) coordinates the [15 specialist profiles](.codex/agents). The [documentary skill](.agents/skills/documentary/SKILL.md) is the entry point. Codex coordinates the work. The Python CLI validates decisions, handles media and records review states. It does not start agents by itself.
-
-## Review a finished cut
-
-`python -m studio export projects/airlift` prepares a versioned checklist for the actual movie. Reviewers compare music to every spoken beat, check transitions and effects and inspect animated shots in motion. The scanner highlights short audio gaps, mono loss, near-black frames, flashes and potential freezes. Every flagged moment requires an observation.
-
-`python -m studio verify projects/airlift` writes the current verdict and a CSV of corrections for the workers. It fails while reviews are missing, stale or unresolved. The CLI cannot judge emotional fit or watch a film on its own. Codex needs playback access or an independent human review.
+[AGENTS.md](AGENTS.md) coordinates the [agent profiles](.codex/agents) and [documentary skill](.agents/skills/documentary/SKILL.md). Codex delegates the work. The CLI renders and validates the handoffs. It cannot independently establish that a person or model watched a film.
 
 ## Production guides
 
-- [Production and delivery](docs/production.md) covers the script, timing, voice generation, handoffs and exports.
-- [Music and effects](docs/sound.md) covers tone-by-tone searches, auditioning, swaps and speech clarity.
-- [Independent final review](docs/review.md) covers playback, timecoded corrections, worker handoffs and approval.
-- [Visual direction](docs/visuals.md) covers technique selection, artwork on demand, the map animator and Blender camera rig.
+- [Production and delivery](docs/production.md) gives the command sequence and guidance for existing projects.
+- [Visual direction](docs/visuals.md) explains how to choose a technique for each beat.
+- [Motion and artwork](docs/motion.md) shows a satchel with separate moving pieces, 2D frame and animation files, and a Three.js lighting and camera setup.
+- [Music and effects](docs/sound.md) covers watching each scene, Pixabay searches, auditioning and dialogue clarity.
+- [Independent final review](docs/review.md) covers playback, visual defects, lighting and lens checks, corrections and approval.
 
 ## Services and privacy
 
-Only the explicit `voice` command sends each spoken section and direction to Gemini 3.8 Flash TTS using `GEMINI_API_KEY`. Set credentials through your environment's secret manager. Codex can use an available AI image tool for a requested icon. The optional `icons --generate` path sends pending icon prompts and scene context to an image API using `OPENAI_API_KEY`. Provider access, quota and charges depend on your account. The plain `icons` command only lists requests.
+The explicit `voice` command sends one section and its direction per request to Gemini 3.8 Flash TTS using `GEMINI_API_KEY`. Visual artists can use the available GPT Image tool during production. The optional `artwork --generate` path uses `OPENAI_API_KEY` and sends prompts with scene context, plus the parent PNG for each edit. Provider costs and quota depend on the account. Plain `artwork` lists tasks locally.
 
-Pixabay discovery uses targeted search links and editorial review. Source media from authorized downloads, check each license and keep proof locally. The repository includes no stock collection, icon pack, secrets or completed film. Production directories under `projects/` are ignored by Git.
+Keep credentials in an environment secret manager. Keep productions in ignored `projects/` directories. Download only authorized media and record license evidence. No stock library, generated art, API responses or completed film is included.
 
-The original production process drew on [Moh4696's cinematic skill](https://github.com/Moh4696/cinematic-skill). This repository includes its own workflow and requires no additional skill installation.
+The original process drew on [Moh4696's cinematic skill](https://github.com/Moh4696/cinematic-skill). This repository includes its own instructions and needs no extra skill installation.

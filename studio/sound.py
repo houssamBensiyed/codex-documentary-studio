@@ -222,6 +222,10 @@ def wav(path, x):
 def audition(root, cue, filename, offset):
     """Compare one proposed source against the same spoken line before committing it."""
     from .plan import check_asset, score
+    from .spotting import viewing
+
+    locked(root, "techniques")
+    viewing(root, "music", complete=False)
 
     f = film(root)
     cues = read(root, "music")
@@ -246,7 +250,42 @@ def audition(root, cue, filename, offset):
     wav(out / (key + ".wav"), master * scale)
     wav(out / (key + "-mono.wav"), master.mean(axis=1) * scale)
     save(out / (key + ".json"), dict(file=filename, offset=offset, **report))
-    print(out / (key + ".wav"), report)
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-nostdin",
+            "-y",
+            "-ss",
+            str(original["start"]),
+            "-i",
+            str(root / "out/Picture.mp4"),
+            "-i",
+            str(out / (key + ".wav")),
+            "-map",
+            "0:v:0",
+            "-map",
+            "1:a:0",
+            "-map_chapters",
+            "-1",
+            "-t",
+            str((b - a) / RATE),
+            "-c:v",
+            "libx264",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "18",
+            "-c:a",
+            "aac",
+            "-ar",
+            "48000",
+            str(out / (key + ".mp4")),
+        ],
+        check=True,
+    )
+    print(out / (key + ".mp4"), report)
     return report
 
 

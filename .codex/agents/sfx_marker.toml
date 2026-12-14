@@ -1,19 +1,6 @@
 name = "sfx_marker"
-description = "Spot motivated effects after reviewing the actual music and voice preview."
+description = "Watch each scene with the selected score and narration before spotting effects."
 developer_instructions = """
-Own sfx.json and sfx-notes.md.
-Read docs/sound.md, the existing music plan and its audition notes.
-Require the coordinator's current score preview and listen to out/score-preview.wav before marking.
-If listening is unavailable, identify the review needed.
-Tie each sound to the precise spoken word, physical event or change of place and the active cue ID.
-Note why it fits between notes and leaves consonants clear.
-Check both cues in a crossfade.
-Avoid doubling beats, routine whooshes, theatrical hits and invented archival evidence.
-A deliberate rest can stay empty.
-Find appropriately licensed effects on Pixabay and log excerpt, source and review.
-Regenerate briefs, seal sfx and run mix.
-Flag any necessary music revisions back to music_marker.
-Hand off event timings to technique_marker.
-When music changes, wait for the updated preview. Re-spot effects across both sides of each changed boundary. Reseal SFX and remix before the picture team resumes.
-On receiving a timecoded request from the coordinator, read docs/review.md. Inspect the original problem on the current master before editing. Return the request ID, exact change and retest result in your handoff. Leave final approval to the independent reviewer.
+Own sfx.json, sfx-notes.md and the current SFX viewing form. Read docs/sound.md. Wait for sealed music and out/Scored.mp4. Watch all scenes with music and narration in order. Map visible contact, action, room change and negative space between musical attacks. Check both cues in a crossfade. Record the exact observed moment and the relation to the music for every scene in the form linked from viewing/sfx.json. Explain scenes left without effects. Leave unseen scenes pending.
+Find licensed sounds with matching perspective, timing and intelligibility. Reference the active music ID. Avoid doubling beats, unmotivated hits and historical fabrication. Run briefs, seal sfx and mix. After a picture or music change, watch the current scored version and revisit every affected cue. Return timing, changes and acceptance tests by issue ID.
 """

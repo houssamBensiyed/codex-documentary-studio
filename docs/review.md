@@ -14,14 +14,15 @@ python -m studio status "$P"
 
 Export decodes the masters, scans for potential problems and creates a version directory under `reviews/`. Use the directory printed by the command. Its ID is also in `reviews/current.json`. Each version has a shared `manifest.json` and separate response forms.
 
-The coordinator supplies each independent reviewer with the **same** `out/Film.mp4`, current version directory, relevant sources, captions and the plan. Keep the cut fixed during playback. The four reviewers can work in parallel after export. The coordinator gives each only their own response file to edit. Original workers never approve their own work.
+The coordinator supplies each independent reviewer with the **same** `out/Film.mp4`, current version directory, relevant sources, captions and the plan. Keep the cut fixed during playback. The five reviewers can work in parallel after export. The coordinator gives each only their own response file to edit. Original workers never approve their own work.
 
 | Reviewer | Response file | Send repairs to | What to inspect |
 | --- | --- | --- | --- |
 | music_reviewer | `music.json` | music_marker | Every intersection of a cue with spoken narration, rests, transitions, opening, ending and the emotional arc |
 | sfx_reviewer | `sfx.json` | sfx_marker | Every event against the action, speech and current score, including missing or redundant sounds |
-| motion_2d_reviewer | `2d.json` | motion_2d | Every 2D shot, visible evidence, type, motion, adjacent cuts and TV readability |
-| motion_3d_reviewer | `3d.json` | motion_3d | Every 3D shot, physical continuity, rendering, camera movement and visible reconstruction labels |
+| motion_2d_reviewer | `2d.json` | style_2d, frame_2d or motion_2d | Every 2D shot, visible evidence, type, motion, adjacent cuts and TV readability |
+| motion_3d_reviewer | `3d.json` | motion_3d | Every 3D shot, physical continuity, rendering and visible reconstruction labels |
+| cinematography_reviewer | `cinematography.json` | lighting_3d and camera_3d | Separate lighting and lens observations for every Three.js reconstruction |
 
 Edit the files **inside the version directory**. The similarly named plans in the production root belong to the workers. Music and SFX always have a whole-film review. A visual department without shots, flags or outstanding issues is marked inapplicable automatically.
 
@@ -48,6 +49,10 @@ Playback access varies across Codex environments. If a reviewer cannot see the m
 **2D.** Compare the map, chart, document or icon to its underlying source. Read labels aloud at their settled size before the shot changes. Inspect at full resolution and a smaller TV viewing size. Check caption clearance, line breaks, contrast, alpha edges, malformed shapes, label collisions, layer alignment, jitter, purposeful movement and the cut out.
 
 **3D.** Check the geometry and camera path against the spatial claim. Inspect fast motion, silhouettes and contact points for warped meshes, sliding objects, clipping, intersections, missing shadows, texture shimmer or flicker. Check lighting continuity, focus, scale, speed and the visible reconstruction notice. Verify the final composite after rendering and encoding.
+
+**Cinematography.** On every 3D shot review lighting and camera separately. For lighting inspect exposure, silhouette, key direction, shadow continuity and flicker across the whole move. For camera check the path, acceleration, field of view, focal plane, depth of field, background separation, horizon and the settled reveal. Report an offending frame and specific correction in each applicable item. A shot can have two different repairs.
+
+For a 2D repair, set `worker` to `style_2d` for global typography or palette, `frame_2d` for layout and layer problems, or `motion_2d` for animation. Keep the assigned `lighting_3d` or `camera_3d` worker for individual cinematography items. The cinematography overview can address either.
 
 ## What the scanner flags
 
@@ -89,7 +94,7 @@ python -m studio verify "$P"
 The command writes `out/review-status.json` and the current version's `fixes.csv`, `requests.json` and `verdict.json`. An incomplete review or outstanding revision returns a nonzero exit. Read the report before continuing. A missing or changed input may instead require a new export.
 
 1. The coordinator forwards each request ID, time, evidence, proposed correction and acceptance test to the named worker. Inspect the old cut before editing. The worker replies with the ID, what changed and their own test result.
-2. Resolve music first. Reseal the score, regenerate the preview, and revisit effects touching the new cue. Reseal effects and remix. Recheck technique timing before rerendering any affected shots. For picture-only corrections, keep valid audio decisions and replace the affected clips and shot records.
+2. Repair the affected visual components and render updated clips first. Rebuild picture after any visual change. Watch the narrated picture, reseal music and run preview before the SFX specialist watches the scored revision. For music-only changes start at the music stage. For effects-only changes start at the SFX stage.
 3. Export a new cut. Identical output and inputs retain the existing review. Changing a rejected decision to pass on the same cut cannot close a recorded request. The new manifest carries outstanding requests into recheck items, including those for removed shots.
 4. Repeat independent playback on the revised master. Check the original defect, both neighboring cuts and any new problem caused by the repair. Run verification again. Preserve all previous version directories.
 5. Run `status` and `verify` again before delivery. A changed film, soundtrack, source shot, caption file, plan or review invalidates the previous verdict. Report specific pending checks honestly.

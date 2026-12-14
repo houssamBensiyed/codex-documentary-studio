@@ -12,7 +12,7 @@ from unittest import mock
 
 import numpy as np
 
-from studio import assets, plan, sound
+from studio import assets, plan, sound, spotting
 from studio.export import captions, chapters
 
 REPO = Path(__file__).resolve().parents[1]
@@ -68,7 +68,11 @@ class Planning(Project):
             "music_marker",
             "sfx_marker",
             "technique_marker",
-            "icon_artist",
+            "style_2d",
+            "frame_2d",
+            "lighting_3d",
+            "camera_3d",
+            "cinematography_reviewer",
             "motion_2d",
             "motion_3d",
             "footage_assignator",
@@ -98,6 +102,11 @@ class Planning(Project):
         self.assertIn("pixabay.com/sound-effects/search/", (self.root / "out/sfx.csv").read_text())
 
     def test_unlicensed_cue_cannot_be_sealed(self):
+        self.audio()
+        plan.seal(self.root, "techniques")
+        cues = self.get("music")
+        cues[0]["source"] = ""
+        self.put("music", cues)
         with self.assertRaisesRegex(ValueError, "source"):
             plan.seal(self.root, "music")
 
@@ -246,6 +255,93 @@ class Providers(Project):
 
 
 class Audio(Project):
+    def screening(self, role, complete=True):
+        if role == "music":
+            self.audio()
+            scenes = self.get("techniques")
+            scenes[1]["icons"] = []
+            self.put("techniques", scenes)
+            plan.seal(self.root, "techniques")
+            for row in self.get("shots"):
+                (self.root / row["file"]).write_bytes(b"test file for hashing")
+        (self.root / "out" / spotting.CUTS[role]).write_bytes(b"reference for contract test")
+        path = spotting.issue(self.root, role)
+        if complete:
+            import json
+
+            data = json.loads(path.read_text())
+            for scene in self.get("techniques"):
+                data["scenes"][scene["id"]].update(
+                    watched=True,
+                    seen="Fixture " + scene["id"],
+                    decision="Technical test",
+                    cues=[q["id"] for q in self.get(role) if plan.intersects(scene, q)],
+                )
+            plan.save(path, data)
+        return path
+
+    def test_techniques_without_any_soundtrack(self):
+        self.audio()
+        for name in ("music", "sfx", "shots"):
+            (self.root / (name + ".json")).rename(self.root / (name + ".pending"))
+        plan.seal(self.root, "techniques")
+        plan.locked(self.root, "techniques")
+        self.assertTrue(assets.artwork(self.root))
+        self.post.assert_not_called()
+
+    def test_unseen_scene_blocks_both_stages(self):
+        self.screening("music", False)
+        with self.assertRaisesRegex(ValueError, "Watch Picture"):
+            plan.seal(self.root, "music")
+        self.screening("music")
+        plan.seal(self.root, "music")
+        sound.mix(self.root, True)
+        self.screening("sfx", False)
+        with self.assertRaisesRegex(ValueError, "Watch Scored"):
+            plan.seal(self.root, "sfx")
+
+    def test_each_form_requires_actual_overlapping_cues(self):
+        import json
+
+        path = self.screening("music")
+        data = json.loads(path.read_text())
+        data["scenes"]["V02"]["cues"] = ["M01"]
+        plan.save(path, data)
+        with self.assertRaisesRegex(ValueError, "V02 must list"):
+            plan.seal(self.root, "music")
+
+    def test_visual_edits_require_new_screenings(self):
+        self.screening("music")
+        plan.seal(self.root, "music")
+        sound.mix(self.root, True)
+        self.screening("sfx")
+        plan.seal(self.root, "sfx")
+        for shot, kind in [
+            ("V01", "lights"),
+            ("V01", "camera"),
+            ("V01", "scene"),
+            ("V02", "frame"),
+            ("V02", "motion"),
+        ]:
+            path = self.root / "shots" / f"{shot}.{kind}.json"
+            old = path.read_bytes() if path.exists() else None
+            path.write_text('{"edited":true}')
+            with self.assertRaisesRegex(ValueError, "Stale music"):
+                plan.locked(self.root, "sfx")
+            if old is None:
+                path.rename(path.with_suffix(".old"))
+            else:
+                path.write_bytes(old)
+        plan.locked(self.root, "sfx")
+
+    def test_changed_picture_stales_music(self):
+        self.screening("music")
+        plan.seal(self.root, "music")
+        (self.root / "shots/V01.mp4").write_bytes(b"different")
+        with self.assertRaisesRegex(ValueError, "Stale music"):
+            plan.locked(self.root, "music")
+        plan.locked(self.root, "techniques")
+
     def test_quiet_word_trailing_into_pause(self):
         v = tone(8, peak=0.14)
         v[3 * sound.RATE : 4 * sound.RATE] = 0
@@ -258,9 +354,15 @@ class Audio(Project):
         self.assertEqual(report["audible_music_fraction"], 1.0)
 
     def test_audition_does_not_change_plan(self):
-        self.audio()
+        self.screening("music")
         cues = self.get("music")
-        report = sound.audition(self.root, "M02", "audio/question.wav", 1)
+        with mock.patch("studio.sound.subprocess.run", wraps=__import__("subprocess").run) as run:
+            real = run._mock_wraps
+            run.side_effect = lambda cmd, **kwargs: (
+                None if "libx264" in cmd else real(cmd, **kwargs)
+            )
+            report = sound.audition(self.root, "M02", "audio/question.wav", 1)
+            self.assertTrue(any("libx264" in c.args[0] for c in run.call_args_list))
         self.assertEqual(cues, self.get("music"))
         self.assertEqual(len(list((self.root / "out/auditions").glob("*.wav"))), 2)
         self.assertFalse(report["problems"])
@@ -284,7 +386,7 @@ class Audio(Project):
         self.assertTrue(report["problems"])
 
     def test_silent_or_short_source(self):
-        self.audio()
+        self.screening("music")
         path = self.root / "audio/question.wav"
         sound.wav(path, tone(19, peak=0))
         with self.assertRaisesRegex(ValueError, "Silent"):
@@ -295,33 +397,36 @@ class Audio(Project):
 
     def test_musical_order_and_audibility(self):
         self.audio()
+        with self.assertRaisesRegex(ValueError, "techniques review"):
+            plan.seal(self.root, "music")
+        self.screening("music")
         with self.assertRaisesRegex(ValueError, "music review"):
             plan.seal(self.root, "sfx")
         plan.seal(self.root, "music")
-        with self.assertRaisesRegex(ValueError, "score-preview"):
+        with self.assertRaisesRegex(ValueError, "Scored.mp4"):
             plan.seal(self.root, "sfx")
         sound.mix(self.root, True)
+        self.screening("sfx")
         plan.seal(self.root, "sfx")
-        with self.assertRaisesRegex(ValueError, "mix"):
-            plan.seal(self.root, "techniques")
         report = sound.mix(self.root)
         self.assertGreaterEqual(report["audible_music_fraction"], 0.90)
         self.assertFalse(report["masked_seconds"])
         self.assertLessEqual(report["median_lead_db"], 19)
-        plan.seal(self.root, "techniques")
-        self.assertEqual(len(assets.icons(self.root)), 1)
+        plan.locked(self.root, "sfx")
+        self.assertEqual(len(assets.artwork(self.root)), 0)
         self.post.assert_not_called()
         self.assertFalse(list((self.root / "icons").iterdir()))
         sound.wav(assets.voice_file(self.root, self.get("film")["sections"][0]), tone(10, 250))
-        with self.assertRaisesRegex(ValueError, "stale music"):
-            plan.locked(self.root, "techniques")
+        with self.assertRaisesRegex(ValueError, "stale techniques"):
+            plan.locked(self.root, "sfx")
 
     def test_stale_preview_or_replaced_track(self):
-        self.audio()
+        self.screening("music")
         plan.seal(self.root, "music")
         sound.mix(self.root, True)
+        self.screening("sfx")
         (self.root / "out/score-preview.wav").write_bytes(b"invalid")
-        with self.assertRaisesRegex(ValueError, "changed"):
+        with self.assertRaisesRegex(ValueError, "Stale sfx"):
             plan.seal(self.root, "sfx")
         sound.wav(self.root / "audio/answer.wav", tone(11, 220))
         with self.assertRaisesRegex(ValueError, "stale music"):

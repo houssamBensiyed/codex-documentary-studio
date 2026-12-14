@@ -39,9 +39,28 @@ The second command requests only missing takes, one section per request. The cac
 
 Listen for cadence, accents, names and omitted words. Record taken durations in `voice-review.md`. Move section boundaries or rewrite and regenerate an overlong take. The mixer never drops words to fit. A take occupying less than 60% of its slot needs a written `pause_reason` on that section.
 
-## 4. Approve the sound in order
+## 4. Select techniques, build scenes and assemble picture
 
-Read [the sound guide](sound.md) for exact source and cue fields. Write `music.json`, audition, fill source records and check the resulting preview before assigning any effects. Work on each stage only when its input is ready.
+The technique marker works before either sound marker. With the actual narration available, write `techniques.json` following [visual direction](visuals.md). Cover the film in consecutive shots and split them at section boundaries. For every shot state what the viewer will learn and how the movement reveals it.
+
+```sh
+python -m studio check "$P" --through techniques
+python -m studio seal "$P" techniques
+```
+
+Follow [the motion guide](motion.md). Use separate people or agents for 2D style, composition and animation. The Three.js scene artist hands off to lighting and camera specialists and integrates their work. The footage specialist prepares sourced footage and evidence. Artists request their own artwork during this stage. The editor gathers `shots/ID.json` into `shots.json` in technique order.
+
+Every clip record needs `id`, project-relative `file`, `offset` in seconds, `source`, `license` and `review`. Document composite ingredients too. Each clip must supply at least `round(end * 24) - round(start * 24)` frames after its offset. Source audio is removed. Plan any essential synchronous sound in the later effects pass.
+
+```sh
+python -m studio picture "$P"
+```
+
+The command verifies required artwork, clip order and media length, then assembles the actual moving shots and voice as `out/Picture.mp4`. It creates the music specialist's per-scene form. The later exports copy this same video stream.
+
+## 5. Screen the film twice for sound
+
+Follow [the sound guide](sound.md). The music marker watches `Picture.mp4` before selecting tracks. Prepare `music.json`, audition against picture, complete the music viewing form and record sources.
 
 ```sh
 python -m studio check "$P" --through music
@@ -50,7 +69,7 @@ python -m studio seal "$P" music
 python -m studio preview "$P"
 ```
 
-After the score review, prepare `sfx.json` and evaluate the full mix.
+Review `out/Scored.mp4` with all music and narration. Only then can the effects marker watch every scene, choose effects against the actual score, write `sfx.json` and complete the separate SFX viewing form.
 
 ```sh
 python -m studio check "$P" --through sfx
@@ -59,19 +78,11 @@ python -m studio seal "$P" sfx
 python -m studio mix "$P"
 ```
 
-## 5. Assign shots and make picture
+`check` validates plans. `seal` records media and decision hashes. The viewing records establish which cut the observations refer to. Actual viewing remains a responsibility of the specialist.
 
-Follow [the visual guide](visuals.md) and write `techniques.json`. Plan consecutive shots that cover the whole film. Split shots at section boundaries. Visual IDs remain stable through export.
+### Existing productions
 
-```sh
-python -m studio check "$P"
-python -m studio seal "$P" techniques
-python -m studio icons "$P"
-```
-
-`check` supports editorial planning before downloads. `seal` checks required local inputs and records hashes under `locks/`. The SFX handoff requires a successful current score preview. The techniques handoff requires a successful current mix. If an upstream plan, audio source or voice take changes, use `status` and repeat the affected reviews in order. Never edit the hash records to bypass a failed handoff. Software cannot establish whether someone actually listened or cleared rights.
-
-Have each picture specialist return a finished moving clip and a matching shot record with `id`, local `file`, `offset` in seconds, `source`, `license` and `review`. Record the origin of every ingredient used in a composite. The editor collates records into `shots.json` in technique order. Each clip must supply at least `round(end * 24) - round(start * 24)` frames after its offset. Source audio is discarded. Include any essential synchronous sound in the separate sound plan.
+For projects created with the earlier sound-first workflow, retain the script, voice takes, licensed sources and usable finished shots. Recheck and seal techniques, then run picture. Reassess the existing music against the narrated movie, seal it and run preview. Reassess effects against the scored movie. Reuse tracks that still fit. Old approvals cannot substitute for the two new screenings. The earlier `icons` command and technique-level `icons` list remain supported for compatibility. Use shot-level artwork for new props and parts.
 
 ## 6. Caption and export a review candidate
 
@@ -83,7 +94,7 @@ python -m studio export "$P"
 
 The first caption pass estimates timings by word count and writes `out/Draft.srt`. For release, align a `captions.json` array of `start`, `end` and `text` objects to actual spoken phrases. Preserve script wording. Use up to two lines of 42 characters each. Rerun captions and export for `out/English.srt`. Deliver subtitles alongside the video.
 
-Export checks unfilled icon requests, shot order, media duration and frame count. It conforms clips to 1920 × 1080 at 24 fps, adds chapters, targets −16 LUFS and −2 dBTP with FFmpeg loudnorm, encodes AAC at 48 kHz and fully decodes both masters to check for errors. Measure final encoded loudness separately when a release requires a certified limit.
+Export verifies the current picture, sound decisions and both viewing records. It keeps the conformed 1920 × 1080 picture at 24 fps, adds chapters, targets −16 LUFS and −2 dBTP with FFmpeg loudnorm, encodes AAC at 48 kHz and fully decodes both masters to check for errors. Measure final encoded loudness separately when a release requires a certified limit.
 
 | Under `out/` | Use |
 | --- | --- |

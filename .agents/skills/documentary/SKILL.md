@@ -1,14 +1,14 @@
 ---
 name: documentary
-description: Create or resume a researched, narrated documentary for TV or YouTube using separate Codex roles, music-first spotting, timed visual techniques, on-demand icons and verified exports. Use for full productions or a specific documentary stage.
+description: Create or resume a researched documentary with visual techniques first, layered GPT Image assets, Three.js cinematography, scoring to picture, SFX against the scored cut and independent final reviews.
 ---
 
 # Documentary production
 
-Work from the repository root. Follow `AGENTS.md` and [the project contract](../../../docs/production.md). Identify the requested topic, language, duration, audience, supplied sources and production stage. Default to a 20-minute, English-language 16:9 documentary for adults 35+ watching on TV. Respect user changes.
+Follow `AGENTS.md` and [production](../../../docs/production.md) from the repository root. Default to 20 minutes in English for adults watching a 16:9 TV. Respect the brief and requested stopping point.
 
-- For a new production, use `python -m studio init projects/SLUG --topic "TOPIC" --minutes 20`. Save the brief and sources there. For an existing production inspect `film.json`, decisions and `python -m studio status projects/SLUG` before resuming.
-- Read only the guides and role files needed for the current stage. Use the distinct specialist roles as directed in `AGENTS.md`. Keep sound work ordered. Music precedes SFX, which precede visual technique selection. Handoff details are in [sound](../../../docs/sound.md) and [visuals](../../../docs/visuals.md).
-- For a full production, run [independent final review](../../../docs/review.md) after export. Four separate reviewers watch or listen to the actual encoded result. Send timecoded defects back to the original specialists, re-export and repeat verification. Only a current successful `python -m studio verify PROJECT` permits a final quality pass. Leave unperformed checks pending.
-- Stop at the stage requested. Planning, setup and validation require no paid calls or generated art. During production only fulfil missing, approved scene requests. Never ask for keys in chat.
-- Report the last verified stage, available files, checks run, missing rights or inputs and next actionable step. Provide cue sheets if the editor wants to source music or effects personally. Do not publish the film without authorization.
+- Start with `python -m studio init projects/SLUG --topic "TOPIC" --minutes 20` or inspect the existing project and run `python -m studio status projects/SLUG`.
+- After research, script and section narration, use technique_marker first. Complete the [visual plan](../../../docs/visuals.md). Follow [the motion guide](../../../docs/motion.md) to delegate 2D style, composition and animation separately, and Three.js staging, lighting and camera direction separately. Let the artists request GPT Image props and reference edits themselves.
+- Assemble moving scenes and narration with the picture command. Have music_marker watch every scene before scoring. Then preview the scored film and have sfx_marker watch every scene with the score before placing sounds. Follow [sound](../../../docs/sound.md). Never simulate playback.
+- Use [independent final review](../../../docs/review.md) after export. Route timecoded changes to the correct artists, including camera and lighting. Rebuild downstream cuts and repeat verification. Only a current successful `python -m studio verify PROJECT` permits a final quality pass.
+- Report the last verified stage and any missing inputs or listening checks. No generation during setup or planning. Keep secrets in the environment and production files local. Do not publish without authorization.
