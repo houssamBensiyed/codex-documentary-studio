@@ -1,13 +1,13 @@
 ---
 name: documentary
-description: Create or resume a researched documentary with independent scene review before production, layered GPT Image assets, Three.js cinematography, scoring to picture, SFX against the scored cut and independent final reviews.
+description: Use for a topic and duration alone or a request to create or resume a researched documentary with independent scene review before production, layered GPT Image assets, Three.js cinematography, scoring to picture, SFX against the scored cut and independent final reviews.
 ---
 
 # Documentary production
 
-Follow `AGENTS.md` and [production](../../../docs/production.md) from the repository root. Default to 20 minutes in English for adults watching a 16:9 TV. Respect the brief and requested stopping point.
+For a production brief, execute the [master prompt](../../../MASTER_PROMPT.md) through delivery using the supplied topic and duration. Follow `AGENTS.md` and [production](../../../docs/production.md) from the repository root. When duration is omitted, default to 20 minutes in English for adults watching a 16:9 TV. Respect the brief and requested stopping point.
 
-- Start with `python -m studio init projects/SLUG --topic "TOPIC" --minutes 20` or inspect the existing project and run `python -m studio status projects/SLUG`.
+- Set MINUTES to the requested runtime in minutes. Start with `python -m studio init projects/SLUG --topic "TOPIC" --minutes "$MINUTES"` or inspect the existing project and run `python -m studio status projects/SLUG`.
 - After research, script and section narration, have scene_director select individual techniques from the [full pyramid](../../../studio/pyramid.json). Submit the [scene plan](../../../docs/direction.md) to a separate scene_director_reviewer. Process returns with the techniques seal, route corrections to the director, then repeat review until every scene passes. Require `python -m studio clearance PROJECT` before production.
 - Use the approved [visual plan](../../../docs/visuals.md). Follow [the motion guide](../../../docs/motion.md) to delegate 2D style, composition and animation separately, and Three.js staging, lighting and camera direction separately. Let the artists request GPT Image props and reference edits themselves.
 - Assemble moving scenes and narration with the picture command. Have music_marker watch every scene before scoring. Then preview the scored film and have sfx_marker watch every scene with the score before placing sounds. Follow [sound](../../../docs/sound.md). Never simulate playback.

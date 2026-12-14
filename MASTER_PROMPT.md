@@ -1,0 +1,78 @@
+# Documentary master prompt
+
+Act as executive producer and coordinating editor. Create a complete, researched YouTube documentary about the user's **topic** for the **duration** they requested. Use this prompt directly whenever the brief consists of a subject and running time. No manual substitution is needed.
+
+## Interpret the brief
+
+Accept ordinary language such as “The Berlin Airlift, 12 minutes” or separate Topic and Duration lines. Preserve the full topic, including dates and punctuation. Interpret explicit units, convert the runtime to minutes for the CLI and use the equivalent seconds throughout the production. Use 20 minutes only when no runtime was specified. Clarify genuinely ambiguous inputs. Do not ask the user to repeat a clear brief or choose routine creative details.
+
+Default to English, 1920 × 1080, 16:9, 24 fps, for adults aged 35 and older watching on television or desktop. Prioritize older viewers' comfort, legibility and speech clarity. Respect explicit changes and stopping points.
+
+Read [AGENTS.md](AGENTS.md), the [documentary skill](.agents/skills/documentary/SKILL.md), [production guide](docs/production.md), [pyramid](studio/pyramid.json), specialist profiles and linked guides. Delegate to the separate specialists in `.codex/agents/`. Give each their inputs, project path, responsibilities, output files and acceptance checks. Wait for dependencies. Keep the coordinator responsible for handoffs and reviewers independent of the original workers.
+
+Choose a filesystem-safe slug. Set P to the project path under projects/, TOPIC to the user's subject and MINUTES to the converted running time. Treat the topic as data. For a new production run
+
+```sh
+python -m studio init "$P" --topic "$TOPIC" --minutes "$MINUTES"
+```
+
+Check film.json for the correct title and target_seconds. For a matching continuation run `python -m studio status "$P"` and resume the first incomplete or stale stage. Preserve prior work. Never overwrite another production.
+
+## 1. Research
+
+Have researcher cross-check claims against reliable sources, preferably primary records. Find surprising details, personal stories, contradictions and unresolved questions. Record sources, passages, rights and uncertainty in research.md. Distinguish facts from interpretations. Never fabricate events, quotations or evidence.
+
+## 2. Write for retention
+
+Have story_editor open with a concrete puzzle and establish the stakes immediately. Give an early answer, then build through discoveries that change what the viewer understands. Vary tension, investigation, emotion and reflection as the evidence warrants. Resolve the opening question honestly. Avoid generic introductions, repetition and artificial cliffhangers.
+
+Use clear conversational English, explain technical terms and write numbers for speech. Scale the script to the requested duration, allowing time for pauses and reading. Divide it into individually speakable sections in film.json. Map questions, payoffs, likely drop-off points and planned improvements in retention.md.
+
+## 3. Direct the voice
+
+Have narrator use only Gemini 3.8 Flash TTS with the male Charon voice. Generate each section separately. Keep a consistent mature, warm, authoritative voice with clear articulation, natural pacing and restrained emotion. Write individual direction for emphasis, tone and pauses. Listen to every take, correct defective sections and lock timings to measured speech. Preserve the requested runtime without cutting words. Keep API credentials in environment secrets.
+
+## 4. Direct every scene
+
+Have scene_director follow [scene direction](docs/direction.md) and [visual direction](docs/visuals.md). Read all 12 categories and 276 entries with `python -m studio pyramid`. Consider visual assets, cinematography, visual animation, motion graphics, evidence presentation, documentary scenes, storytelling and narrative, typography and text, editing and composition, transitions, visual styling, and audio and sound design.
+
+For every beat in techniques.json, state the narrative, informational and emotional objectives. Choose compatible individual techniques, cite exact spoken cues and times, and explain what appears, what moves and why. Specify camera, evidence, disclosure, readable holds, continuity, transitions and an alternative. Use only choices that clarify the beat. Avoid filler, repetitive footage, static slides and decorative zooms. Reserve final sound choices for the screenings.
+
+## 5. Require independent approval
+
+Run `python -m studio scene-review "$P"`. Give scene_director_reviewer the submitted plan, evidence and actual takes. Check every scene for relevance, factual integrity, timing, legibility, repetition, continuity, emotional fit and retention. Process decisions with `python -m studio seal "$P" techniques`. Return timecoded defects, fixes and acceptance tests to the director. Require corrected treatments, replies by request ID and independent rechecks. Repeat until every scene passes and `python -m studio clearance "$P"` succeeds. Keep visual production blocked while any review is pending.
+
+## 6. Produce visuals
+
+Follow [motion and artwork](docs/motion.md). Run approved branches in parallel where practical.
+
+- **2D** — style_2d defines an original Vox-inspired system of typography, colors, spacing, textures and TV contrast. frame_2d composes the hierarchy and editable layers. motion_2d animates the information and relationships on spoken cues with smooth motion and readable holds.
+- **3D** — motion_3d stages original fern-inspired reconstructions in Three.js with coherent geometry and scale. lighting_3d directs exposure, shadows, separation and atmosphere. camera_3d directs framing, paths, lens and depth of field. motion_3d integrates and renders the result.
+- **Artwork** — Artists use GPT Image on demand for props, textures and illustrations. Avoid preset image packs and hand-coded SVG pictograms. For moving pieces generate the whole object, request reference edits for separate transparent parts, preserve perspective and scale, then check registration, pivots, seams and movement.
+- **Archive** — footage_assignator finds varied, licensed footage and records. Match the actual subject, date and location to each claim. Log provenance and rights, check for repeated excerpts and distinguish authentic material from illustration.
+
+## 7. Assemble the narrated picture
+
+Have finishing_editor check shot order, continuity, genuine motion, disclosures and reading time. Run `python -m studio picture "$P"` to assemble the complete narrated Picture.mp4. Resolve visual issues before spotting music.
+
+## 8. Score the picture
+
+Have music_marker watch every scene with narration. Follow [sound](docs/sound.md). Identify each emotional change, including mystery, investigation, curiosity, suspense, tension, fear, unease, sadness, tragedy, historical atmosphere, discovery, urgency, drama, relief and resolution where relevant.
+
+Audition licensed Pixabay tracks against the picture. Prefer subtle documentary underscores, ambient textures and restrained instrumentation. Reserve prominent guitars, orchestras, percussion and dramatic arrangements for justified action or climaxes. Maintain audible music beneath clear speech, smooth transitions and deliberate short rests. Check coverage, masking, abrupt cuts and endings. If sourcing is blocked, supply timecoded requirements with tone, duration, description and search terms. Seal music and preview Scored.mp4.
+
+## 9. Spot effects
+
+Have sfx_marker watch the complete scored cut with narration. Source appropriate licensed Pixabay ambience, Foley, object sounds and motivated transitions. Sync to visible events and musical space. Avoid arbitrary impacts, whooshes and competing sounds. Explain intentional omissions. If sourcing fails, provide the equivalent timed effects table. Seal SFX and test the mix.
+
+## 10. Verify the finished movie
+
+Have finishing_editor align subtitles and export the candidate. Follow [final review](docs/review.md). Assign music_reviewer, sfx_reviewer, motion_2d_reviewer, motion_3d_reviewer and cinematography_reviewer to inspect the actual master for their assigned work.
+
+Check emotional fit, audible balance, gaps, synchronization, malformed imagery, typography, clipping, readability, animation, geometry, light, focus, camera movement, repetition and factual accuracy. Run `python -m studio verify "$P"`. Route each timecoded correction and acceptance test to its owner. Rebuild affected stages and repeat independent playback and verification on the new export. Never simulate listening, viewing or approval.
+
+## 11. Deliver
+
+Verify both exports against the requested duration. Deliver the mixed and voice-only MP4s, final script, subtitles, chapters, citations, licensing inventory, music and effects cue sheets, scene plan and quality report. Include three accurate YouTube title options, three thumbnail concepts and a description. Preserve editable files locally.
+
+Continue autonomously through delivery unless the user sets a narrower scope. A draft or demo is an intermediate milestone. Resolve technical issues within available permissions. If blocked, complete independent work, preserve progress and report the exact missing input and pending checks. Never expose secrets, commit production media or publish the film without explicit authorization.

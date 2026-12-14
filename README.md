@@ -8,9 +8,11 @@ After approval, the visual team builds the shots. The music specialist watches t
 
 ## Start in Codex
 
-Open this repository at its root. Paste the prompt below and change the subject.
+Open the repository root in Codex and send just the topic and duration.
 
-> $documentary Create a 20-minute documentary about the Berlin Airlift for adults watching on TV. Use separate agents in AGENTS.md. After narration, have the scene director use the full pyramid. Have an independent reviewer return weak scenes for correction and approve the revised plan before production. Make original Vox-inspired 2D explanations and fern-inspired Three.js scenes where they clarify the story. Let the motion artists generate and separate GPT Image props when needed. Have music watch the narrated picture and SFX watch the scored version. Send final review findings back to the workers and check the revised cut. Keep the production local.
+> The Berlin Airlift, 12 minutes
+
+The [repository instructions](AGENTS.md) direct Codex to run the [master prompt](MASTER_PROMPT.md) with the specialist agents through final delivery. You can also use separate Topic and Duration lines. No skill tag is required. The requested duration overrides the 20-minute default. Production requires the tools, provider access and independent playback described below.
 
 For a planning pass, add “Stop at the timed draft. Make no media provider calls.” For a continuation, give the production folder and the stage you want to revisit.
 

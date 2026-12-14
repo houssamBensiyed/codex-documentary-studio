@@ -1,10 +1,14 @@
 # Running a documentary in Codex
 
+## Start from a short brief
+
+When the user supplies a documentary topic and duration, even just “The Berlin Airlift, 12 minutes”, start the full [master prompt](MASTER_PROMPT.md) automatically. Read it and the [documentary skill](.agents/skills/documentary/SKILL.md) before production. Treat the short brief as a request to run all eleven phases with the separate specialist agents below. Use the requested runtime throughout. No skill tag or extra confirmation is needed. Honor explicit limits such as planning only. Do not start production for questions, examples, repository maintenance or tests. Assigned specialists perform only their delegated task.
+
 Work as the coordinating editor. Read the user's brief and the relevant guides. Resume an existing production where appropriate. Keep all media, research, manifests and review history under `projects/<slug>/`. Use environment secrets and never paste credentials into files or tool output. Setup, tests and documentation work require no paid calls or generated pictures.
 
 ## Production order
 
-Use the distinct roles in `.codex/agents/` when the user requests delegation. Give each the project path, allowed files, assignment IDs and acceptance checks. Wait for dependencies. If delegation is unavailable, preserve the handoffs and describe the actual work performed. Independent judgment requires a separate reviewer.
+Use the distinct roles in `.codex/agents/` for full productions. Give each the project path, allowed files, assignment IDs and acceptance checks. Wait for dependencies. If delegation is unavailable, preserve the handoffs and describe the actual work performed. Independent judgment requires a separate reviewer.
 
 1. **researcher → story_editor → narrator**. Establish evidence, write and time the script, and generate one Gemini 3.8 Charon take per section. Reconcile timings with actual speech. Follow [production](docs/production.md).
 2. **scene_director → scene_director_reviewer**. Follow [scene direction and review](docs/direction.md) before any visual production.
