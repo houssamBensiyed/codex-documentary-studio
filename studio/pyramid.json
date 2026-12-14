@@ -1,0 +1,464 @@
+{
+  "01": {
+    "name": "Visual Assets",
+    "groups": {
+      "Real-World Media": [
+        "Original footage",
+        "Stock footage",
+        "Cinematic B-roll",
+        "Observational footage"
+      ],
+      "Archival Media": [
+        "Archival videos",
+        "Archival photographs",
+        "Historical recordings",
+        "Restored archival footage"
+      ],
+      "Historical Evidence": [
+        "Newspapers",
+        "Manuscripts",
+        "Letters",
+        "Historical documents",
+        "Historical maps"
+      ],
+      "Digital Evidence": [
+        "Website screenshots",
+        "Social media screenshots",
+        "Screen recordings"
+      ],
+      "AI-Generated Media": [
+        "AI-generated images",
+        "Photorealistic AI videos",
+        "Cinematic AI recreations"
+      ],
+      "Reconstructed Media": [
+        "Historical reenactments",
+        "3D reconstructions",
+        "Digital environments",
+        "Period illustrations",
+        "Silhouette recreations"
+      ],
+      "Human Recordings": [
+        "Interviews",
+        "Public speeches",
+        "Witness recordings",
+        "Expert recordings"
+      ]
+    }
+  },
+  "02": {
+    "name": "Cinematography",
+    "groups": {
+      "Camera Framing": [
+        "Extreme wide shot",
+        "Wide shot",
+        "Medium shot",
+        "Close-up",
+        "Extreme close-up",
+        "Macro shot"
+      ],
+      "Camera Perspectives": [
+        "Aerial / drone shot",
+        "Low-angle shot",
+        "High-angle shot",
+        "POV shot",
+        "Over-the-shoulder shot",
+        "Bird's-eye view"
+      ],
+      "Camera Movement": [
+        "Static shot",
+        "Pan",
+        "Tilt",
+        "Push-in",
+        "Pull-out",
+        "Tracking",
+        "Dolly",
+        "Orbit",
+        "Zoom",
+        "Crane",
+        "Handheld",
+        "Rack focus"
+      ],
+      "Time Manipulation": [
+        "Slow motion",
+        "Fast motion",
+        "Time-lapse",
+        "Hyperlapse",
+        "Freeze frame",
+        "Reverse motion",
+        "Speed ramping"
+      ]
+    }
+  },
+  "03": {
+    "name": "Visual Animation",
+    "groups": {
+      "Image Animation": [
+        "Ken Burns effect",
+        "2.5D parallax",
+        "Image-to-video",
+        "Depth-based animation",
+        "Animated portraits",
+        "Illustration animation"
+      ],
+      "Advanced Animation": [
+        "3D animation",
+        "3D reconstruction",
+        "Particle animation",
+        "Shape animation",
+        "Masking animation",
+        "Silhouette animation",
+        "Stop motion",
+        "Morphing"
+      ],
+      "Visual Restoration": [
+        "Photo restoration",
+        "Footage restoration"
+      ]
+    }
+  },
+  "04": {
+    "name": "Motion Graphics",
+    "groups": {
+      "Geographic Visualization": [
+        "Animated maps",
+        "Route animation",
+        "Territorial changes"
+      ],
+      "Data Visualization": [
+        "Bar charts",
+        "Line charts",
+        "Pie charts",
+        "Animated statistics",
+        "Number counters",
+        "Heatmaps",
+        "Scatter plots",
+        "Ranking animations",
+        "Data comparisons"
+      ],
+      "Structural Visualization": [
+        "Timelines",
+        "Family trees",
+        "Organizational charts",
+        "Relationship diagrams",
+        "Network graphs",
+        "Flowcharts",
+        "Infographics",
+        "Mind maps"
+      ],
+      "Technical Visualization": [
+        "Cross-section animation",
+        "Exploded views",
+        "Technical diagrams",
+        "3D object showcases",
+        "Cutaway animation",
+        "Scientific simulations",
+        "Process animation",
+        "Hypothetical simulations"
+      ]
+    }
+  },
+  "05": {
+    "name": "Evidence Presentation",
+    "groups": {
+      "Document Techniques": [
+        "Document reveals",
+        "Document highlighting",
+        "Newspaper montages",
+        "Quotation reveals"
+      ],
+      "Investigative Techniques": [
+        "Evidence boards",
+        "Photo investigation",
+        "Magnification",
+        "Evidence sequencing",
+        "Annotation overlays"
+      ],
+      "Digital Techniques": [
+        "Screen-recording presentations",
+        "Screenshot highlighting",
+        "Source citation overlays"
+      ],
+      "Comparison Techniques": [
+        "Evidence comparison",
+        "Before-and-after comparison",
+        "Split-screen comparison"
+      ]
+    }
+  },
+  "06": {
+    "name": "Documentary Scenes",
+    "groups": {
+      "Environmental Scenes": [
+        "Nature",
+        "Landscape",
+        "Cityscape",
+        "Architecture",
+        "Interiors",
+        "Atmospheric scenes"
+      ],
+      "Human-Centered Scenes": [
+        "Personal portraits",
+        "Daily life",
+        "Character introduction",
+        "Reaction footage"
+      ],
+      "Interview Scenes": [
+        "Expert interviews",
+        "Witness interviews",
+        "Talking heads",
+        "Audio interview visualization"
+      ],
+      "Presenter Scenes": [
+        "Presenter-led scenes",
+        "On-location reporting"
+      ],
+      "Historical Scenes": [
+        "Historical reenactments",
+        "Archival scenes",
+        "Historical recreations"
+      ],
+      "Object-Focused Scenes": [
+        "Product showcases",
+        "Artifact examination",
+        "Object close-ups"
+      ],
+      "Explanatory Scenes": [
+        "Animated diagrams",
+        "Infographics",
+        "Technical demonstrations"
+      ],
+      "Investigative Scenes": [
+        "Evidence presentation",
+        "Document analysis",
+        "Investigative reconstruction"
+      ],
+      "Conceptual and Emotional Scenes": [
+        "Abstract visualization",
+        "Artistic recreation",
+        "Conceptual simulations",
+        "Symbolic imagery",
+        "Visual metaphors",
+        "Emotional montages"
+      ]
+    }
+  },
+  "07": {
+    "name": "Storytelling and Narrative",
+    "groups": {
+      "Introduction": [
+        "Opening hook",
+        "Cold open",
+        "Establishing scene",
+        "Character introduction"
+      ],
+      "Context Building": [
+        "Background explanation",
+        "Exposition",
+        "Historical context"
+      ],
+      "Curiosity": [
+        "Open loops",
+        "Mystery introduction",
+        "Unanswered questions"
+      ],
+      "Suspense": [
+        "Foreshadowing",
+        "Suspense building",
+        "Gradual revelation"
+      ],
+      "Chronology": [
+        "Flashback",
+        "Flash-forward",
+        "Chronological progression"
+      ],
+      "Emotional Storytelling": [
+        "Emotional montage",
+        "Visual metaphor",
+        "Symbolism",
+        "Contrast"
+      ],
+      "Revelation": [
+        "Dramatic reveal",
+        "Discovery",
+        "Plot twist"
+      ],
+      "Reflection and Conclusion": [
+        "Silent scene",
+        "Reflective scene",
+        "Emotional resolution",
+        "Recap",
+        "Closing statement",
+        "Final question"
+      ]
+    }
+  },
+  "08": {
+    "name": "Typography and Text",
+    "groups": {
+      "Structural Typography": [
+        "Opening titles",
+        "Title sequences",
+        "Chapter cards",
+        "Transition cards",
+        "End credits"
+      ],
+      "Animated Typography": [
+        "Kinetic typography",
+        "Quotation reveals"
+      ],
+      "Informational Typography": [
+        "Lower thirds",
+        "Location cards",
+        "Date cards",
+        "Question cards",
+        "Key fact cards"
+      ],
+      "Supporting Typography": [
+        "Subtitles",
+        "Captions",
+        "Annotations",
+        "Source citations"
+      ]
+    }
+  },
+  "09": {
+    "name": "Editing and Composition",
+    "groups": {
+      "Visual Composition": [
+        "Montage",
+        "Archival collage",
+        "Split screen",
+        "Picture-in-picture",
+        "Before-and-after",
+        "Double exposure",
+        "Layered composition",
+        "Visual juxtaposition"
+      ],
+      "Editing Techniques": [
+        "Cross-cutting",
+        "Parallel editing",
+        "Match cut",
+        "Jump cut",
+        "Insert shot",
+        "Cutaway"
+      ]
+    }
+  },
+  "10": {
+    "name": "Transitions",
+    "groups": {
+      "Standard Transitions": [
+        "Hard cut",
+        "Fade-in",
+        "Fade-out",
+        "Cross-dissolve"
+      ],
+      "Cinematic Transitions": [
+        "Match cut",
+        "Dip to black",
+        "Whip pan"
+      ],
+      "Graphic Transitions": [
+        "Wipe",
+        "Masking",
+        "Shape transition"
+      ],
+      "Spatial Transitions": [
+        "Zoom transition",
+        "Seamless movement"
+      ],
+      "Creative Transitions": [
+        "Morphing",
+        "Film burn",
+        "Glitch",
+        "Light leak"
+      ],
+      "Audio-Driven Transitions": [
+        "J-cut",
+        "L-cut",
+        "Sound bridge"
+      ]
+    }
+  },
+  "11": {
+    "name": "Visual Styling",
+    "groups": {
+      "Realistic Styles": [
+        "Photorealistic",
+        "Dark cinematic",
+        "3D cinematic",
+        "High-contrast documentary"
+      ],
+      "Historical Styles": [
+        "Vintage archival",
+        "Black and white",
+        "Sepia",
+        "Retro film",
+        "Historical painting"
+      ],
+      "Illustrative Styles": [
+        "Minimalist illustration",
+        "Realistic illustration",
+        "Watercolor",
+        "Paper cutout",
+        "Sketch"
+      ],
+      "Technical Styles": [
+        "Blueprint",
+        "Low-poly 3D"
+      ]
+    }
+  },
+  "12": {
+    "name": "Audio and Sound Design",
+    "groups": {
+      "Narration": [
+        "Voice-over",
+        "Dialogue",
+        "Interview audio"
+      ],
+      "Music": [
+        "Cinematic score",
+        "Emotional music",
+        "Ambient music",
+        "Suspense music"
+      ],
+      "Environmental Audio": [
+        "Wind",
+        "Rain",
+        "Crowds",
+        "Nature",
+        "Room ambience"
+      ],
+      "Foley": [
+        "Footsteps",
+        "Doors",
+        "Paper",
+        "Object manipulation"
+      ],
+      "Sound Effects": [
+        "Whooshes",
+        "Impacts",
+        "Risers",
+        "Drones"
+      ],
+      "Historical Audio": [
+        "Archival recordings",
+        "Radio broadcasts",
+        "Historical speeches"
+      ],
+      "Dramatic Audio": [
+        "Silence",
+        "Heartbeat",
+        "Tension building"
+      ],
+      "Audio Editing": [
+        "Sound bridges",
+        "Audio fades",
+        "Ducking",
+        "Spatial audio"
+      ]
+    }
+  }
+}

@@ -2,13 +2,15 @@
 
 A production workflow for researched YouTube documentaries made for TV viewing. The default brief is a 20-minute English-language film for adults 35 and older.
 
-**Choose the visual technique first. Score the scenes once they move.** The music specialist watches the narrated picture cut. The effects specialist then watches the same cut with its score. Each records what happens on screen and why their choice belongs there.
+**Every scene gets an independent review before production.** The scene director chooses from the [complete pyramid](studio/pyramid.json) with 12 categories, 63 groups and 276 technique entries. The reviewer returns unsuitable scenes with a specific fix and a way to check it. A pending or rejected scene blocks visual production.
+
+After approval, the visual team builds the shots. The music specialist watches the narrated picture cut. The effects specialist then watches the same cut with its score. Each records what happens on screen and why their choice belongs there.
 
 ## Start in Codex
 
 Open this repository at its root. Paste the prompt below and change the subject.
 
-> $documentary Create a 20-minute documentary about the Berlin Airlift for adults watching on TV. Use separate agents in AGENTS.md. Start with the technique marker after narration. Make original Vox-inspired 2D explanations and fern-inspired Three.js scenes where they clarify the story. Let the motion artists generate and separate GPT Image props when needed. Have music watch the narrated picture and SFX watch the scored version. Send final review findings back to the workers and check the revised cut. Keep the production local.
+> $documentary Create a 20-minute documentary about the Berlin Airlift for adults watching on TV. Use separate agents in AGENTS.md. After narration, have the scene director use the full pyramid. Have an independent reviewer return weak scenes for correction and approve the revised plan before production. Make original Vox-inspired 2D explanations and fern-inspired Three.js scenes where they clarify the story. Let the motion artists generate and separate GPT Image props when needed. Have music watch the narrated picture and SFX watch the scored version. Send final review findings back to the workers and check the revised cut. Keep the production local.
 
 For a planning pass, add “Stop at the timed draft. Make no media provider calls.” For a continuation, give the production folder and the stage you want to revisit.
 
@@ -20,6 +22,7 @@ Use Python 3.11+, FFmpeg with libx264 and AAC, and ffprobe. The optional Three.j
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e .
+python -m studio pyramid
 python -m studio check examples/harbour
 python -m unittest discover -s tests -v
 npm ci
@@ -28,12 +31,13 @@ npm test
 
 The [30-second example](examples/harbour) is a fictional ticket puzzle. It contains text only. After installation the checks run offline without generating any artwork. Use `python -m studio --help` for all commands.
 
-## The 19 specialist roles
+## The 20 specialist roles
 
 | Stage | Who owns it | Result |
 | --- | --- | --- |
 | Research and narration | researcher → story_editor → narrator | Evidence, timed sections and individual male voice takes |
-| Visual choices | technique_marker | A treatment, purpose and timed reveal for every shot |
+| Scene direction | scene_director | Script objectives, evidence, individual techniques, spoken cues and cuts |
+| Before production | scene_director_reviewer | Independent decisions, timecoded corrections for the director and rechecks |
 | 2D | style_2d → frame_2d → motion_2d | Typography and colors, composed layers, then animation |
 | Three.js | motion_3d → lighting_3d and camera_3d → motion_3d | Staged geometry, lights, camera movement, focus and depth of field, integrated render |
 | Archive | footage_assignator | Verified footage and evidence |
@@ -48,6 +52,7 @@ The [30-second example](examples/harbour) is a fictional ticket puzzle. It conta
 ## Production guides
 
 - [Production and delivery](docs/production.md) gives the command sequence and guidance for existing projects.
+- [Scene direction and review](docs/direction.md) shows how to submit a plan, return unsuitable scenes and check the corrections.
 - [Visual direction](docs/visuals.md) explains how to choose a technique for each beat.
 - [Motion and artwork](docs/motion.md) shows a satchel with separate moving pieces, 2D frame and animation files, and a Three.js lighting and camera setup.
 - [Music and effects](docs/sound.md) covers watching each scene, Pixabay searches, auditioning and dialogue clarity.

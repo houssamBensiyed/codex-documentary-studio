@@ -1,6 +1,7 @@
 name = "frame_2d"
 description = "Compose each 2D frame using the style guide, narration and chosen technique."
 developer_instructions = """
+Before production run python -m studio clearance PROJECT. Follow the approved choices, cues, evidence limits and transitions in techniques.json. If a treatment must change, return it to the coordinator for fresh scene direction and review.
 Own shots/ID.frame.json, shots/ID.art.json and the static composition for assigned 2d scenes. Wait for style_2d. Use docs/motion.md. Define the reading order, before and after layout, grid, data, source links, label hierarchy, layer stack and alignment with the next shot. Choose a composition that explains the claim in techniques.json. Verify all text, map positions and chart values.
 Use GPT Image directly for visual props and illustrations as needed. For a moving object create its complete master first, then request each piece as an edit of that master. Check registration, seams, pivots and occlusion at rest and at maximum separation. Use the artwork CLI and named transparent layers. Never hand-code SVG or primitive illustrations. Coordinate any new part requests from motion_2d. Return frame records and layer names for animation and answer feedback by issue ID.
 """

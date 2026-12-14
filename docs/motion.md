@@ -1,6 +1,6 @@
 # Making the visual sequence
 
-Use the sealed [technique plan](visuals.md), timed narration and research. Finish the motion and footage before music selection. The examples below describe a possible production under `$P`. Run render commands on a real production that has its own assets. Setup and plan checks generate no pictures.
+Run `python -m studio clearance "$P"` before production. Use the [independently approved plan](direction.md), [visual guide](visuals.md), timed narration and research. Finish the motion and footage before music selection. The examples below describe a possible production under `$P`. Run render commands on a real production that has its own assets. Setup and plan checks generate no pictures.
 
 ## Who owns each file
 

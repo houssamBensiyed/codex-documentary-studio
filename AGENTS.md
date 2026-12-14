@@ -7,7 +7,11 @@ Work as the coordinating editor. Read the user's brief and the relevant guides. 
 Use the distinct roles in `.codex/agents/` when the user requests delegation. Give each the project path, allowed files, assignment IDs and acceptance checks. Wait for dependencies. If delegation is unavailable, preserve the handoffs and describe the actual work performed. Independent judgment requires a separate reviewer.
 
 1. **researcher → story_editor → narrator**. Establish evidence, write and time the script, and generate one Gemini 3.8 Charon take per section. Reconcile timings with actual speech. Follow [production](docs/production.md).
-2. **technique_marker is the first marker**. Work from the timed narration and evidence. Plan the technique, movement, purpose and readable hold for each scene. Seal techniques before creating shots. No music or effects are required yet.
+2. **scene_director → scene_director_reviewer**. Follow [scene direction and review](docs/direction.md) before any visual production.
+   - Give the director the timed narration, evidence and [full pyramid](studio/pyramid.json). Consider all 12 categories and select individual techniques for each beat. The director owns `techniques.json`.
+   - Run `python -m studio scene-review PROJECT`. Give a separate reviewer the printed folder, research, pyramid and voice takes. Only the reviewer writes its `review.json`. The coordinator must never fill in approvals. If independent review is unavailable, leave the plan pending.
+   - Run `python -m studio seal PROJECT techniques` to process the decisions, including partial reviews. On a return, send the complete timecoded `corrections.csv` to scene_director as a follow-up. Require each corrected treatment and a reply keyed by request ID. Submit a fresh scene review. The reviewer checks the changes, neighboring cuts and every scene again. Repeat until the seal succeeds.
+   - Require `python -m studio clearance PROJECT` before assigning artwork, scene construction, footage or rendering. Keep sound ideas provisional until the two screenings.
 3. Produce picture using [visual direction](docs/visuals.md) and [motion workflows](docs/motion.md). The branches can run in parallel. Never start music spotting during visual production.
    - **style_2d → frame_2d → motion_2d**. Define the style suite once. Compose each frame to its technique, then animate the approved layers.
    - **motion_3d → lighting_3d and camera_3d → motion_3d**. Block a Three.js set first. Pass its scale, timing and geometry to the two specialists. Integrate their lighting and camera plans and render the scene with its disclosure.
@@ -23,7 +27,7 @@ Use the distinct roles in `.codex/agents/` when the user requests delegation. Gi
 
 ## When work changes
 
-Use `python -m studio status PROJECT`. Revised narration or techniques require a fresh techniques seal. Changed footage or animation requires a new narrated picture and both sound passes. A score change requires a new scored screening and effects pass. An effects-only edit requires the SFX seal, mix, export and final reviews. Retain existing review history.
+Use `python -m studio status PROJECT`. Changed research, narration or treatments require a new independent scene review and techniques seal. Changed footage or animation requires a new narrated picture and both sound passes. A score change requires a new scored screening and effects pass. An effects-only edit requires the SFX seal, mix, export and final reviews. Retain existing review history.
 
 ## When editing the studio
 

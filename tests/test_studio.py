@@ -12,7 +12,7 @@ from unittest import mock
 
 import numpy as np
 
-from studio import assets, plan, sound, spotting
+from studio import assets, direction, plan, sound, spotting
 from studio.export import captions, chapters
 
 REPO = Path(__file__).resolve().parents[1]
@@ -58,6 +58,29 @@ class Project(unittest.TestCase):
                 )
             self.put(name, cues)
 
+    def reviewed(self, folder):
+        """Synthetic decisions for exercising handoff rules without media playback."""
+        packet = plan.read(folder, "plan")
+        form = {"version": folder.name, "reviewer": direction.REVIEWER, "scenes": {}}
+        for sid, keys in packet["rechecks"].items():
+            form["scenes"][sid] = {
+                "decision": "approve",
+                "fit": f"Fixture claim {sid}",
+                "selection": f"Fixture technique {sid}",
+                "integrity": f"Fixture source {sid}",
+                "continuity": f"Fixture cut {sid}",
+                "fix": "",
+                "retest": "",
+                "rechecks": {key: f"Fixture retest {key}" for key in keys},
+            }
+        return form
+
+    def approve_plan(self):
+        folder = direction.prepare(self.root)
+        plan.save(folder / "review.json", self.reviewed(folder))
+        plan.seal(self.root, "techniques")
+        return folder
+
 
 class Planning(Project):
     def test_role_files(self):
@@ -67,7 +90,8 @@ class Planning(Project):
             "narrator",
             "music_marker",
             "sfx_marker",
-            "technique_marker",
+            "scene_director",
+            "scene_director_reviewer",
             "style_2d",
             "frame_2d",
             "lighting_3d",
@@ -103,7 +127,7 @@ class Planning(Project):
 
     def test_unlicensed_cue_cannot_be_sealed(self):
         self.audio()
-        plan.seal(self.root, "techniques")
+        self.approve_plan()
         cues = self.get("music")
         cues[0]["source"] = ""
         self.put("music", cues)
@@ -261,7 +285,7 @@ class Audio(Project):
             scenes = self.get("techniques")
             scenes[1]["icons"] = []
             self.put("techniques", scenes)
-            plan.seal(self.root, "techniques")
+            self.approve_plan()
             for row in self.get("shots"):
                 (self.root / row["file"]).write_bytes(b"test file for hashing")
         (self.root / "out" / spotting.CUTS[role]).write_bytes(b"reference for contract test")
@@ -284,7 +308,7 @@ class Audio(Project):
         self.audio()
         for name in ("music", "sfx", "shots"):
             (self.root / (name + ".json")).rename(self.root / (name + ".pending"))
-        plan.seal(self.root, "techniques")
+        self.approve_plan()
         plan.locked(self.root, "techniques")
         self.assertTrue(assets.artwork(self.root))
         self.post.assert_not_called()

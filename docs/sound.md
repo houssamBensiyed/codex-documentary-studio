@@ -4,7 +4,7 @@ The music marker answers one question for every passage. What changed for the vi
 
 ## Watch the complete picture
 
-The technique marker and visual team finish the picture first. Watch every scene of `out/Picture.mp4` with narration before searching for tracks. Check the timed script against visible movement, the exact moment a clue appears, and how much time the audience needs to read it. Mark the line where each feeling begins, what brings it to an end and what the next passage needs. Use specific tone names. The following searches are starting points. Add categories when the story needs them and omit unused ones.
+The scene director, independent reviewer and visual team finish the picture first. Category 12 in the [scene plan](direction.md) records the intended sound. Judge that intention against the actual cut before committing cues and document any changes. Watch every scene of `out/Picture.mp4` with narration before searching for tracks. Check the timed script against visible movement, the exact moment a clue appears, and how much time the audience needs to read it. Mark the line where each feeling begins, what brings it to an end and what the next passage needs. Use specific tone names. The following searches are starting points. Add categories when the story needs them and omit unused ones.
 
 | Story event | Intended tone | Pixabay music search | What to listen for |
 | --- | --- | --- | --- |

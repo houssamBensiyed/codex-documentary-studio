@@ -1,6 +1,6 @@
 # Visual technique and motion direction
 
-The technique marker works first from the spoken words, evidence and actual voice timing. Complete the visuals before music and effect choices. Decide what the viewer should understand at the end of each shot. Use original design and assets. Vox and fern are references for explanatory craft and spatial storytelling. Keep the film's own identity, palette, typography and composition.
+The scene director works first from the spoken words, evidence and actual voice timing. Use the [full selection and review process](direction.md) before starting visual work. Complete the visuals before music and effect choices. Decide what the viewer should understand at the end of each shot. Use original design and assets. Vox and fern are references for explanatory craft and spatial storytelling. Keep the film's own identity, palette, typography and composition.
 
 ## Choose a treatment for the question
 
@@ -18,7 +18,7 @@ Use real footage when its contents add evidence or context. When the voice descr
 
 ## Apply the documentary techniques pyramid
 
-Use these twelve decisions as a review checklist for each sequence. A shot needs only the techniques that serve it.
+Read every category, group and technique in the [master pyramid](../studio/pyramid.json) with `python -m studio pyramid`. These prompts help decide which techniques serve a beat. The four production modes only assign workers.
 
 | Decision | What to decide |
 | --- | --- |
@@ -37,7 +37,7 @@ Use these twelve decisions as a review checklist for each sequence. A shot needs
 
 ## Define the shot plan
 
-Use [techniques.json](../examples/harbour/techniques.json) as the shape. Each row has a stable `id`, time in seconds in `start` and `end`, a spoken `section` ID, `mode`, specific `technique`, explanatory `why`, timed `movement` and optional legacy `icons` array. Include a visible `disclosure` for a 3D reconstruction, such as “Illustrative reconstruction”. The artist must composite the label into the picture. The exporter records the text for review.
+Use the [scene contract](direction.md) and [complete example](../examples/harbour/techniques.json). Match each chosen technique to a spoken cue, time, action and purpose. Record the evidence limits and compare another plausible treatment. Include a visible `disclosure` for reconstructions or synthetic media, such as “Illustrative reconstruction”. The artist must composite the label into the picture. The exporter records the text for review.
 
 At 1080p, start with 54–72 px for essential labels and 76–108 px for chapter titles. Keep essential type in the central 80% of the frame, preserve subtitle space and use a strong light-dark contrast. Test on a living room TV at normal viewing distance. Allow enough time to read the complete label aloud after it stops moving. Never rely on color alone.
 

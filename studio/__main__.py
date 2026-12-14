@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import assets, plan, review, sound
+from . import assets, direction, plan, review, sound
 from .export import captions, export, picture, preview
 
 
@@ -37,7 +37,12 @@ def init(root, args):
 def main():
     parser = argparse.ArgumentParser(prog="python -m studio")
     sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser(
+        "pyramid", help="List all categories, groups and individual production techniques"
+    )
     for cmd, helptext in {
+        "scene-review": "Submit a complete scene plan for independent preproduction review",
+        "clearance": "Check current scene approval before producing picture",
         "init": "Start an empty production",
         "check": "Validate editorial decisions without calling a provider",
         "briefs": "Create music and effects shopping sheets",
@@ -88,6 +93,9 @@ def main():
     p.add_argument("--seconds", type=float, default=20)
     args = parser.parse_args()
     try:
+        if args.cmd == "pyramid":
+            direction.describe()
+            return
         if args.cmd == "inspect":
             print(
                 json.dumps(
@@ -97,6 +105,11 @@ def main():
             return
         root = args.project.resolve()
         match args.cmd:
+            case "scene-review":
+                direction.prepare(root)
+            case "clearance":
+                plan.locked(root, "techniques")
+                print("Scene plan approved for visual production")
             case "init":
                 init(root, args)
             case "check":
@@ -131,6 +144,17 @@ def main():
                 (root / "out").mkdir(exist_ok=True)
                 captions(root, plan.film(root))
             case "status":
+                if (root / "direction/current.json").is_file():
+                    folder, _ = direction.current(root)
+                    print("Scene review folder", folder)
+                    if (folder / "result.json").exists():
+                        state = plan.read(folder, "result")
+                        if state["pending"]:
+                            print("Pending scene reviews:", ", ".join(state["pending"]))
+                        if state["requests"]:
+                            print("Return to scene_director:", folder / "corrections.csv")
+                    else:
+                        print("Awaiting independent scene review and submission")
                 for stage in plan.STAGES:
                     try:
                         plan.locked(root, stage)

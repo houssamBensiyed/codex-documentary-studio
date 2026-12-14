@@ -4,7 +4,7 @@ import { readFile, realpath, rename } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, resolve, sep, delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import * as THREE from 'three';
 import { cameraTrack, placeLights } from './three-rig.mjs';
@@ -41,6 +41,9 @@ if (mode === '--check') {
   console.log('Camera and light plans checked for '+frames+' frames. Mesh and render checks remain.');
   process.exit(0);
 }
+// A dry plan check is free. Never load production assets or start a browser before approval.
+execFileSync(process.env.STUDIO_PYTHON || 'python3', ['-m','studio','clearance',root],
+  {cwd:resolve(tools,'..'), stdio:'inherit'});
 const set = await inside(root,scenePlan.file);
 if (!set.endsWith('.glb')) throw new Error('Use a self-contained GLB');
 const content = new Map([['/content/set.glb',set]]);

@@ -1,6 +1,6 @@
 # Independent review of the final cut
 
-An export is a **review candidate**. Only a successful verification for the current cut completes this quality review. Rights, factual accuracy and final caption alignment still need the finishing editor's release checks.
+The [scene reviewer](direction.md) checks proposed treatments before production. These five final reviewers inspect the completed movie. An export is a **review candidate**. Only a successful verification for the current cut completes this quality review. Rights, factual accuracy and final caption alignment still need the finishing editor's release checks.
 
 ## Start a review
 

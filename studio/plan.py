@@ -179,16 +179,17 @@ def score(root, f, m, ready=False):
 
 
 def validate(root, through="sfx", ready=False):
+    from .direction import validate_scene
+
     f = film(root)
+    sections = {s["id"]: s for s in f["sections"]}
     v = read(root, "techniques")
     rows(v, f["target_seconds"], contiguous=True, frame_grid=True)
     for r in v:
         fields(r, "section", "technique", "why", "movement")
+        section = sections.get(r["section"])
         require(
-            any(
-                s["id"] == r["section"] and s["start"] <= r["start"] < r["end"] <= s["end"]
-                for s in f["sections"]
-            ),
+            section and section["start"] <= r["start"] < r["end"] <= section["end"],
             f"Split {r['id']} at section boundary",
         )
         require(r["mode"] in ("2d", "3d", "footage", "evidence"), "Choose a visual mode")
@@ -198,6 +199,7 @@ def validate(root, through="sfx", ready=False):
         for icon in r.get("icons", []):
             fields(icon, "subject", "purpose")
             require(r["mode"] in ("2d", "3d"), "Put illustrative overlays in a separate animation")
+        validate_scene(r, section)
     if through == "techniques":
         return None
     m = read(root, "music")
@@ -217,15 +219,12 @@ def validate(root, through="sfx", ready=False):
     return coverage
 
 
-def signature(root, stage):
-    from .assets import voice_file
+def signature(root, stage, *, submit=False):
+    from .direction import clearance
     from .spotting import checksum, viewing
 
     if stage == "techniques":
-        f = film(root)
-        return digest(
-            [f, read(root, stage), {s["id"]: checksum(voice_file(root, s)) for s in f["sections"]}]
-        )
+        return clearance(root, submit=submit)
     docs = read(root, stage)
     sources = {
         filename: checksum(local(root, filename))
@@ -248,7 +247,7 @@ def seal(root, stage):
     if pos:
         locked(root, STAGES[pos - 1])
     validate(root, stage, True)
-    key = signature(root, stage)
+    key = signature(root, stage, submit=True)
     if stage in ("music", "sfx"):
         from .sound import inspect_sources
 

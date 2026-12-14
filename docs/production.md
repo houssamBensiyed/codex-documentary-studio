@@ -41,12 +41,22 @@ Listen for cadence, accents, names and omitted words. Record taken durations in 
 
 ## 4. Select techniques, build scenes and assemble picture
 
-The technique marker works before either sound marker. With the actual narration available, write `techniques.json` following [visual direction](visuals.md). Cover the film in consecutive shots and split them at section boundaries. For every shot state what the viewer will learn and how the movement reveals it.
+The scene director works from the actual narration and evidence before either sound marker. Follow [scene direction and review](direction.md) and [visual direction](visuals.md) to write `techniques.json`. Cover the film in consecutive scenes and split them at section boundaries.
 
 ```sh
+python -m studio pyramid
 python -m studio check "$P" --through techniques
-python -m studio seal "$P" techniques
+python -m studio scene-review "$P"
 ```
+
+Give the printed folder to `scene_director_reviewer` for an independent decision on every scene. After the reviewer completes `review.json`, process the decisions.
+
+```sh
+python -m studio seal "$P" techniques
+python -m studio clearance "$P"
+```
+
+If the seal fails, stop visual production. Send `corrections.csv` to `scene_director`, submit the corrected plan with `scene-review` and have the reviewer check all fixes and scene decisions. Resolve pending checks in the current form. Repeat until clearance succeeds.
 
 Follow [the motion guide](motion.md). Use separate people or agents for 2D style, composition and animation. The Three.js scene artist hands off to lighting and camera specialists and integrates their work. The footage specialist prepares sourced footage and evidence. Artists request their own artwork during this stage. The editor gathers `shots/ID.json` into `shots.json` in technique order.
 
@@ -82,7 +92,7 @@ python -m studio mix "$P"
 
 ### Existing productions
 
-For projects created with the earlier sound-first workflow, retain the script, voice takes, licensed sources and usable finished shots. Recheck and seal techniques, then run picture. Reassess the existing music against the narrated movie, seal it and run preview. Reassess effects against the scored movie. Reuse tracks that still fit. Old approvals cannot substitute for the two new screenings. The earlier `icons` command and technique-level `icons` list remain supported for compatibility. Use shot-level artwork for new props and parts.
+For projects created with the earlier sound-first workflow, retain the script, voice takes, licensed sources and usable finished shots. For each old treatment, replace free-form technique names with exact catalog entries, add objectives, source and continuity notes, timed choices and an alternative as shown in the [example](../examples/harbour/techniques.json). Submit the migrated plan for independent scene review and a fresh seal before rebuilding picture. Reassess the existing music against the narrated movie, seal it and run preview. Reassess effects against the scored movie. Reuse tracks that still fit. Old approvals cannot substitute for the two new screenings. The earlier `icons` command and technique-level `icons` list remain supported for compatibility. Use shot-level artwork for new props and parts.
 
 ## 6. Caption and export a review candidate
 

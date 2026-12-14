@@ -1,14 +1,61 @@
 [
-  {"id": "V01", "start": 0, "end": 10, "section": "S01", "mode": "3d",
-   "technique": "Spatial reconstruction", "why": "Establish the abandoned desk before revealing the object.",
-   "movement": "Dolly across a pool of window light. Rack focus onto the ticket as it slides to a stop at 3.25 s.",
-   "disclosure": "Illustrative reconstruction", "icons": []},
-  {"id": "V02", "start": 10, "end": 20, "section": "S02", "mode": "2d",
-   "technique": "Evidence comparison", "why": "Separate a destination from a passenger identity.",
-   "movement": "Match cut from the paper edge. Underline the destination, then move a ferry symbol along a route. Hold the passenger slot empty.",
-   "icons": [{"subject": "one small passenger ferry, side view", "purpose": "mark the stated destination without showing any passengers"}]},
-  {"id": "V03", "start": 20, "end": 30, "section": "S03", "mode": "footage",
-   "technique": "Contextual footage", "why": "Let viewers consider which records could resolve the question.",
-   "movement": "Cut to a quiet wide harbour view. No visible names or identifiable passenger claims.",
-   "icons": []}
+  {
+    "id": "V01", "start": 0, "end": 10, "section": "S01", "mode": "3d",
+    "technique": "3D reconstructions",
+    "narrative": "Open with a small puzzle about what an object can tell us.",
+    "information": "A ticket was left on a desk. Nothing establishes its owner's journey.",
+    "emotion": "Curiosity without a sense of danger.",
+    "why": "Let the viewer discover the ticket while the passenger remains absent.",
+    "movement": "Move just past the desk edge into a pool of light. Settle focus on the ticket at 3.25 s and hold for the question.",
+    "incoming": "Start close to the dark edge of the desk, with no identifying person visible.",
+    "outgoing": "Hold the lit ticket with its top edge horizontal for the cut to the diagram.",
+    "source_plan": "Illustrate the hypothetical desk in S01 with original geometry. No legible personal data or archive marks.",
+    "disclosure": "Illustrative reconstruction",
+    "choices": [
+      {"category":"01","technique":"3D reconstructions","cue":"Suppose","at":0,"how":"Label the imagined room and use the desk lip to hide part of the ticket.","why":"The viewer shares the limited view behind the opening puzzle."},
+      {"category":"02","technique":"Rack focus","cue":"a ticket","at":3.25,"how":"Transfer focus from the near edge to the paper, then keep it sharp.","why":"Direct attention to the only clue as it is named."},
+      {"category":"07","technique":"Unanswered questions","cue":"where that person went","at":7,"how":"Keep the owner and journey off screen through the end of the question.","why":"The viewer has time to consider what the clue can prove."}
+    ],
+    "alternative":{"category":"01","technique":"Stock footage","why":"A visible traveller would suggest an identity that the example leaves unknown."},
+    "icons": []
+  },
+  {
+    "id": "V02", "start": 10, "end": 20, "section": "S02", "mode": "2d",
+    "technique": "Route animation",
+    "narrative": "Separate what is printed on the ticket from what happened.",
+    "information": "The destination identifies an intended route and leaves the passenger unknown.",
+    "emotion": "A moment of recognition followed by doubt.",
+    "why": "A schematic destination and an empty identity field expose the limit of the clue.",
+    "movement": "Match the paper edge to the diagram. Reveal the harbour, animate the ferry along a dotted planned route and pause beside an unanswered boarding question.",
+    "incoming": "Keep the ticket edge and the paper color from V01.",
+    "outgoing": "Leave the boarding question visible and keep the ticket on the left for the next comparison.",
+    "source_plan": "Original schematic illustration of S02. Use no real port, person or purported historical document.",
+    "disclosure": "Illustrative example",
+    "choices": [
+      {"category":"10","technique":"Match cut","cue":"The ticket","at":10,"how":"Align the upper paper edge across the change of medium.","why":"The same object remains the subject as the scene becomes a diagram."},
+      {"category":"04","technique":"Route animation","cue":"where the ferry was going","at":14,"how":"Follow a dotted line labelled Planned destination to an unnamed harbour.","why":"The ferry symbol explains the ticket's destination without tracing a person's travel."},
+      {"category":"08","technique":"Question cards","cue":"who actually boarded","at":17.6,"how":"Hold the words Who boarded? beside an empty field.","why":"The unresolved identity stays visible after the route has settled."}
+    ],
+    "alternative":{"category":"06","technique":"Reaction footage","why":"A face on the ferry would invite the viewer to assume a passenger boarded."},
+    "icons": [{"subject":"one small passenger ferry, side view","purpose":"mark the stated destination without showing any passengers"}]
+  },
+  {
+    "id": "V03", "start": 20, "end": 30, "section": "S03", "mode": "2d",
+    "technique": "Evidence comparison",
+    "narrative": "Answer the opening puzzle by identifying what further evidence might help.",
+    "information": "A purchase and a boarding are different claims. A passenger list would be a source to check.",
+    "emotion": "Measured resolution with uncertainty about the passenger intact.",
+    "why": "Compare the two claims so viewers can explain which question remains open.",
+    "movement": "Keep Ticket and Purchase on the left. Leave a gap on the right until the narrator suggests a passenger list. Hold the final comparison.",
+    "incoming": "Use the blank identity field in V02 to introduce the missing record.",
+    "outgoing": "End with both labels readable, with no name or confirmation tick.",
+    "source_plan": "Use editorial labels based on S03 only. No invented passenger list, signatures, names or archival facsimiles.",
+    "choices": [
+      {"category":"05","technique":"Evidence comparison","cue":"A ticket records a purchase","at":20,"how":"Pair Ticket with Purchase and place Boarding? on the unresolved side.","why":"Comparing what each source might establish makes the missing inference explicit."},
+      {"category":"07","technique":"Gradual revelation","cue":"Perhaps a passenger list","at":27.5,"how":"Reveal Passenger list? beneath Boarding? and hold the question marks.","why":"The final words introduce a possible next check without promising that a record exists."},
+      {"category":"12","technique":"Silence","cue":"passenger list","at":29,"how":"Leave the last beat free of musical resolution while preserving the voice.","why":"Give the viewer a moment to read the unanswered question."}
+    ],
+    "alternative":{"category":"06","technique":"Landscape","why":"A harbour view establishes a place but cannot show the difference between buying and boarding."},
+    "icons": []
+  }
 ]
