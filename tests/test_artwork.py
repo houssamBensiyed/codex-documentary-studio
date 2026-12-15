@@ -57,6 +57,16 @@ class SceneArtwork(unittest.TestCase):
         self.assertEqual(index["bag.flap"]["pivot"], [0.5, 0.2])
         self.assertEqual(list(index), ["bag", "bag.body", "bag.flap"])
 
+    def test_component_direction_and_model(self):
+        scenes = plan.read(self.root, "techniques")
+        scenes[0]["look"] = {"lighting": "Warm key from camera left"}
+        plan.save(self.root / "techniques.json", scenes)
+        with mock.patch("studio.assets.post") as api:
+            with self.assertRaisesRegex(ValueError, "GPT Image"):
+                assets.artwork(self.root, generate=True, model="other", shot="V01")
+            api.assert_not_called()
+        self.assertIn("Warm key from camera left", assets.jobs(self.root, "V01")[0]["prompt"])
+
     def test_replacing_parent_invalidates_both_parts(self):
         master = assets.jobs(self.root, "V01")[0]
         assets.store_art(self.root, master, b"mock parent", "test")

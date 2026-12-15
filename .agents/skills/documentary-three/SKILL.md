@@ -32,3 +32,5 @@ Compare the opening, frames just before and at the cue, closest approach and las
 Watch the rendered move in sequence with adjacent cuts, speech, subtitles and disclosure. Compare against the measured layout. Inspect shadow crawl, texture shimmer, pops, implausible acceleration and depth blur leaking over edges. On the encoded master, independent reviewers record the failing object, time, frame, exact change and retest under [review](../../../docs/review.md). Return geometry to motion_3d, occlusion or lens errors to camera_3d and visibility or contact-light issues to lighting_3d. A proof sheet cannot establish playback.
 
 [Design sources and adaptations](../../../docs/design-sources.md)
+
+Use the approved `look` from [documentary-references](../documentary-references/SKILL.md). Compare one proof without indirect light to the final [lighting and surface settings](../../../docs/motion.md#controlling-the-3d-finish). Check reflections in the actual metal, separation of foreground from midground and focus on physical lettering. Send illustrated texture requests to component_designer.

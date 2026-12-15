@@ -11,6 +11,11 @@ function vector(value) {
 export function placeLights(scene, settings) {
   if (!Array.isArray(settings.lights) || !settings.lights.some(s=>s.intensity>0) ||
       !Number.isFinite(settings.exposure) || settings.exposure <= 0) throw new Error('Missing light or exposure');
+  const {environment=0, haze=0, background='#10151d'} = settings;
+  if (![environment,haze].every(v => Number.isFinite(v) && v >= 0) ||
+      !/^#[a-f0-9]{6}$/i.test(background)) throw new Error('Invalid environment or haze');
+  scene.environmentIntensity = environment;
+  if (haze) scene.fog = new THREE.FogExp2(background,haze);
   return settings.lights.map(spec => {
     if (!(Number.isFinite(spec.intensity) && spec.intensity >= 0)) throw new Error('Invalid intensity');
     if (![spec.color, spec.ground ?? '#000000'].every(c => /^#[a-f0-9]{6}$/i.test(c)))
@@ -35,7 +40,16 @@ export function placeLights(scene, settings) {
       if (lamp.position.equals(lamp.target.position)) throw new Error('Light at target');
       scene.add(lamp.target);
     }
-    if (spec.shadows && lamp.shadow) {
+    if (spec.shadows) {
+      if (!lamp.shadow) throw new Error('This light cannot cast shadows');
+      const {radius=1,near=0.05,far=spec.distance || 500} = spec;
+      if (![radius,near,far].every(Number.isFinite) || radius < 0 || radius > 16 ||
+          near <= 0 || far <= near || (distance && far !== distance))
+        throw new Error('Invalid shadow radius or clipping range');
+      lamp.shadow.radius = radius;
+      lamp.shadow.camera.near = near;
+      lamp.shadow.camera.far = far;
+      lamp.shadow.camera.updateProjectionMatrix();
       lamp.castShadow = true;
       lamp.shadow.mapSize.set(2048, 2048);
       lamp.shadow.normalBias = spec.normalBias ?? 0.002;
@@ -74,4 +88,23 @@ export function cameraTrack(keys) {
     camera.updateProjectionMatrix();
     for (const k of ['focus','aperture','maxblur']) uniforms[k].value = mix(k);
   };
+}
+
+// Sample at an absolute frame so proof renders and backward seeks match the movie.
+export function lightTrack(lamps, settings, frames) {
+  const tracks = settings.lights.map((spec,i) => {
+    if (spec.keys === undefined) return;
+    const keys = spec.keys;
+    if (!Array.isArray(keys) || keys[0]?.frame !== 0 || keys.some((k,j) =>
+        !Number.isInteger(k.frame) || k.frame >= frames || (j && k.frame <= keys[j-1].frame) ||
+        !Number.isFinite(k.intensity) || k.intensity < 0)) throw new Error('Invalid light keys');
+    return frame => {
+      const next = keys.findIndex(k => k.frame >= frame);
+      const j = next < 0 ? keys.length-1 : next;
+      const a = keys[Math.max(0,j-1)], b = keys[j];
+      const u = a === b ? 1 : THREE.MathUtils.smoothstep(frame,a.frame,b.frame);
+      lamps[i].intensity = THREE.MathUtils.lerp(a.intensity,b.intensity,u);
+    };
+  });
+  return frame => tracks.forEach(apply => apply?.(frame));
 }

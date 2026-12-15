@@ -4,7 +4,7 @@ Read [AGENTS.md](../AGENTS.md) for ownership. Commands below assume a project pa
 
 ## Delegate economically
 
-Use the [role policy](../AGENTS.md#assign-models-before-production). `python -m studio routes` reads the local profiles and checks that scriptwriting, scene direction and independent scene plan review use Astra 6.3 and the other roles use efficient models. Codex performs delegation. The CLI builds and checks work orders offline. It has no account quota meter and cannot switch the model of an already running chat.
+Use the [role policy](../AGENTS.md#assign-models-before-production). `python -m studio routes` reads the local profiles and checks that scriptwriting, scene direction, independent scene plan review and sound selection review use Astra 6.3 and the other roles use efficient models. Codex performs delegation. The CLI builds and checks work orders offline. It has no account quota meter and cannot switch the model of an already running chat.
 
 ## 1. Create a production
 
@@ -47,11 +47,15 @@ Listen for cadence, accents, names and omitted words. Record taken durations in 
 
 ## 4. Select techniques, build scenes and assemble picture
 
-The scene director works from the actual narration and evidence before either sound marker. Follow [scene direction and review](direction.md) and [visual direction](visuals.md) to write `techniques.json`. Cover the film in consecutive scenes and split them at section boundaries.
+The [scene reference skill](../.agents/skills/documentary-references/SKILL.md) governs the search and review. The scene director works from the actual narration and evidence before either sound marker. Follow [scene direction and review](direction.md) and [visual direction](visuals.md) to write `techniques.json`. Cover the film in consecutive scenes and split them at section boundaries.
 
 ```sh
 python -m studio pyramid
 python -m studio check "$P" --through techniques
+python -m studio references "$P"
+# After checking terms, run the scout within the authorized batch budget.
+python -m studio references "$P" --fetch --max-usd 0.25
+# Have the director finish each look from the screened candidates before submission.
 python -m studio scene-review "$P"
 ```
 
@@ -67,7 +71,7 @@ If the seal fails, stop visual production. Send `corrections.csv` to `scene_dire
 
 Dispatch prints one batch per applicable visual role. Send the paths in `briefs` to the indicated model at the stated effort. Each `out/dispatch/<approval>/ID.json` includes only that scene, its spoken section, the exact frame count and local cue frames in choice order. The director owns the build instructions. The execution agent owns the files. In 3D, stage the set first, then have camera and lighting work from it, then return to the same motion_3d worker. For a repair, `python -m studio dispatch "$P" --shot V01` narrows the batch. Send only the affected tasks, then repeat the necessary downstream checks.
 
-Follow [the motion guide](motion.md). Use separate people or agents for 2D style, composition and animation. The Three.js scene artist hands off to lighting and camera specialists and integrates their work. The footage specialist prepares sourced footage and evidence. Artists request their own artwork during this stage. The editor gathers `shots/ID.json` into `shots.json` in technique order.
+Follow [the motion guide](motion.md). Use separate people or agents for 2D style, composition and animation. The Three.js scene artist hands off to lighting and camera specialists and integrates their work. The footage specialist prepares sourced footage and evidence. Artists send component requests to component_designer. For new requests after dispatch, send the same approved shot brief to the designer. The editor gathers `shots/ID.json` into `shots.json` in technique order.
 
 Every clip record needs `id`, project-relative `file`, `offset` in seconds, `source`, `license` and `review`. Document composite ingredients too. Each clip must supply at least `round(end * 24) - round(start * 24)` frames after its offset. Source audio is removed. Plan any essential synchronous sound in the later effects pass.
 
@@ -84,6 +88,8 @@ Follow [the sound guide](sound.md). The music marker watches `Picture.mp4` befor
 ```sh
 python -m studio check "$P" --through music
 python -m studio briefs "$P" --music-only
+python -m studio sound-review "$P" music
+# Stop here until sound_director_reviewer approves the printed form.
 python -m studio seal "$P" music
 python -m studio preview "$P"
 ```
@@ -93,6 +99,8 @@ Review `out/Scored.mp4` with all music and narration. Only then can the effects 
 ```sh
 python -m studio check "$P" --through sfx
 python -m studio briefs "$P"
+python -m studio sound-review "$P" sfx
+# Stop here until sound_director_reviewer approves the printed form.
 python -m studio seal "$P" sfx
 python -m studio mix "$P"
 ```
@@ -101,7 +109,7 @@ python -m studio mix "$P"
 
 ### Existing productions
 
-For projects created with the earlier sound-first workflow, retain the script, voice takes, licensed sources and usable finished shots. For each old treatment, replace free-form technique names with exact catalog entries, add objectives, source and continuity notes, timed choices, a visual alternative, an acceptance test and a spatial brief for each 3D shot as shown in the [example](../examples/harbour/techniques.json). Submit the migrated plan for independent scene review and a fresh seal before rebuilding picture. Reassess the existing music against the narrated movie, seal it and run preview. Reassess effects against the scored movie. Re-render 3D shots with the current runner for a render record. Reuse only OpenGameArt cues with current source records and an audition comparison. Replace other cues before sealing. Old approvals cannot substitute for the two new screenings. The earlier `icons` command and technique-level `icons` list remain supported for compatibility. Use shot-level artwork for new props and parts.
+For projects created with the earlier sound-first workflow, retain the script, voice takes, licensed sources and usable finished shots. For each old treatment, replace free-form technique names with exact catalog entries, add objectives, source and continuity notes, timed choices, a visual alternative, an acceptance test and a spatial brief for each 3D shot as shown in the [example](../examples/harbour/techniques.json). Add scene queries and collect new references. Write a look for each beat. Submit the migrated plan for independent scene review and a fresh seal before rebuilding picture. Reassess the existing music against the narrated movie, seal it and run preview. Reassess effects against the scored movie. Re-render 3D shots with the current runner for a render record. Reuse only OpenGameArt cues with current source records and an audition comparison. Replace other cues before sealing. Old approvals cannot substitute for the two new screenings. The earlier `icons` command and technique-level `icons` list remain supported for compatibility. Use shot-level artwork for new props and parts.
 
 ## 6. Caption and export a review candidate
 

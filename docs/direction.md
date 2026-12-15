@@ -38,6 +38,8 @@ Name the simplest useful alternative. Test both against evidence, what changes a
 
 ## Direct a scene
 
+The director is also the scene marker. First write the timed draft and `reference_queries`. Then follow the [scene reference skill](../.agents/skills/documentary-references/SKILL.md). The scout screens the returned motion and the director writes the final `look`. A draft can pass `check` without media. The independent review needs an actual selected reference per mark, including on existing projects. A new query, changed section, timing, mode or claim requires rechecking suitability.
+
 The coordinator supplies `scene_director` with `research.md`, `film.json` and the actual section takes. The director owns `techniques.json`. Read the full [three-scene example](../examples/harbour/techniques.json) alongside [its script](../examples/harbour/film.json).
 
 1. Listen to the section in sequence. Write what changes in the viewer's knowledge and feeling. Separate fact, inference and uncertainty.
@@ -56,6 +58,7 @@ Use a consecutive array of scenes spanning the film. Split at narration section 
 | `source_plan`, `disclosure` | Source or research locator, provenance and limits. Specify visible disclosure for reconstruction, AI media and any potentially misleading illustration. |
 | `incoming`, `outgoing` | Opening state, connection to adjoining shots and the last readable state. |
 | `choices` | One or more applications. Supply a visual treatment even when narrative and sound choices matter. |
+| `reference_queries`, `look` | Short public search terms, selected media key and sample time, observed behavior, fit, rejected elements and precise visual build plan. |
 | `alternative` | A different `technique`, its `category` and a `why` explaining the tradeoff. The category can be the same. |
 | `acceptance` | Describe a specific visible test including the cue frame and final hold. This follows the assignment into independent review. |
 | `spatial` | Required only for mode `3d`. Supply the six fields below. |

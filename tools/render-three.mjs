@@ -9,7 +9,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import * as THREE from 'three';
 import { buildSet } from './three-set.mjs';
-import { cameraTrack, placeLights } from './three-rig.mjs';
+import { cameraTrack, placeLights, lightTrack } from './three-rig.mjs';
 
 const [project, id, mode] = process.argv.slice(2);
 if (!project || !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(id ?? '') || (mode && !['--check','--proof'].includes(mode))) {
@@ -43,7 +43,7 @@ if (frames < 1 || cameraPlan.keys.at(-1).frame >= frames) throw new Error('Check
 const uniforms = {focus:{},aperture:{},maxblur:{}};
 const camera = new THREE.PerspectiveCamera();
 for (let i=0; i<frames; i++) apply(camera,uniforms,i);
-placeLights(new THREE.Scene(),lighting);
+lightTrack(placeLights(new THREE.Scene(),lighting),lighting,frames);
 buildSet(scenePlan, frames);
 if (mode === '--check') {
   console.log('Set, camera and light plans checked for '+frames+' frames. Mesh and render checks remain.');
@@ -94,6 +94,8 @@ try {
     const folder = resolve(root,'out/proofs',id);
     await mkdir(folder,{recursive:true});
     const points = new Set([0,frames-1,...cameraPlan.keys.map(k=>k.frame)]);
+    for (const track of [...lighting.lights, ...(scenePlan.objects ?? [])])
+      for (const key of track.keys ?? []) points.add(key.frame);
     for (const choice of shot.choices) {
       const frame = Math.min(frames-1,Math.max(0,tick(choice.at)-tick(shot.start)));
       points.add(Math.max(0,frame-1));

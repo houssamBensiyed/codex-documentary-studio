@@ -6,7 +6,7 @@ from pathlib import Path
 from .plan import film, locked, read, require, save
 
 PLANNERS = {"scene_director", "scene_director_reviewer"}
-ASTRA_ROLES = PLANNERS | {"story_editor"}
+ASTRA_ROLES = PLANNERS | {"story_editor", "sound_director_reviewer"}
 WORKERS = {"gpt-6-luna", "gpt-6.1-terra"}
 BRANCHES = {
     "2d": ("style_2d", "frame_2d", "motion_2d"),
@@ -34,6 +34,8 @@ def profiles(directory=None):
         *BRANCHES.values(),
         {
             "researcher",
+            "component_designer",
+            "reference_scout",
             "narrator",
             "finishing_editor",
             "music_marker",
@@ -82,7 +84,10 @@ def dispatch(root, only=None):
         path = folder / f"{sid}.json"
         if not path.exists() or read(folder, sid) != brief:
             save(path, brief)
-        for role in BRANCHES[scene["mode"]]:
+        roles = BRANCHES[scene["mode"]]
+        if scene.get("icons") or (root / "shots" / f"{sid}.art.json").exists():
+            roles = ("component_designer", *roles)
+        for role in roles:
             batches.setdefault(role, {**routes[role], "briefs": []})["briefs"].append(
                 str(path.relative_to(root))
             )

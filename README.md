@@ -8,9 +8,9 @@ After approval, the visual team builds the shots. The music specialist watches t
 
 ## Model routing and design
 
-Run `python -m studio routes` to inspect the 20 Codex profiles. **Astra 6.3** writes and revises the full documentary script as `story_editor`. Separate Astra 6.3 roles plan and independently review the shots. **Terra 6.1** handles research, visual construction, sound selection and final playback reviews. **Luna 6** handles camera, lighting, narration operations and finishing. The [coordinator](AGENTS.md#assign-models-before-production) passes one batch per relevant role. `python -m studio dispatch PROJECT` writes compact shot briefs after approval. Codex launches the agents. Availability and usage limits depend on your host.
+Run `python -m studio routes` to inspect the 23 Codex profiles. **Astra 6.3** writes and revises the full documentary script as `story_editor`. Separate Astra 6.3 roles plan and independently review the shots and review music and SFX selections before sealing. **Terra 6.1** handles research, visual construction, sound selection and final playback reviews. **Luna 6** handles camera, lighting, narration operations and finishing. The [coordinator](AGENTS.md#assign-models-before-production) passes one batch per relevant role. `python -m studio dispatch PROJECT` writes compact shot briefs after approval. Codex launches the agents. Availability and usage limits depend on your host.
 
-The [2D motion skill](.agents/skills/documentary-motion/SKILL.md) covers editorial layout, routes, quantitative graphics and reveal timing. The [Three.js skill](.agents/skills/documentary-three/SKILL.md) covers Fern-inspired reconstructions, real occlusion, staged geometry, lighting and camera motion. [Design sources](docs/design-sources.md) records the adaptations. Both skills are project-local. Music and effects come from OpenGameArt.org with separate search filters, audition tools and credit records.
+The [2D motion skill](.agents/skills/documentary-motion/SKILL.md) covers editorial layout, routes, quantitative graphics and reveal timing. The [Three.js skill](.agents/skills/documentary-three/SKILL.md) covers Fern-inspired reconstructions, real occlusion, staged geometry, lighting and camera motion. [Design sources](docs/design-sources.md) records the adaptations. The [scene reference skill](.agents/skills/documentary-references/SKILL.md) covers scene-specific Apify searches and includes [116 analyzed examples](.agents/skills/documentary-references/references/study.md). Music and effects come from OpenGameArt.org with separate search filters, audition tools and credit records.
 
 ## Start in Codex
 
@@ -41,12 +41,15 @@ python -m studio routes
 
 The [30-second example](examples/harbour) is a fictional ticket puzzle. It contains text only. After installation the checks run offline without generating any artwork. Use `python -m studio --help` for all commands.
 
-## The 20 specialist roles
+## The 23 specialist roles
 
 | Stage | Who owns it | Result |
 | --- | --- | --- |
 | Research and narration | researcher → story_editor → narrator | Evidence, timed sections and individual male voice takes |
 | Scene direction | scene_director | Script objectives, evidence, individual techniques, spoken cues and cuts |
+| Visual studies | reference_scout → scene_director | Pinterest samples matched to each spoken cue and a detailed look plan |
+| Components | component_designer | GPT Image masters, edits and named layers after approval |
+| Sound selection | sound_director_reviewer | Independent Astra decisions before the music and SFX seals |
 | Before production | scene_director_reviewer | Independent decisions, timecoded corrections for the director and rechecks |
 | 2D | style_2d → frame_2d → motion_2d | Typography and colors, composed layers, then animation |
 | Three.js | motion_3d → lighting_3d and camera_3d → motion_3d | Staged geometry, lights, camera movement, focus and depth of field, integrated render |
@@ -70,8 +73,8 @@ The [30-second example](examples/harbour) is a fictional ticket puzzle. It conta
 
 ## Services and privacy
 
-The explicit `voice` command sends one section and its direction per request to Gemini 3.8 Flash TTS using `GEMINI_API_KEY`. Visual artists can use the available GPT Image tool during production. The optional `artwork --generate` path uses `OPENAI_API_KEY` and sends prompts with scene context, plus the parent PNG for each edit. Provider costs and quota depend on the account. Plain `artwork` lists tasks locally.
+The explicit `voice` command sends one section and its direction per request to Gemini 3.8 Flash TTS using `GEMINI_API_KEY`. After marking, `references --fetch` uses `APIFY_TOKEN` and an explicit per-batch `--max-usd` ceiling. It sends search terms and limits to the Apify actor, then samples Pinterest video streams. Review needs a current match for each scene. Use `component_designer` for GPT Image components during production. The optional `artwork --generate` path uses `OPENAI_API_KEY` and sends prompts with scene context, plus the parent PNG for each edit. Provider costs and quota depend on the account. Plain `artwork` lists tasks locally.
 
-Only an explicit `find-audio` search sends the cue’s search terms and category to OpenGameArt. Keep credentials in an environment secret manager. Keep productions in ignored `projects/` directories. Download only authorized media and record license evidence. No stock library, generated art, API responses or completed film is included.
+An explicit `find-audio` search sends the cue’s search terms and category to OpenGameArt. Keep credentials in an environment secret manager. Keep productions in ignored `projects/` directories. Download only authorized media and record license evidence. No stock library, generated art, API responses or completed film is included.
 
 The original process drew on [Moh4696's cinematic skill](https://github.com/Moh4696/cinematic-skill). This repository includes its own instructions and needs no extra skill installation.

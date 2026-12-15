@@ -7,20 +7,21 @@ Run `python -m studio clearance "$P"` before production. Use the [independently 
 | Owner | Inputs | Files in the production |
 | --- | --- | --- |
 | style_2d | Audience, period, evidence, technique plan | `style.json`, `style-notes.md` |
-| frame_2d | Style and the specific shot purpose | `shots/ID.frame.json`, `shots/ID.art.json` for 2D |
+| component_designer | Approved look, palette, component and pivot requests | `shots/ID.art.json`, generated PNGs and `out/ID.layers.json` |
+| frame_2d | Style and the specific shot purpose | `shots/ID.frame.json` |
 | motion_2d | Approved layout and registered layers | `shots/ID.motion.json`, rendered clip and shot record |
-| motion_3d | Reconstruction brief and set dimensions | `shots/ID.scene.json`, optional GLB, optional `shots/ID.art.json`, integrated render and shot record |
+| motion_3d | Reconstruction brief and set dimensions | `shots/ID.scene.json`, optional GLB, integrated render and shot record |
 | lighting_3d | Blocked geometry, scale and reveal | `shots/ID.lights.json` |
 | camera_3d | Timed blocking, viewing direction and focus target | `shots/ID.camera.json` |
 | cinematography_reviewer | Encoded master, adjacent cuts and intended reveal | The current review's `cinematography.json` |
 
-Each artist can use GPT Image when a prop or illustration helps their shot. Coordinate edits through one writer per artwork file. Keep the subject and movement specific to the story. Do not hand-code icons or illustrations in SVG or drawing primitives. Code can place labels, plot real data, animate masks or transform artwork. Use original or licensed geometry for spatial reconstructions.
+The component designer prompts GPT Image for missing prop, icon and illustration layers. Agree on view, light direction, palette, transparent margins and intended size before generation. Keep the subject and movement specific to the story. Do not hand-code icons or illustrations in SVG or drawing primitives. Code can place labels, plot real data, animate masks or transform artwork. Use original or licensed geometry for spatial reconstructions.
 
 ## One bag, several moving parts
 
 Suppose the narrator describes a satchel opening. The frame designer needs the body to stay still while the clasp turns and the flap lifts. Generate the complete object first. Inspect that reference for proportions, era and viewpoint. Then ask GPT Image to edit that same reference separately for each piece. Each result should contain one part at its original coordinates on a transparent full-size canvas.
 
-The artist places a request array in `shots/V02.art.json`. Omit `parts` for an object that moves as a whole. You can add the parts later without changing the original subject or its purpose.
+The component designer places a request array in `shots/V02.art.json`. Omit `parts` for an object that moves as a whole. You can add the parts later without changing the original subject or its purpose.
 
 ```json
 [
@@ -38,16 +39,16 @@ The artist places a request array in `shots/V02.art.json`. Omit `parts` for an o
 ]
 ```
 
-The optional pivot is a pair of fractions of the original canvas measured from its top left. Adjust it to the actual hinge. One pivot applies to each layer. Order layers from back to front in the frame file. Check the closed reconstruction against the original. Look for missing surfaces, seams, edge halos and changes of scale. Test the fully opened position too. A generated edit can shift a piece even when the dimensions match. Request a corrected edit if it drifts.
+An optional `view` string specifies perspective and framing for a generated subject. The approved `look.lighting` supplies light direction. The optional pivot is a pair of fractions of the original canvas measured from its top left. Adjust it to the actual hinge. One pivot applies to each layer. Order layers from back to front in the frame file. Check the closed reconstruction against the original. Look for missing surfaces, seams, edge halos and changes of scale. Test the fully opened position too. A generated edit can shift a piece even when the dimensions match. Request a corrected edit if it drifts.
 
 ### Use the GPT Image tool in Codex
 
 ```sh
 python -m studio artwork "$P" --shot V02
-python -m studio artwork "$P" --shot V02 --import-png KEY FILE.png --model MODEL
+python -m studio artwork "$P" --shot V02 --import-png KEY FILE.png --model "GPT Image"
 ```
 
-The first command writes pending jobs to `out/V02.art-requests.json` without a provider call. For a generation use the supplied prompt and transparent background. For an edit pass the listed `reference` PNG to GPT Image along with the part prompt. Import each output using the current key and actual tool or model name. Importing the complete bag makes the part jobs available. Every part uses the same parent. The artist can replace an output by importing it again under its key.
+The first command writes pending jobs to `out/V02.art-requests.json` without a provider call. For a generation use the supplied prompt and transparent background. For an edit pass the listed `reference` PNG to GPT Image along with the part prompt. Import each output using the current key and actual GPT Image model name. Importing the complete bag makes the part jobs available. Every part uses the same parent. The component designer can replace an output by importing it again under its key.
 
 ### Optional API route
 
@@ -129,3 +130,18 @@ The dry check validates the solid set or GLB reference, camera track and lightin
 ## Review the result
 
 Watch camera moves at normal speed and inspect individual frames at the closest approach, fastest motion and focus transitions. The [final review protocol](review.md) assigns distinct tasks for lighting and camera on every 3D shot. A light leak goes to lighting_3d. A late focus pull goes to camera_3d. The scene artist rerenders, then the editor rebuilds the picture and downstream sound passes. The independent reviewer verifies the correction in the new encoded master.
+
+### Controlling the 3D finish
+
+Use [the editable example](../examples/harbour/shots/V01.lights.json) for scale. Lighting options are additive and preserve earlier rigs when omitted.
+
+| Setting | Meaning and check |
+| --- | --- |
+| `environment` | Nonnegative intensity of a prefiltered studio environment. Try 0.08–0.15 for metal or dark wood, then compare the dark side to the unlit proof. |
+| `haze` | Exponential fog density in inverse metres using the background color. Use zero for clear air. Scale to the actual set distance. |
+| `near`, `far`, `radius` | Shadow camera planes in metres and PCF radius from 0 to 16. Keep the caster and receiver in range. A nonzero light distance defines far. Check contact before widening softness. |
+| Light `keys` | Ordered local frame and intensity pairs starting at zero. Interpolation eases between values and holds the last. Vary only for a justified source change. Proofs include light and object keys. |
+| Material `grain` | From 0 to 1 for repeatable, mipmapped surface variation on solids. A registered color texture replaces this map. Check a moving crop for aliasing. |
+| Scene `print` | Physical editable type on a named parent. Supply `text`, `color`, `width`, `height`, `position`, Euler `rotation` and optional `serif`. Place the plane just above the surface to avoid depth conflict. Use only for illustrative type. Keep factual documents intact and disclosures in screen space. |
+
+Render the reveal and the nearest approach before the full sequence. Check shadow edges during motion and confirm that the viewer can distinguish at least two materials even with color removed.

@@ -88,11 +88,21 @@ python -m studio audition "$P" M01 audio/option-b.mp3 --offset 24
 The command writes a synchronized MP4 audition, a stereo WAV, a mono fold-down and a report per option in `out/auditions/`. It leaves the plan unchanged. Keep the speaker level fixed. Check whether the cue anticipates a reveal too early, suggests triumph during a loss, distracts from names, disappears in mono or grows tiring. Log rejected choices in `music-notes.md`. Update the selected cue's file, offset, actual instruments, source and listening notes before sealing.
 
 ```sh
+python -m studio sound-review "$P" music
+# Stop here until sound_director_reviewer approves the printed form.
 python -m studio seal "$P" music
 python -m studio preview "$P"
 ```
 
 Watch `out/Scored.mp4` across transitions, especially with quiet TV speakers. Record the exact preview reviewed. If you cannot play audio, label the listening review pending. Do not infer an audition from a successful command.
+
+## Independent selection review for both passes
+
+The marker runs `sound-review` after the relevant screening, OpenGameArt search, comparison and completed decisions. Every selected source must appear under its own category and search terms in the local `find-audio` results. Run two distinct auditions for each active cue with the final timing, trim and screening. One must use the selected source bytes and offset. The form lists the corresponding file stems under `auditions`. Keep both paths and the rejected option in the marker’s notes. If a search fails, leave the cue pending. Do not switch libraries.
+
+Assign the printed form and those auditions to a separate **sound_director_reviewer on Astra 6.3**. Review adjacent transitions, the quietest words and both stereo and mono. Record the cue IDs, timing and reason in `fit`, what maintains interest or earns a rest in `retention`, and an intelligibility observation in `speech` for every scene. Set `decision` to `approve` with an empty `fix`, or `revise` with a time, change and retest. Leave unheard scenes pending. The marker makes the changes and re-submits. Cue, file, license or screening changes need a new review. The CLI checks records and hashes. It cannot authenticate the listener or replace the later independent master playback.
+
+Aim for a continuous audible score with purposeful changes of instrumentation, rhythm and space. Mark contacts, room changes and accents across the film. Leave occasional gaps for vulnerable speech and avoid doubling musical attacks. The effects marker returns any music revision to music_marker for a new approval and scored screening.
 
 ## Place effects against the accepted score
 
@@ -113,6 +123,8 @@ Use `sfx.json` with `id`, `start`, `end`, `category`, `why`, `search`, `file`, `
 python -m studio audition "$P" F01 audio/paper-a.wav --sfx
 python -m studio audition "$P" F01 audio/paper-b.wav --offset 0.3 --sfx
 python -m studio briefs "$P"
+python -m studio sound-review "$P" sfx
+# Stop here until sound_director_reviewer approves the printed form.
 python -m studio seal "$P" sfx
 python -m studio mix "$P"
 ```
@@ -125,8 +137,8 @@ The mixer normalizes each selected portion separately, reduces competing frequen
 
 | Check | Project default | If it fails |
 | --- | --- | --- |
-| Timed music coverage | At least 90%, rests no longer than 5 seconds | Find a suitable passage or extend a compatible phrase |
-| Music after mixing | At least 90% of runtime at or above −45 dBFS RMS in one-second windows, no more than five consecutive quiet windows | Inspect `quiet_seconds` and listen for hollow intros, fades or weak excerpts |
+| Timed music coverage | At least 95%, rests no longer than 5 seconds | Find a suitable passage or extend a compatible phrase |
+| Music after mixing | At least 95% of runtime at or above −45 dBFS RMS in one-second windows, no more than five consecutive quiet windows | Inspect `quiet_seconds` and listen for hollow intros, fades or weak excerpts |
 | Narrator over combined music and effects | Median lead 13–19 dB in active windows, minimum 10 dB | Inspect `masked_seconds`, remove a competing sound or change the excerpt |
 | Source integrity | Full source duration, valid audio, at most 10% near-silence in music | Replace truncated downloads and long empty passages |
 

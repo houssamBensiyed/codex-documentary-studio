@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 STAGES = ("techniques", "music", "sfx")
-MIN_SCORE = 0.90
+MIN_SCORE = 0.95
 MAX_REST = 5
 RISK = re.compile(
     r"(?<![a-z])(?:guit+a+r|orchestr|symphon|trailer|epic|bombastic|brass|heavy drums|arena rock|shredding|loud|dramatic strings|powerful drums|rock anthem|distorted riffs)",
@@ -117,7 +117,7 @@ def check_asset(root, r, ready, *, audio=False):
         if audio:
             from .opengameart import selection
 
-            selection(root, r)
+            selection(root, r, audio)
 
 
 def intersects(r, q):
@@ -163,7 +163,7 @@ def score(root, f, m, ready=False):
         rest = 0
         details(r, r["id"], "search", "instrumentation")
         require(r["energy"] in ("low", "moderate", "high"), "Unknown music energy")
-        check_asset(root, r, ready, audio=True)
+        check_asset(root, r, ready, audio="music")
         desc = " ".join(
             str(r.get(k, ""))
             for k in ("search", "instrumentation", "title", "file", "source", "tags")
@@ -179,7 +179,7 @@ def score(root, f, m, ready=False):
                 f"{r['id']} has an intense or unsuitable arrangement outside action or climax",
             )
     require(cursor == end, "Score must reach the final frame")
-    require(silence <= end * (1 - MIN_SCORE) + 1e-6, "Music coverage below 90 percent")
+    require(silence <= end * (1 - MIN_SCORE) + 1e-6, "Music coverage below 95 percent")
     return 1 - silence / end
 
 
@@ -216,7 +216,7 @@ def validate(root, through="sfx", ready=False):
     for r in fx:
         details(r, r["id"], "category", "search", "why", "music")
         require(r["category"] != "rest", "Omit silent SFX entries")
-        check_asset(root, r, ready, audio=True)
+        check_asset(root, r, ready, audio="sfx")
         require(
             any(q["id"] == r["music"] and q["start"] <= r["start"] < q["end"] for q in m),
             f"Wrong music reference on {r['id']}",
@@ -226,10 +226,17 @@ def validate(root, through="sfx", ready=False):
 
 def signature(root, stage, *, submit=False):
     from .direction import clearance
-    from .spotting import checksum, viewing
+    from .sound_review import approval
 
     if stage == "techniques":
         return clearance(root, submit=submit)
+    key = audio_inputs(root, stage)
+    return digest([key, approval(root, stage, key, submit=submit)])
+
+
+def audio_inputs(root, stage):
+    from .spotting import checksum, viewing
+
     docs = read(root, stage)
     names = set()
     for cue in docs:
@@ -254,11 +261,11 @@ def seal(root, stage):
     if pos:
         locked(root, STAGES[pos - 1])
     validate(root, stage, True)
-    key = signature(root, stage, submit=True)
     if stage in ("music", "sfx"):
         from .sound import inspect_sources
 
         inspect_sources(root, stage)
+    key = signature(root, stage, submit=True)
     save(root / "locks" / (stage + ".json"), {"signature": key})
 
 

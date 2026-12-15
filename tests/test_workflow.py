@@ -14,10 +14,10 @@ from studio import direction, layers, opengameart, plan, routing, spotting, thre
 class Workflow(Project):
     def test_models_and_design_skills(self):
         profiles = routing.profiles()
-        self.assertEqual(len(profiles), 20)
+        self.assertEqual(len(profiles), 23)
         for role, profile in profiles.items():
             model = profile["model"]
-            if role in ("story_editor", "scene_director", "scene_director_reviewer"):
+            if role in routing.ASTRA_ROLES:
                 self.assertEqual(model, "gpt-6.3-astra")
             else:
                 self.assertIn(model, ("gpt-6.1-terra", "gpt-6-luna"))
@@ -156,6 +156,6 @@ class Workflow(Project):
                 with self.assertRaisesRegex(ValueError, key):
                     opengameart.selection(self.root, {**cue, key: "pending"})
         with mock.patch("studio.spotting.viewing", return_value="test"):
-            before = plan.signature(self.root, "music")
+            before = plan.audio_inputs(self.root, "music")
             (self.root / "audio/test.txt").write_text("Changed terms")
-            self.assertNotEqual(plan.signature(self.root, "music"), before)
+            self.assertNotEqual(plan.audio_inputs(self.root, "music"), before)

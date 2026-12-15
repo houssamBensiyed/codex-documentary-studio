@@ -27,6 +27,7 @@ ROUTING = (
     "disclosure",
     "icons",
     "spatial",
+    "look",
 )
 
 
@@ -178,13 +179,17 @@ def snapshot(root):
             f"Missing {path.name}. Provide the section take before scene review.",
         )
         takes[section["id"]] = checksum(path)
+    from .references import verify
+
+    scenes = read(root, "techniques")
     return {
+        "references": verify(root, scenes, story),
         "director": DIRECTOR,
         "catalog": digest(CATALOG),
         "film": story,
         "research": checksum(root / "research.md") if (root / "research.md").exists() else None,
         "voice": takes,
-        "scenes": read(root, "techniques"),
+        "scenes": scenes,
     }
 
 
@@ -206,7 +211,11 @@ def current(root):
 
 
 def treatment(scene):
-    return digest({k: scene.get(k) for k in ROUTING})
+    routed = {k: scene.get(k) for k in ROUTING}
+    # Changing a search result or its timecode alone cannot resolve a direction note.
+    routed["look"] = {k: scene.get("look", {}).get(k)
+                      for k in ("movement", "lighting", "type", "overlays", "build")}
+    return digest(routed)
 
 
 def require_corrections(scenes, requests):

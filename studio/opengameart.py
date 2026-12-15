@@ -85,7 +85,7 @@ def find(root, kind, cue_id, refresh=False):
     return result
 
 
-def selection(root, row):
+def selection(root, row, kind=None):
     from .direction import details
 
     sid = row["id"]
@@ -95,6 +95,13 @@ def selection(root, row):
         row["comparison"].strip().casefold() != row["review"].strip().casefold(),
         f"{sid} compare the alternative separately from the selected excerpt",
     )
+    kind = kind or ("sfx" if "music" in row else "music")
+    query = search_url(kind, row["search"].strip())
+    name = "out/search/" + digest(query)
+    require((root / (name + ".json")).is_file(), f"{sid} run find-audio for {kind} first")
+    search = read(root, name)
+    require(search["search"] == query and any(r["source"] == row["source"]
+            for r in search["candidates"]), f"{sid} select a work from this OpenGameArt search")
     proof = local(root, row["license_file"])
     require(
         proof != local(root, row["file"]) and proof.is_file() and proof.stat().st_size,

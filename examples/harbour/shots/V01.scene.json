@@ -1,15 +1,15 @@
 {
   "materials": {
     "walnut":{"color":"#603a2a","roughness":0.55},
-    "rim":{"color":"#643927","roughness":0.4},
-    "brass":{"color":"#bc8348","metalness":0.5,"roughness":0.4},
+    "rim":{"color":"#643927","roughness":0.4,"grain":0.33},
+    "brass":{"color":"#925022","metalness":0.77,"roughness":0.34},
     "plaster":{"color":"#718287"},
-    "blotter":{"color":"#2f5154","roughness":0.9},
-    "paper":{"color":"#fff1cf","roughness":0.95},
-    "ochre":{"color":"#cb5722"},
+    "blotter":{"color":"#203b40","roughness":0.88,"grain":0.51},
+    "paper":{"color":"#ffefcd","roughness":0.95,"grain":0.20},
+    "ochre":{"color":"#cc420e"},
     "ink":{"color":"#233b44"},
     "folio":{"color":"#b89769"},
-    "linen":{"color":"#385352"}
+    "linen":{"color":"#24404a"}
   },
   "objects": [
     {"name":"BackWall","shape":"box","size":[6,4,0.1],"position":[0,1.7,-1.4],"material":"plaster"},
@@ -29,6 +29,12 @@
     {"name":"Pen","shape":"group","position":[0.182,0.762,0.123],"rotation":[0,0.48,0]},
     {"name":"Barrel","parent":"Pen","shape":"cylinder","size":[0.006,0.148,0.005],"rotation":[1.5708,0,0],"position":[0,0,0],"material":"rim"},
     {"name":"Collar","parent":"Pen","shape":"cylinder","size":[0.0063,0.006,0.0063],"rotation":[1.5708,0,0],"position":[0,0,0.045],"material":"brass"},
+    {"name":"PenCap","parent":"Pen","shape":"cylinder","size":[0.006,0.026,0.006],"rotation":[1.5708,0,0],"position":[0,0,0.086],"material":"brass"},
+    {"name":"Nib","parent":"Pen","shape":"cylinder","size":[0.005,0.022,0.0004],"rotation":[1.5708,0,0],"position":[0,0,-0.085],"material":"brass"},
+    {"name":"Spine","parent":"Ledger","shape":"box","size":[0.016,0.061,0.36],"bevel":0.006,"position":[0.136,0.0305,0],"material":"rim"},
+    {"name":"Ribbon","parent":"Ledger","shape":"box","size":[0.015,0.0008,0.395],"position":[0.063,0.036,0.019],"material":"ochre"},
+    {"name":"LeafEdge","parent":"Ledger","shape":"box","size":[0.276,0.001,0.351],"position":[0,0.026,0],"material":"paper"},
+    {"name":"WindowBar","shape":"box","size":[0.06,0.07,1.6],"rotation":[0,0.26,0],"position":[-0.89,1.45,-0.25],"material":"ink"},
     {"name":"Ticket","shape":"group","position":[-0.035,0.756,0.09],"keys":[
       {"frame":0},{"frame":60},{"frame":78,"offset":[0.035,0,0.03]}
     ]},
@@ -38,5 +44,11 @@
     {"name":"Rule","parent":"Ticket","shape":"box","size":[0.106,0.0001,0.001],"position":[-0.006,0.00105,-0.027],"material":"ink"},
     {"name":"Rule2","parent":"Ticket","shape":"box","size":[0.106,0.0001,0.001],"position":[-0.006,0.00105,0.027],"material":"ink"},
     {"name":"Punch","parent":"Ticket","shape":"cylinder","size":[0.0045,0.0001,0.0045],"position":[0.077,0.00105,0],"material":"blotter"}
+  ],
+  "print": [
+    {"parent":"Ticket","text":"F E R R Y","color":"#182733","serif":true,
+     "width":0.099,"height":0.026,"position":[-0.006,0.00115,-0.006],"rotation":[-1.570796,0,0]},
+    {"parent":"Ticket","text":"S I N G L E    C R O S S I N G","color":"#57301a",
+     "width":0.088,"height":0.009,"position":[-0.006,0.00115,0.014],"rotation":[-1.570796,0,0]}
   ]
 }

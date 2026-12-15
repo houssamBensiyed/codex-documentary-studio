@@ -148,6 +148,7 @@ class Direction(Project):
         scenes = self.get("techniques")
         unrelated(scenes[2])
         self.put("techniques", scenes)
+        self.study()
         folder = direction.prepare(self.root)
         form = self.reviewed(folder)
         form["scenes"]["V03"].update(
@@ -178,6 +179,7 @@ class Direction(Project):
         with self.assertRaisesRegex(ValueError, "blocked"):
             plan.seal(self.root, "techniques")
         self.put("techniques", original)
+        self.study()
         with self.assertRaisesRegex(ValueError, "must respond"):
             direction.prepare(self.root)
         original[2]["responses"] = {issue["id"]: "Replaced crowd with two claims and a question."}
@@ -204,6 +206,7 @@ class Direction(Project):
         scenes = self.get("techniques")
         scenes[2]["id"] = "V04"
         self.put("techniques", scenes)
+        self.study()
         with self.assertRaisesRegex(ValueError, "change the rejected treatment"):
             direction.prepare(self.root)
 
@@ -221,6 +224,7 @@ class Direction(Project):
         self.put("film", film)
         with self.assertRaisesRegex(ValueError, "stale"):
             plan.locked(self.root, "techniques")
+        self.study()
         self.approve_plan()
         (self.root / "research.md").write_text("New source")
         with self.assertRaisesRegex(ValueError, "stale"):
@@ -232,6 +236,7 @@ class Direction(Project):
         first_id = first.name[:12] + "/V03"
         replacement[2]["responses"] = {first_id: "Restored the ferry question."}
         self.put("techniques", replacement)
+        self.study()
         second = direction.prepare(self.root)
         form = self.reviewed(second)
         form["scenes"]["V03"].update(

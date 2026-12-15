@@ -5,12 +5,14 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildSet } from './three-set.mjs';
-import { cameraTrack, placeLights } from './three-rig.mjs';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { cameraTrack, placeLights, lightTrack } from './three-rig.mjs';
 
 export async function stage({ scenePlan, lighting, cameraPlan, disclosure, textures, frames }) {
   const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
   renderer.setSize(1920,1080);
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = lighting.exposure;
   const scene = new THREE.Scene();
@@ -41,7 +43,37 @@ export async function stage({ scenePlan, lighting, cameraPlan, disclosure, textu
     action.clampWhenFinished = true;
     action.play();
   }
-  placeLights(scene,lighting);
+  // Physical lettering belongs to the set and participates in perspective, focus and shadow.
+  for (const item of scenePlan.print ?? []) {
+    const ink = document.createElement('canvas');
+    ink.width = 1024;
+    ink.height = Math.round(ink.width * item.height / item.width);
+    const parent = gltf.scene.getObjectByName(item.parent);
+    if (!parent) throw new Error('Unknown lettering parent: '+item.parent);
+    const pen = ink.getContext('2d');
+    pen.font = 'bold '+Math.floor(ink.height*0.85)+'px '+(item.serif?'serif':'sans-serif');
+    pen.fillStyle = item.color;
+    pen.textAlign = 'center';
+    pen.textBaseline = 'middle';
+    pen.fillText(item.text,512,ink.height/2,1000);
+    const map = new THREE.CanvasTexture(ink);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = Math.min(8,renderer.capabilities.getMaxAnisotropy());
+    const type = new THREE.Mesh(new THREE.PlaneGeometry(item.width,item.height),
+      new THREE.MeshStandardMaterial({map, transparent:true, depthWrite:false, roughness:0.9}));
+    type.position.fromArray(item.position);
+    type.rotation.fromArray(item.rotation);
+    type.receiveShadow = true;
+    parent.add(type);
+  }
+  const light = lightTrack(placeLights(scene,lighting),lighting,frames);
+  if (lighting.environment) {
+    const room = new RoomEnvironment();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(room,0.04).texture;
+    room.dispose();
+    pmrem.dispose();
+  }
   const camera = new THREE.PerspectiveCamera(40,16/9,0.01,1000);
   const apply = cameraTrack(cameraPlan.keys);
   const composer = new EffectComposer(renderer);
@@ -58,6 +90,7 @@ export async function stage({ scenePlan, lighting, cameraPlan, disclosure, textu
   ctx.font = 'bold 44px sans-serif';
   if (ctx.measureText(disclosure).width > 1500) throw new Error('Shorten the reconstruction label');
   return frame => {
+    light(frame);
     gltf.apply?.(frame);
     mixer.setTime(frame/24);
     apply(camera,lens.uniforms,frame);

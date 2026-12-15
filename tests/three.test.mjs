@@ -73,3 +73,35 @@ test('Set validation rejects broken geometry, parentage and motion even on dry r
   assert.throws(()=>buildSet({file:'set.glb',objects:[]},240));
   assert.throws(()=>buildSet({objects:[]},240));
 });
+
+import {lightTrack} from '../tools/three-rig.mjs';
+
+test('Soft shadow, bounce, atmosphere and light envelopes survive reverse proof seeks',()=>{
+  const settings=fixture('lights');
+  const scene=new THREE.Scene();
+  const lamps=placeLights(scene,settings);
+  const key=lamps.find(l=>l.name==='Window');
+  const sample=lightTrack(lamps,settings,240);
+  assert.equal(scene.fog.density,settings.haze);
+  assert.equal(scene.environmentIntensity,settings.environment);
+  assert.equal(key.shadow.radius,4);
+  assert.equal(key.shadow.camera.near,0.5);
+  for (const [frame,power] of [[78,17],[0,12],[39,14.5],[239,17]]) {
+    sample(frame);
+    assert.equal(key.intensity,power);
+  }
+  assert.throws(()=>lightTrack(lamps,settings,78));
+  settings.lights[1].radius=-1;
+  assert.throws(()=>placeLights(scene,settings));
+  assert.throws(()=>placeLights(scene,{...settings,haze:-1}));
+});
+
+test('Material grain is deterministic and lettering requires a real parent',()=>{
+  const plan=fixture('scene');
+  const paper=()=>buildSet(plan,240).scene.getObjectByName('Stock').material.map;
+  assert.deepEqual(paper().image.data,paper().image.data);
+  plan.print[0].parent='Missing';
+  assert.throws(()=>buildSet(plan,240),/lettering/);
+  plan.materials.paper.grain=3;
+  assert.throws(()=>buildSet(plan,240),/grain/);
+});

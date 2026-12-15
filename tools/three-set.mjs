@@ -8,6 +8,27 @@ function triple(values, label) {
   return new THREE.Vector3(...values);
 }
 
+// Repeatable surface variation in material UV space. Mipmaps suppress crawling
+// during a dolly. This affects the finish only, never illustration or evidence.
+function grainMap(strength) {
+  if (!Number.isFinite(strength) || strength < 0 || strength > 1)
+    throw new Error('Invalid grain');
+  const bytes = new Uint8Array(512*512*4);
+  let seed = 11;
+  for (let i=0; i<bytes.length; i+=4) {
+    seed = Math.imul(seed,1664525) + 1013904223 >>> 0;
+    const v = 255 - Math.round((seed>>>24)*strength);
+    bytes.set([v,v,v,255],i);
+  }
+  const map = new THREE.DataTexture(bytes,512,512);
+  map.generateMipmaps = true;
+  map.minFilter = THREE.LinearMipmapLinearFilter;
+  map.magFilter = THREE.LinearFilter;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.needsUpdate = true;
+  return map;
+}
+
 function solid(spec) {
   const [x,y,z] = triple(spec.size, spec.name).toArray();
   if (Math.min(x,y,z) <= 0) throw new Error('Positive dimensions required for '+spec.name);
@@ -53,6 +74,16 @@ export function buildSet(plan, frames) {
   const clips = plan.clips ?? [];
   if (!Array.isArray(clips) || clips.some(x => typeof x !== 'string' || !x.trim()) ||
       new Set(clips).size !== clips.length) throw new Error('Invalid animation clip names');
+  if (!Array.isArray(plan.print ?? [])) throw new Error('Expected an array of lettering');
+  for (const item of plan.print ?? []) {
+    if (typeof item.parent !== 'string' || !item.parent.trim() || typeof item.text !== 'string' || !item.text.trim() ||
+        ![item.width,item.height].every(v=>Number.isFinite(v) && v>0) ||
+        !/^#[a-f0-9]{6}$/i.test(item.color)) throw new Error('Invalid physical lettering');
+    const aspect = Math.round(1024 * item.height / item.width);
+    if (aspect < 32 || aspect > 2048) throw new Error('Invalid lettering aspect');
+    triple(item.position,'lettering');
+    triple(item.rotation,'lettering');
+  }
   if (plan.file !== undefined) {
     if (typeof plan.file !== 'string' || !plan.file.endsWith('.glb') || plan.objects !== undefined)
       throw new Error('Choose one GLB or an object list');
@@ -67,6 +98,7 @@ export function buildSet(plan, frames) {
         ![spec.roughness ?? 0.75, spec.metalness ?? 0].every(x => Number.isFinite(x) && x>=0 && x<=1))
       throw new Error('Invalid material '+name);
     materials.set(name, new THREE.MeshStandardMaterial({
+      map:spec.grain !== undefined ? grainMap(spec.grain) : null,
       color:spec.color, roughness:spec.roughness ?? 0.75, metalness:spec.metalness ?? 0
     }));
   }
@@ -89,6 +121,9 @@ export function buildSet(plan, frames) {
     parent.add(node);
     nodes.set(node.name, node);
     if (spec.keys !== undefined) updates.push(track(node,spec.keys,frames));
+  }
+  for (const item of plan.print ?? []) {
+    if (!nodes.has(item.parent)) throw new Error('Unknown lettering parent');
   }
   if (!meshes) throw new Error('Empty 3D set');
   for (const name of Object.keys(textures)) {

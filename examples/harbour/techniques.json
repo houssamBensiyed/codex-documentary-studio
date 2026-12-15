@@ -1,6 +1,7 @@
 [
   {
     "id": "V01", "start": 0, "end": 10, "section": "S01", "mode": "3d",
+    "reference_queries": ["3D desk animation blender", "documentary evidence files motion graphics"],
     "technique": "3D reconstructions",
     "narrative": "Open with a small puzzle about what an object can tell us.",
     "information": "A ticket was left on a desk. Nothing establishes its owner's journey.",
@@ -30,6 +31,7 @@
   },
   {
     "id": "V02", "start": 10, "end": 20, "section": "S02", "mode": "2d",
+    "reference_queries": ["travel map animation route", "boat ship animation motion design sea"],
     "technique": "Route animation",
     "narrative": "Separate what is printed on the ticket from what happened.",
     "information": "The destination identifies an intended route and leaves the passenger unknown.",
@@ -51,6 +53,7 @@
   },
   {
     "id": "V03", "start": 20, "end": 30, "section": "S03", "mode": "2d",
+    "reference_queries": ["paper receipt animation motion graphics", "documentary newspaper text highlight animation"],
     "technique": "Evidence comparison",
     "narrative": "Answer the opening puzzle by identifying what further evidence might help.",
     "information": "A purchase and a boarding are different claims. A passenger list would be a source to check.",

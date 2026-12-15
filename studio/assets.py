@@ -136,7 +136,7 @@ def jobs(root, shot=None):
             continue
         entries = []
         for icon in scene.get("icons", []):
-            # Old plans remain usable. New requests live with the shot artist.
+            # New layer requests live with component_designer.
             if icon not in entries:
                 entries.append(icon)
         sidecar = "shots/" + sid + ".art"
@@ -163,6 +163,8 @@ def jobs(root, shot=None):
                 f"Original editorial illustration of {obj['subject']}. Purpose: {obj['purpose']}. "
                 f"Scene: {sections[scene['section']]['text']} Movement: {scene['movement']}. "
                 f"Art direction: {f['illustration_style']}. Palette: {style.get('colors', {})}. "
+                f"Lighting: {scene.get('look', {}).get('lighting', 'Follow the film style')}. "
+                f"View and scale: {obj.get('view', 'Use the approved scene perspective')}. "
                 "Single complete subject on a transparent square canvas. Keep all edges visible "
                 "with clear margins. No labels, branding, ground plane, frame or shadows outside the subject."
             )
@@ -332,6 +334,10 @@ def layer_index(root, scene):
 
 def artwork(root, generate=False, imported=None, model=None, shot=None):
     locked(root, "techniques")
+    if generate or imported:
+        label = str(model or ("" if imported else "gpt-image-1.5")).lower().replace(" ", "-")
+        require(label == "gpt-image" or label.startswith("gpt-image-"),
+                "Use GPT Image for illustrated components and name the model")
     if imported:
         key, path = imported
         job = next((q for q in jobs(root, shot) if q["key"] == key), None)

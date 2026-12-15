@@ -200,7 +200,7 @@ def audit(voice, music, effects):
     median = float(np.median(lead[active])) if np.any(active) else None
     problems = []
     if coverage < MIN_SCORE:
-        problems.append("Score too quiet or absent for more than 10% of runtime")
+        problems.append("Score too quiet or absent for more than 5% of runtime")
     if gap > MAX_REST:
         problems.append("Music drops out for longer than five seconds")
     if median is None or not 13 <= median <= 19:
@@ -271,7 +271,12 @@ def audition(root, cue, filename, offset, *, sfx=False):
     key = cue + "-" + digest([kind, cut, proposal, checksum(local(root, filename))])[:12]
     wav(out / (key + ".wav"), master * scale)
     wav(out / (key + "-mono.wav"), master.mean(axis=1) * scale)
-    save(out / (key + ".json"), dict(cut=cut, kind=kind, file=filename, offset=offset, **report))
+    save(out / (key + ".json"), {
+        "cut": cut, "kind": kind, "cue": cue, "file": filename, "offset": offset,
+        "start": original["start"], "end": original["end"],
+        "trim_db": original.get("trim_db", 0), "source_hash": checksum(local(root, filename)),
+        **report,
+    })
     subprocess.run(
         [
             "ffmpeg",

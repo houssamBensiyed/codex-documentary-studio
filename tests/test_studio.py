@@ -14,7 +14,7 @@ from unittest import mock
 
 import numpy as np
 
-from studio import assets, direction, plan, sound, spotting
+from studio import assets, direction, opengameart, plan, references, sound, sound_review, spotting
 from studio.export import captions, chapters
 
 REPO = Path(__file__).resolve().parents[1]
@@ -38,6 +38,26 @@ class Project(unittest.TestCase):
         )
         self.post = net.start()
         self.addCleanup(net.stop)
+        self.study()
+
+    def study(self):
+        """Synthetic reference boards scoped to the current test scenes."""
+        sections = {s["id"]: s for s in self.get("film")["sections"]}
+        scenes = self.get("techniques")
+        folder = self.root / "references/samples"
+        folder.mkdir(parents=True, exist_ok=True)
+        for scene in scenes:
+            sid = scene["id"]
+            stream = "https://v1.pinimg.com/videos/" + sid + ".mp4"
+            media = plan.digest(stream)
+            scene["look"] = dict(media=media, sample_s=1,
+                                 **{key: "Fixture " + key for key in references.LOOK})
+            m = references.mark(scene, sections[scene["section"]])
+            self.put("references/" + sid, {"mark": plan.digest(m), "actor": references.ACTOR,
+                     "candidates": {media: {"stream": stream, "samples": 12,
+                                            "queries": m["queries"]}}})
+            (folder / (media + ".jpg")).write_bytes(b"Fixture board")
+        self.put("techniques", scenes)
 
     def put(self, key, obj):
         plan.save(self.root / (key + ".json"), obj)
@@ -63,6 +83,9 @@ class Project(unittest.TestCase):
                     license_file="audio/test.txt",
                     comparison="Synthetic alternative for testing",
                 )
+                url = opengameart.search_url(name, r["search"])
+                self.put("out/search/" + plan.digest(url), {
+                    "search": url, "candidates": [{"source": r["source"]}]})
                 (self.root / "audio/test.txt").write_text("Synthetic test data")
                 sound.wav(
                     self.root / r["file"],
@@ -98,6 +121,9 @@ class Planning(Project):
     def test_role_files(self):
         expected = {
             "researcher",
+            "sound_director_reviewer",
+            "component_designer",
+            "reference_scout",
             "story_editor",
             "narrator",
             "music_marker",
@@ -156,7 +182,7 @@ class Planning(Project):
 
     def test_long_or_excessive_rests_rejected(self):
         cues = self.get("music")
-        for end, reason in [(24, "five seconds"), (26, "90 percent")]:
+        for end, reason in [(24, "five seconds"), (26, "95 percent")]:
             cues[1]["end"] = end
             cues[2]["start"] = end
             self.put("music", cues)
@@ -353,7 +379,64 @@ class Audio(Project):
                     cues=[q["id"] for q in self.get(role) if plan.intersects(scene, q)],
                 )
             plan.save(path, data)
+            for cue in self.get(role):
+                if cue["category"] == "rest":
+                    continue
+                for option in range(2):
+                    stem = f"out/auditions/{cue['id']}-{option}"
+                    self.put(stem, dict(
+                        kind=role, cut=data["cut"], cue=cue["id"], start=cue["start"],
+                        end=cue["end"], trim_db=0, offset=cue["offset"] + option,
+                        source_hash=spotting.checksum(self.root / cue["file"]),
+                    ))
+                    (self.root / (stem + ".mp4")).write_bytes(b"Fixture audition")
+            review = sound_review.prepare(self.root, role)
+            form = plan.read(review.parent, review.stem)
+            for sid, entry in form["scenes"].items():
+                entry.update(decision="approve", fit="Fixture " + sid,
+                             retention="Fixture spacing", speech="Fixture speech")
+            plan.save(review, form)
         return path
+
+    def test_selection_requires_astra_and_two_current_excerpts(self):
+        self.screening("music")
+        for kind in ("music", "sfx"):
+            if kind == "sfx":
+                sound.mix(self.root, True)
+                self.screening(kind)
+            path = sound_review.prepare(self.root, kind)
+            form = plan.read(path.parent, path.stem)
+            self.assertEqual(set(form["scenes"]), {"V01", "V02", "V03"})
+            self.assertTrue(form["auditions"])
+            for change in ({"reviewer": kind + "_marker"}, {"model": "gpt-6.1-terra"}):
+                plan.save(path, {**form, **change})
+                with self.assertRaisesRegex(ValueError, "Astra"):
+                    plan.seal(self.root, kind)
+            form["scenes"]["V03"]["decision"] = "revise"
+            plan.save(path, form)
+            with self.assertRaisesRegex(ValueError, "V03"):
+                plan.seal(self.root, kind)
+            form["scenes"]["V03"]["decision"] = "approve"
+            plan.save(path, form)
+            plan.seal(self.root, kind)
+        (self.root / "out/auditions/F01-1.mp4").unlink()
+        with self.assertRaisesRegex(ValueError, "distinct alternative"):
+            sound_review.prepare(self.root, "sfx")
+        with self.assertRaisesRegex(ValueError, "distinct alternative"):
+            plan.seal(self.root, "sfx")
+
+    def test_off_list_source_and_changed_cue_block_sealing(self):
+        self.screening("music")
+        rows = self.get("music")
+        before = rows[0]["source"]
+        rows[0]["source"] = "https://opengameart.org/content/different"
+        self.put("music", rows)
+        with self.assertRaisesRegex(ValueError, "this OpenGameArt search"):
+            plan.seal(self.root, "music")
+        rows[0].update(source=before, trim_db=1)
+        self.put("music", rows)
+        with self.assertRaisesRegex(ValueError, "stale music"):
+            plan.seal(self.root, "music")
 
     def test_techniques_without_any_soundtrack(self):
         self.audio()

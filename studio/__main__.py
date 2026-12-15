@@ -42,6 +42,8 @@ def main():
     sub.add_parser("routes", help="Validate and list the model and effort for each Codex role")
     for cmd, helptext in {
         "dispatch": "Batch approved scene briefs by worker, optionally for specific shots",
+        "references": "Plan Pinterest searches or explicitly fetch a bounded video batch",
+        "sound-review": "Request independent Astra review before sealing selections",
         "scene-review": "Submit a complete scene plan for independent preproduction review",
         "clearance": "Check current scene approval before producing picture",
         "init": "Start an empty production",
@@ -64,6 +66,13 @@ def main():
     }.items():
         p = sub.add_parser(cmd, help=helptext)
         p.add_argument("project", type=Path)
+        if cmd == "references":
+            p.add_argument("--fetch", action="store_true")
+            p.add_argument("--max-usd", type=float)
+            p.add_argument("--limit", type=int, default=6)
+            p.add_argument("--shot", action="append")
+        if cmd == "sound-review":
+            p.add_argument("kind", choices=opengameart.KINDS)
         if cmd == "dispatch":
             p.add_argument(
                 "--shot", action="append", help="Limit a repair to this shot (repeatable)"
@@ -127,6 +136,15 @@ def main():
         match args.cmd:
             case "dispatch":
                 print(json.dumps(routing.dispatch(root, args.shot), indent=2))
+            case "references":
+                from .references import collect
+
+                print(json.dumps(collect(root, fetch=args.fetch, max_usd=args.max_usd,
+                                         limit=args.limit, only=args.shot), indent=2))
+            case "sound-review":
+                from .sound_review import prepare
+
+                prepare(root, args.kind)
             case "scene-review":
                 direction.prepare(root)
             case "clearance":
