@@ -17,7 +17,7 @@ class Workflow(Project):
         self.assertEqual(len(profiles), 20)
         for role, profile in profiles.items():
             model = profile["model"]
-            if role in ("scene_director", "scene_director_reviewer"):
+            if role in ("story_editor", "scene_director", "scene_director_reviewer"):
                 self.assertEqual(model, "gpt-6.3-astra")
             else:
                 self.assertIn(model, ("gpt-6.1-terra", "gpt-6-luna"))
@@ -31,6 +31,18 @@ class Workflow(Project):
                     path = f".agents/skills/{skill}/SKILL.md"
                     self.assertIn(path, config["developer_instructions"])
                     self.assertIn("name: " + skill, (REPO / path).read_text())
+
+    def test_scriptwriting_cannot_fall_back_to_a_worker_or_inherit(self):
+        folder = self.root / "profiles"
+        shutil.copytree(REPO / ".codex/agents", folder)
+        path = folder / "story_editor.toml"
+        source = path.read_text()
+        for model in ("gpt-6.1-terra", "gpt-6-luna", "gpt-6.2-sol", None):
+            with self.subTest(model=model):
+                replacement = f'model = "{model}"' if model else ""
+                path.write_text(source.replace('model = "gpt-6.3-astra"', replacement))
+                with self.assertRaisesRegex(ValueError, "story_editor"):
+                    routing.profiles(folder)
 
     def test_misconfigured_worker_cannot_inherit_or_escalate(self):
         folder = self.root / "profiles"

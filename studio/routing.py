@@ -6,6 +6,7 @@ from pathlib import Path
 from .plan import film, locked, read, require, save
 
 PLANNERS = {"scene_director", "scene_director_reviewer"}
+ASTRA_ROLES = PLANNERS | {"story_editor"}
 WORKERS = {"gpt-6-luna", "gpt-6.1-terra"}
 BRANCHES = {
     "2d": ("style_2d", "frame_2d", "motion_2d"),
@@ -23,17 +24,16 @@ def profiles(directory=None):
         role = path.stem
         model = profile.get("model")
         effort = profile.get("model_reasoning_effort")
-        allowed = {"gpt-6.3-astra"} if role in PLANNERS else WORKERS
+        allowed = {"gpt-6.3-astra"} if role in ASTRA_ROLES else WORKERS
         require(
             role == profile["name"] and model in allowed and effort in ("low", "medium"),
-            f"Invalid model or effort for {role}. Never inherit or promote a worker.",
+            f"Invalid model or effort for {role}. Expected {sorted(allowed)} at low or medium effort.",
         )
         routes[role] = {"model": model, "effort": effort}
-    required = PLANNERS.union(
+    required = ASTRA_ROLES.union(
         *BRANCHES.values(),
         {
             "researcher",
-            "story_editor",
             "narrator",
             "finishing_editor",
             "music_marker",

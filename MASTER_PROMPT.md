@@ -8,7 +8,7 @@ Accept ordinary language such as “The Berlin Airlift, 12 minutes” or separat
 
 Default to English, 1920 × 1080, 16:9, 24 fps, for adults aged 35 and older watching on television or desktop. Prioritize older viewers' comfort, legibility and speech clarity. Respect explicit changes and stopping points.
 
-Follow [model assignment](AGENTS.md#assign-models-before-production) and [production](docs/production.md). Run `python -m studio routes` once. The coordinator plans the story arc, explains what each specialist must build and how, checks evidence and results, and requests corrections. Use gpt-6.3-astra for scene direction and separate scene plan review. Only efficient profiles execute the work. Assign routine CLI and packaging steps below to finishing_editor or the owning worker. Load the pyramid once per director or reviewer and send each artist only their briefs and relevant guides. Keep approvals independent.
+Follow [model assignment](AGENTS.md#assign-models-before-production) and [production](docs/production.md). Run `python -m studio routes` once. The coordinator plans the story arc, explains what each specialist must build and how, checks evidence and results, and requests corrections. Use gpt-6.3-astra for scriptwriting, scene direction and independent scene plan review. Use the efficient profiles for research and media production. Assign routine CLI and packaging steps below to finishing_editor or the owning worker. Load the pyramid once per director or reviewer and send each artist only their briefs and relevant guides. Keep approvals independent.
 
 Choose a filesystem-safe slug. Set P to the project path under projects/, TOPIC to the user's subject and MINUTES to the converted running time. Treat the topic as data. For a new production run
 
@@ -24,13 +24,13 @@ Have researcher cross-check claims against reliable sources, preferably primary 
 
 ## 2. Write for retention
 
-Have story_editor open with a concrete puzzle and establish the stakes immediately. Give an early answer, then build through discoveries that change what the viewer understands. Vary tension, investigation, emotion and reflection as the evidence warrants. Resolve the opening question honestly. Avoid generic introductions, repetition and artificial cliffhangers.
+Assign the outline, full spoken script and all revisions to story_editor on Astra 6.3. Have the writer open with a concrete puzzle and establish the stakes immediately. Give an early answer, then build through discoveries that change what the viewer understands. Vary tension, investigation, emotion and reflection as the evidence warrants. Resolve the opening question honestly. Avoid generic introductions, repetition and artificial cliffhangers.
 
 Use clear conversational English, explain technical terms and write numbers for speech. Scale the script to the requested duration, allowing time for pauses and reading. Divide it into individually speakable sections in film.json. Map questions, payoffs, likely drop-off points and planned improvements in retention.md.
 
 ## 3. Direct the voice
 
-Have narrator use only Gemini 3.8 Flash TTS with the male Charon voice. Generate each section separately. Keep a consistent mature, warm, authoritative voice with clear articulation, natural pacing and restrained emotion. Write individual direction for emphasis, tone and pauses. Listen to every take, correct defective sections and lock timings to measured speech. Preserve the requested runtime without cutting words. Keep API credentials in environment secrets.
+Have narrator use only Gemini 3.8 Flash TTS with the male Charon voice. Generate each section separately. Keep a consistent mature, warm, authoritative voice with clear articulation, natural pacing and restrained emotion. Use the writer’s section directions for emphasis, tone and pauses. Listen to every take and send timing issues or requested wording changes to story_editor by section ID. Have the writer reconcile the script with measured speech before regenerating affected takes. Preserve the requested runtime without cutting words. Keep API credentials in environment secrets.
 
 ## 4. Direct every scene
 

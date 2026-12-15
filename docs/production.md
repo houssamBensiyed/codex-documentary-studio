@@ -4,7 +4,7 @@ Read [AGENTS.md](../AGENTS.md) for ownership. Commands below assume a project pa
 
 ## Delegate economically
 
-Use the [role policy](../AGENTS.md#assign-models-before-production). `python -m studio routes` reads the local profiles and rejects missing models and frontier workers. Codex performs delegation. The CLI builds and checks work orders offline. It has no account quota meter and cannot switch the model of an already running chat.
+Use the [role policy](../AGENTS.md#assign-models-before-production). `python -m studio routes` reads the local profiles and checks that scriptwriting, scene direction and independent scene plan review use Astra 6.3 and the other roles use efficient models. Codex performs delegation. The CLI builds and checks work orders offline. It has no account quota meter and cannot switch the model of an already running chat.
 
 ## 1. Create a production
 
@@ -16,6 +16,8 @@ python -m studio init "$P" --topic "The Berlin Airlift" --minutes 20
 Keep original research and every media file within the production folder. Preserve the sources behind a claim even if it is later cut. Record the publication, archive identifier or page number, access date and relevant passage. Distinguish documented fact, inference and unresolved accounts. Passage-level citations belong in `research.md` and the section's `evidence` field.
 
 ## 2. Write for someone watching across a room
+
+Give the verified research to `story_editor` on Astra 6.3. The writer owns the narrative structure, spoken text, delivery directions and revisions. Send performance notes back to the writer by section ID and preserve unchanged takes.
 
 Start with a concrete observation that produces a question. In the first half minute establish the people, place, stakes and what the viewer will learn. Give a small answer early. Each return to the main question should add a fact that changes the likely answer. State the consequences in ordinary language. Give the ending enough time to distinguish what was proven from what remains uncertain.
 
