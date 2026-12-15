@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import os
+import struct
 import urllib.error
 import urllib.request
 import wave
@@ -60,6 +61,29 @@ def voice_file(root, section):
     return root / "voice" / (section["id"] + "-" + digest(voice_request(section))[:16] + ".wav")
 
 
+def voice_pcm(part):
+    """Return mono samples from a Gemini WAV container or a legacy raw PCM take."""
+    data = base64.b64decode(part["data"], validate=True)
+    mime = part.get("mime_type", "").partition(";")[0].strip().lower()
+    if data.startswith(b"RIFF") or mime in {"audio/wav", "audio/x-wav", "audio/wave"}:
+        try:
+            with wave.open(io.BytesIO(data), "rb") as source:
+                require(
+                    (source.getnchannels(), source.getsampwidth(), source.getframerate())
+                    == (1, 2, 24000),
+                    "Expected mono 24 kHz signed 16-bit WAV narration",
+                )
+                count = source.getnframes()
+                data = source.readframes(count)
+                require(len(data) == count * 2, "Incomplete Gemini WAV narration")
+        except (EOFError, wave.Error, struct.error, RuntimeError) as error:
+            raise ValueError("Invalid Gemini WAV narration") from error
+    else:
+        require(mime in {"", "audio/pcm", "audio/l16"}, "Unsupported narration audio type")
+    require(len(data) > 4800 and len(data) % 2 == 0, "Invalid or too short PCM narration")
+    return data
+
+
 def narrate(root, only=None):
     sections = film(root)["sections"]
     require(only is None or any(s["id"] == only for s in sections), "Unknown section")
@@ -86,11 +110,7 @@ def narrate(root, only=None):
             len(parts) == 1,
             "Expected exactly one audio part. Review the response format before continuing.",
         )
-        pcm = base64.b64decode(parts[0]["data"], validate=True)
-        require(
-            len(pcm) > 4800 and len(pcm) % 2 == 0 and not pcm.startswith(b"RIFF"),
-            "Expected raw 24 kHz signed 16-bit PCM",
-        )
+        pcm = voice_pcm(parts[0])
         out.parent.mkdir(parents=True, exist_ok=True)
         temp = out.with_suffix(".partial")
         with wave.open(str(temp), "wb") as w:

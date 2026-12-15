@@ -2,11 +2,13 @@
 
 import base64
 import csv
+import io
 import os
 import shutil
 import tempfile
 import tomllib
 import unittest
+import wave
 from pathlib import Path
 from unittest import mock
 
@@ -253,6 +255,45 @@ class Providers(Project):
         self.put("film", f)
         assets.narrate(self.root, only="S02")
         self.assertEqual(self.post.call_count, 4)
+
+    @mock.patch.dict(os.environ, {"GEMINI_API_KEY": "unit-test"})
+    def test_gemini_wav_preserves_samples_and_caches_take(self):
+        raw = (tone(0.2) * 32767).astype("<i2").tobytes()
+        audio = io.BytesIO()
+        with wave.open(audio, "wb") as output:
+            output.setparams((1, 2, 24000, 0, "NONE", "NONE"))
+            output.writeframes(raw)
+        part = {
+            "type": "audio",
+            "mime_type": "audio/wav",
+            "data": base64.b64encode(audio.getvalue()).decode(),
+        }
+        self.post.side_effect = None
+        self.post.return_value = {"steps": [{"type": "model_output", "content": [part]}]}
+        assets.narrate(self.root, only="S01")
+        assets.narrate(self.root, only="S01")
+        self.post.assert_called_once()
+        path = assets.voice_file(self.root, self.get("film")["sections"][0])
+        with wave.open(str(path)) as result:
+            self.assertEqual(result.getparams()[:3], (1, 2, 24000))
+            self.assertEqual(result.readframes(result.getnframes()), raw)
+        part.pop("mime_type")
+        self.assertEqual(assets.voice_pcm(part), raw)
+        part["data"] = base64.b64encode(audio.getvalue()[:-100]).decode()
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            assets.voice_pcm(part)
+
+    def test_invalid_voice_formats_are_rejected(self):
+        for channels, width, rate in [(2, 2, 24000), (1, 1, 24000), (1, 2, 48000)]:
+            audio = io.BytesIO()
+            with wave.open(audio, "wb") as output:
+                output.setparams((channels, width, rate, 0, "NONE", "NONE"))
+                output.writeframes(bytes(9600))
+            with self.assertRaisesRegex(ValueError, "mono"):
+                assets.voice_pcm({"data": base64.b64encode(audio.getvalue()).decode()})
+        for mime in ["audio/wav", "audio/mpeg"]:
+            with self.assertRaises(ValueError):
+                assets.voice_pcm({"mime_type": mime, "data": base64.b64encode(bytes(9600))})
 
     def test_no_whole_script_tts(self):
         f = self.get("film")
