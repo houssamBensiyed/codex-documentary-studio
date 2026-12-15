@@ -11,6 +11,15 @@
     "outgoing": "Hold the lit ticket with its top edge horizontal for the cut to the diagram.",
     "source_plan": "Illustrate the hypothetical desk in S01 with original geometry. No legible personal data or archive marks.",
     "disclosure": "Illustrative reconstruction",
+    "spatial": {
+      "depth_reason": "The near desk lip hides the ticket until the change in sightline. A plan view would give away the clue immediately.",
+      "geometry": "Metres, Y up. Place a 1.8 by 0.95 desk with its top at y=0.75, a raised front lip at z=0.46 and a 0.19 by 0.09 slip on top.",
+      "materials": "Bevel the smoked walnut edge, leave the paper ivory with one muted amber band and use matte blue-grey walls. No readable name.",
+      "blocking": "Start below the rim, rise above it and slide the paper a few centimetres along the desk pad from frames 60 to 78. Hold the final pose.",
+      "lighting": "Warm window key high on camera left, cool diffuse fill. Preserve a narrow shadow at the rim and contact under the ticket.",
+      "camera": "Start behind the front edge with focus on the lip. Dolly up and in, transfer focus to the slip by frame 78 and settle by 190."
+    },
+    "acceptance": "At frame 0 the lip masks the slip. At 78 the whole slip is sharp. Hold through 239 with a readable label and no owner.",
     "choices": [
       {"category":"01","technique":"3D reconstructions","cue":"Suppose","at":0,"how":"Label the imagined room and use the desk lip to hide part of the ticket.","why":"The viewer shares the limited view behind the opening puzzle."},
       {"category":"02","technique":"Rack focus","cue":"a ticket","at":3.25,"how":"Transfer focus from the near edge to the paper, then keep it sharp.","why":"Direct attention to the only clue as it is named."},
@@ -31,6 +40,7 @@
     "outgoing": "Leave the boarding question visible and keep the ticket on the left for the next comparison.",
     "source_plan": "Original schematic illustration of S02. Use no real port, person or purported historical document.",
     "disclosure": "Illustrative example",
+    "acceptance": "At frame 96 follow the planned path. After frame 182 keep the empty boarding field visible without a passenger.",
     "choices": [
       {"category":"10","technique":"Match cut","cue":"The ticket","at":10,"how":"Align the upper paper edge across the change of medium.","why":"The same object remains the subject as the scene becomes a diagram."},
       {"category":"04","technique":"Route animation","cue":"where the ferry was going","at":14,"how":"Follow a dotted line labelled Planned destination to an unnamed harbour.","why":"The ferry symbol explains the ticket's destination without tracing a person's travel."},
@@ -49,6 +59,7 @@
     "movement": "Keep Ticket and Purchase on the left. Leave a gap on the right until the narrator suggests a passenger list. Hold the final comparison.",
     "incoming": "Use the blank identity field in V02 to introduce the missing record.",
     "outgoing": "End with both labels readable, with no name or confirmation tick.",
+    "acceptance": "From frame 180 hold both questions with no marks implying a confirmed boarding.",
     "source_plan": "Use editorial labels based on S03 only. No invented passenger list, signatures, names or archival facsimiles.",
     "choices": [
       {"category":"05","technique":"Evidence comparison","cue":"A ticket records a purchase","at":20,"how":"Pair Ticket with Purchase and place Boarding? on the unresolved side.","why":"Comparing what each source might establish makes the missing inference explicit."},

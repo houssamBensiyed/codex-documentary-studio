@@ -1,0 +1,13 @@
+{
+  "background":"paper",
+  "layers":[
+    {"id":"known", "type":"label", "text":"01   RECORDED", "xy":[212,218]},
+    {"id":"unknown", "type":"label", "text":"02   UNCONFIRMED", "xy":[989,218]},
+    {"id":"a", "rule":[691,4], "color":"ink", "xy":[216,302]},
+    {"id":"b", "rule":[691,4], "color":"accent", "xy":[993,302]},
+    {"id":"purchase", "type":"claim", "text":"Purchase", "xy":[212,363]},
+    {"id":"boarding", "type":"claim", "text":"Boarding?", "xy":[989,363]},
+    {"id":"ticket", "type":"note", "text":"Ticket", "xy":[212,616]},
+    {"id":"possible", "type":"question", "text":"Passenger list?", "xy":[989,616]}
+  ]
+}

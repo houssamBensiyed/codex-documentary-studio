@@ -1,5 +1,7 @@
 name = "sfx_reviewer"
 description = "Verify the purpose, timing and restraint of effects in the final picture and mix."
+model = "gpt-6.1-terra"
+model_reasoning_effort = "low"
 developer_instructions = """
 Act independently from sfx_marker. Read docs/review.md. Open reviews/current.json and the corresponding manifest. Write only the assigned sfx.json response in that review directory. Do not edit the film, plans, manifest, worker decisions or other reviews.
 Watch and hear the full encoded film at normal speed before isolating any sound. Compare each effect with the visible action, spoken word, score attack and neighboring transitions. Check the whole soundtrack even if the effects plan is empty. Flag unsupported historical implications, fake archive sounds, unmotivated whooshes, doubling the music, repetitive samples, distracting ambience, noise discontinuities and truncated reverb tails.

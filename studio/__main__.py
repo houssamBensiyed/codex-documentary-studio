@@ -5,8 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import assets, direction, plan, review, sound
-from .export import captions, export, picture, preview
+from . import assets, direction, opengameart, plan, routing
 
 
 def init(root, args):
@@ -40,13 +39,16 @@ def main():
     sub.add_parser(
         "pyramid", help="List all categories, groups and individual production techniques"
     )
+    sub.add_parser("routes", help="Validate and list the model and effort for each Codex role")
     for cmd, helptext in {
+        "dispatch": "Batch approved scene briefs by worker, optionally for specific shots",
         "scene-review": "Submit a complete scene plan for independent preproduction review",
         "clearance": "Check current scene approval before producing picture",
         "init": "Start an empty production",
         "check": "Validate editorial decisions without calling a provider",
         "briefs": "Create music and effects shopping sheets",
-        "audition": "Compare a proposed music excerpt with narration in stereo and mono",
+        "find-audio": "Search OpenGameArt for a music or effects cue after screening",
+        "audition": "Compare music under speech or an effect over the score in stereo and mono",
         "voice": "Generate missing Gemini takes, one request per section",
         "seal": "Record an approved handoff, with source hashes",
         "picture": "Build the narrated picture cut for music spotting",
@@ -62,6 +64,10 @@ def main():
     }.items():
         p = sub.add_parser(cmd, help=helptext)
         p.add_argument("project", type=Path)
+        if cmd == "dispatch":
+            p.add_argument(
+                "--shot", action="append", help="Limit a repair to this shot (repeatable)"
+            )
         if cmd == "replay":
             p.add_argument("item")
         if cmd == "init":
@@ -69,7 +75,12 @@ def main():
             p.add_argument("--minutes", type=float, default=20)
         if cmd == "briefs":
             p.add_argument("--music-only", action="store_true")
+        if cmd == "find-audio":
+            p.add_argument("kind", choices=opengameart.KINDS)
+            p.add_argument("cue")
+            p.add_argument("--refresh", action="store_true")
         if cmd == "audition":
+            p.add_argument("--sfx", action="store_true", help="Audition effects against Scored.mp4")
             p.add_argument("cue")
             p.add_argument("file", help="Path relative to the project")
             p.add_argument("--offset", type=float, default=0)
@@ -93,9 +104,18 @@ def main():
     p.add_argument("--seconds", type=float, default=20)
     args = parser.parse_args()
     try:
+        if args.cmd == "routes":
+            print(json.dumps(routing.profiles(), indent=2))
+            return
         if args.cmd == "pyramid":
             direction.describe()
             return
+        if args.cmd in ("audition", "inspect", "mix"):
+            from . import sound
+        if args.cmd in ("captions", "picture", "preview", "export"):
+            from .export import captions, export, picture, preview
+        if args.cmd in ("status", "verify", "replay"):
+            from . import review
         if args.cmd == "inspect":
             print(
                 json.dumps(
@@ -105,6 +125,8 @@ def main():
             return
         root = args.project.resolve()
         match args.cmd:
+            case "dispatch":
+                print(json.dumps(routing.dispatch(root, args.shot), indent=2))
             case "scene-review":
                 direction.prepare(root)
             case "clearance":
@@ -121,7 +143,11 @@ def main():
             case "briefs":
                 plan.briefs(root, args.music_only)
             case "audition":
-                sound.audition(root, args.cue, args.file, args.offset)
+                sound.audition(root, args.cue, args.file, args.offset, sfx=args.sfx)
+            case "find-audio":
+                print(
+                    json.dumps(opengameart.find(root, args.kind, args.cue, args.refresh), indent=2)
+                )
             case "voice":
                 assets.narrate(root, args.only)
             case "seal":
@@ -158,7 +184,7 @@ def main():
                 for stage in plan.STAGES:
                     try:
                         plan.locked(root, stage)
-                    except (ValueError, FileNotFoundError):
+                    except (ValueError, KeyError, FileNotFoundError):
                         print(stage, "pending or changed")
                     else:
                         print(stage, "reviewed")

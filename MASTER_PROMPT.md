@@ -8,7 +8,7 @@ Accept ordinary language such as “The Berlin Airlift, 12 minutes” or separat
 
 Default to English, 1920 × 1080, 16:9, 24 fps, for adults aged 35 and older watching on television or desktop. Prioritize older viewers' comfort, legibility and speech clarity. Respect explicit changes and stopping points.
 
-Read [AGENTS.md](AGENTS.md), the [documentary skill](.agents/skills/documentary/SKILL.md), [production guide](docs/production.md), [pyramid](studio/pyramid.json), specialist profiles and linked guides. Delegate to the separate specialists in `.codex/agents/`. Give each their inputs, project path, responsibilities, output files and acceptance checks. Wait for dependencies. Keep the coordinator responsible for handoffs and reviewers independent of the original workers.
+Follow [model assignment](AGENTS.md#assign-models-before-production) and [production](docs/production.md). Run `python -m studio routes` once. The coordinator plans the story arc, explains what each specialist must build and how, checks evidence and results, and requests corrections. Use gpt-6.3-astra for scene direction and separate scene plan review. Only efficient profiles execute the work. Assign routine CLI and packaging steps below to finishing_editor or the owning worker. Load the pyramid once per director or reviewer and send each artist only their briefs and relevant guides. Keep approvals independent.
 
 Choose a filesystem-safe slug. Set P to the project path under projects/, TOPIC to the user's subject and MINUTES to the converted running time. Treat the topic as data. For a new production run
 
@@ -36,7 +36,7 @@ Have narrator use only Gemini 3.8 Flash TTS with the male Charon voice. Generate
 
 Have scene_director follow [scene direction](docs/direction.md) and [visual direction](docs/visuals.md). Read all 12 categories and 276 entries with `python -m studio pyramid`. Consider visual assets, cinematography, visual animation, motion graphics, evidence presentation, documentary scenes, storytelling and narrative, typography and text, editing and composition, transitions, visual styling, and audio and sound design.
 
-For every beat in techniques.json, state the narrative, informational and emotional objectives. Choose compatible individual techniques, cite exact spoken cues and times, and explain what appears, what moves and why. Specify camera, evidence, disclosure, readable holds, continuity, transitions and an alternative. Use only choices that clarify the beat. Avoid filler, repetitive footage, static slides and decorative zooms. Reserve final sound choices for the screenings.
+For every beat in techniques.json, state the narrative, informational and emotional objectives. Choose compatible individual techniques, cite exact spoken cues and times, and explain what appears, what moves and why. Specify camera, evidence, disclosure, readable holds, continuity, transitions and an alternative. Use only choices that clarify the beat. Avoid filler, repetitive footage, static slides and decorative zooms. A visual primary, visual alternative and a specific `acceptance` test are required. Choose 3D for a meaningful change in viewpoint, depth or contact. Specify the full `spatial` brief with set dimensions, materials, blocking, light sources, lens and focus coordinates. Give 2D workers a settled layout, visual hierarchy, cue-aligned moves and reading hold. Reserve final sound choices for the screenings.
 
 ## 5. Require independent approval
 
@@ -44,7 +44,7 @@ Run `python -m studio scene-review "$P"`. Give scene_director_reviewer the submi
 
 ## 6. Produce visuals
 
-Follow [motion and artwork](docs/motion.md). Run approved branches in parallel where practical.
+Have finishing_editor run `python -m studio dispatch "$P"` after clearance. Use its batches in dependency order with [motion and artwork](docs/motion.md). Skip unassigned branches. Load [documentary-motion](.agents/skills/documentary-motion/SKILL.md) for 2D and [documentary-three](.agents/skills/documentary-three/SKILL.md) for spatial shots. Check proof frames before a full 3D render.
 
 - **2D** — style_2d defines an original Vox-inspired system of typography, colors, spacing, textures and TV contrast. frame_2d composes the hierarchy and editable layers. motion_2d animates the information and relationships on spoken cues with smooth motion and readable holds.
 - **3D** — motion_3d stages original fern-inspired reconstructions in Three.js with coherent geometry and scale. lighting_3d directs exposure, shadows, separation and atmosphere. camera_3d directs framing, paths, lens and depth of field. motion_3d integrates and renders the result.
@@ -59,11 +59,11 @@ Have finishing_editor check shot order, continuity, genuine motion, disclosures 
 
 Have music_marker watch every scene with narration. Follow [sound](docs/sound.md). Identify each emotional change, including mystery, investigation, curiosity, suspense, tension, fear, unease, sadness, tragedy, historical atmosphere, discovery, urgency, drama, relief and resolution where relevant.
 
-Audition licensed Pixabay tracks against the picture. Prefer subtle documentary underscores, ambient textures and restrained instrumentation. Reserve prominent guitars, orchestras, percussion and dramatic arrangements for justified action or climaxes. Maintain audible music beneath clear speech, smooth transitions and deliberate short rests. Check coverage, masking, abrupt cuts and endings. If sourcing is blocked, supply timecoded requirements with tone, duration, description and search terms. Seal music and preview Scored.mp4.
+Audition OpenGameArt.org tracks using find-audio and audition against the picture. Prefer subtle documentary underscores, ambient textures and restrained instrumentation. Reserve prominent guitars, orchestras, percussion and dramatic arrangements for justified action or climaxes. Maintain audible music beneath clear speech, smooth transitions and deliberate short rests. Check coverage, masking, abrupt cuts and endings. If sourcing is blocked, supply timecoded requirements with tone, duration, description and search terms. Seal music and preview Scored.mp4.
 
 ## 9. Spot effects
 
-Have sfx_marker watch the complete scored cut with narration. Source appropriate licensed Pixabay ambience, Foley, object sounds and motivated transitions. Sync to visible events and musical space. Avoid arbitrary impacts, whooshes and competing sounds. Explain intentional omissions. If sourcing fails, provide the equivalent timed effects table. Seal SFX and test the mix.
+Have sfx_marker watch the complete scored cut with narration. Source appropriate OpenGameArt.org ambience, Foley, object sounds and motivated transitions. Compare alternatives with find-audio and audition --sfx. Sync to visible events and musical space. Avoid arbitrary impacts, whooshes and competing sounds. Explain intentional omissions. If sourcing fails, provide the equivalent timed effects table. Seal SFX and test the mix.
 
 ## 10. Verify the finished movie
 

@@ -6,6 +6,12 @@ A production workflow for researched YouTube documentaries made for TV viewing. 
 
 After approval, the visual team builds the shots. The music specialist watches the narrated picture cut. The effects specialist then watches the same cut with its score. Each records what happens on screen and why their choice belongs there.
 
+## Model routing and design
+
+Run `python -m studio routes` to inspect the 20 Codex profiles. **Astra 6.3** writes the shot plans and independently reviews them in separate roles. **Terra 6.1** handles visual construction, editorial work, sound selection and final playback reviews. **Luna 6** handles camera, lighting, narration operations and finishing. The [coordinator](AGENTS.md#assign-models-before-production) passes one batch per relevant role. `python -m studio dispatch PROJECT` writes compact shot briefs after approval. Codex launches the agents. Availability and usage limits depend on your host.
+
+The [2D motion skill](.agents/skills/documentary-motion/SKILL.md) covers editorial layout, routes, quantitative graphics and reveal timing. The [Three.js skill](.agents/skills/documentary-three/SKILL.md) covers Fern-inspired reconstructions, real occlusion, staged geometry, lighting and camera motion. [Design sources](docs/design-sources.md) records the adaptations. Both skills are project-local. Music and effects come from OpenGameArt.org with separate search filters, audition tools and credit records.
+
 ## Start in Codex
 
 Open the repository root in Codex and send just the topic and duration.
@@ -18,7 +24,7 @@ For a planning pass, add “Stop at the timed draft. Make no media provider call
 
 ## Installation
 
-Use Python 3.11+, FFmpeg with libx264 and AAC, and ffprobe. The optional Three.js renderer uses Node.js 20+, npm and a local Chromium browser. Run these commands from the repository root on macOS or Linux.
+Use Python 3.11+, FFmpeg with libx264 and AAC, and ffprobe. Projects with spatial scenes use the Three.js renderer with Node.js 20+, npm and a local Chromium browser. Run these commands from the repository root on macOS or Linux.
 
 ```sh
 python3 -m venv .venv
@@ -29,6 +35,8 @@ python -m studio check examples/harbour
 python -m unittest discover -s tests -v
 npm ci
 npm test
+npm run render:3d -- examples/harbour V01 --check
+python -m studio routes
 ```
 
 The [30-second example](examples/harbour) is a fictional ticket puzzle. It contains text only. After installation the checks run offline without generating any artwork. Use `python -m studio --help` for all commands.
@@ -57,13 +65,13 @@ The [30-second example](examples/harbour) is a fictional ticket puzzle. It conta
 - [Scene direction and review](docs/direction.md) shows how to submit a plan, return unsuitable scenes and check the corrections.
 - [Visual direction](docs/visuals.md) explains how to choose a technique for each beat.
 - [Motion and artwork](docs/motion.md) shows a satchel with separate moving pieces, 2D frame and animation files, and a Three.js lighting and camera setup.
-- [Music and effects](docs/sound.md) covers watching each scene, Pixabay searches, auditioning and dialogue clarity.
+- [Music and effects](docs/sound.md) covers watching each scene, OpenGameArt searches, auditioning and dialogue clarity.
 - [Independent final review](docs/review.md) covers playback, visual defects, lighting and lens checks, corrections and approval.
 
 ## Services and privacy
 
 The explicit `voice` command sends one section and its direction per request to Gemini 3.8 Flash TTS using `GEMINI_API_KEY`. Visual artists can use the available GPT Image tool during production. The optional `artwork --generate` path uses `OPENAI_API_KEY` and sends prompts with scene context, plus the parent PNG for each edit. Provider costs and quota depend on the account. Plain `artwork` lists tasks locally.
 
-Keep credentials in an environment secret manager. Keep productions in ignored `projects/` directories. Download only authorized media and record license evidence. No stock library, generated art, API responses or completed film is included.
+Only an explicit `find-audio` search sends the cue’s search terms and category to OpenGameArt. Keep credentials in an environment secret manager. Keep productions in ignored `projects/` directories. Download only authorized media and record license evidence. No stock library, generated art, API responses or completed film is included.
 
 The original process drew on [Moh4696's cinematic skill](https://github.com/Moh4696/cinematic-skill). This repository includes its own instructions and needs no extra skill installation.

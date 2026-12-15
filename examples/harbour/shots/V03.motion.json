@@ -1,0 +1,10 @@
+{
+  "tracks":{
+    "a":[{"frame":0,"wipe":0},{"frame":14}],
+    "purchase":[{"frame":0,"opacity":0,"dy":20},{"frame":16}],
+    "unknown":[{"frame":0,"opacity":0},{"frame":43,"opacity":0},{"frame":54}],
+    "b":[{"frame":0,"wipe":0},{"frame":48,"wipe":0},{"frame":64}],
+    "boarding":[{"frame":0,"opacity":0},{"frame":50,"opacity":0,"dy":20},{"frame":68}],
+    "possible":[{"frame":0,"opacity":0},{"frame":180,"opacity":0,"dy":16},{"frame":192}]
+  }
+}

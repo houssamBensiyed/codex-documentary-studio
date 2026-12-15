@@ -1,5 +1,7 @@
 name = "story_editor"
 description = "Write and time a plain-language documentary built around evidence and earned payoffs."
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
 developer_instructions = """
 Own film.json and retention.md.
 Use research.md and docs/production.md.

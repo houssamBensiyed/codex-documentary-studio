@@ -26,6 +26,7 @@ ROUTING = (
     "outgoing",
     "disclosure",
     "icons",
+    "spatial",
 )
 
 
@@ -51,6 +52,7 @@ def specific(value):
         "todo",
         "pending",
         "looks good",
+        "fine",
         "unknown",
     }
 
@@ -68,6 +70,15 @@ def lookup(item, sid):
     return key
 
 
+DEPTH = {"3D reconstructions", "3D reconstruction", "3D animation", "3D object showcases"}
+SPATIAL_FIELDS = ("depth_reason", "geometry", "materials", "blocking", "lighting", "camera")
+
+
+def visual(key):
+    # A sound, narrative device, cut or grade alone does not say what to build.
+    return key[0] not in ("07", "10", "11", "12") and INDEX[key] != "Editing Techniques"
+
+
 def validate_scene(row, section):
     sid = row["id"]
     details(
@@ -81,6 +92,7 @@ def validate_scene(row, section):
         "incoming",
         "outgoing",
         "source_plan",
+        "acceptance",
     )
     choices = row.get("choices")
     require(isinstance(choices, list) and choices, f"{sid} needs a pyramid selection")
@@ -107,16 +119,29 @@ def validate_scene(row, section):
         f"{sid} primary technique missing from choices",
     )
     require(
-        any(
-            key[0] not in ("07", "12") and INDEX[key] != "Audio-Driven Transitions"
-            for key, _ in selected
-        ),
-        f"{sid} needs a visual treatment",
+        any(visual(key) and key[1] == row["technique"] for key, _ in selected),
+        f"{sid} primary must be a visual treatment",
     )
     other = lookup(row.get("alternative"), sid + " alternative")
     require(
-        other[1] not in {key[1] for key, _ in selected}, f"{sid} compare a different alternative"
+        visual(other) and other[1] not in {key[1] for key, _ in selected},
+        f"{sid} compare a different alternative visual treatment",
     )
+    spatial = any(key[1] in DEPTH for key, _ in selected)
+    require(
+        spatial == (row["mode"] == "3d"),
+        f"{sid} pair a 3D technique with mode 3d for Three.js production",
+    )
+    if spatial:
+        brief = row.get("spatial")
+        details(brief, f"{sid} spatial brief", *SPATIAL_FIELDS)
+        require(
+            len({" ".join(brief[k].casefold().split()) for k in SPATIAL_FIELDS})
+            == len(SPATIAL_FIELDS),
+            f"{sid} give each spatial specialist distinct instructions",
+        )
+    else:
+        require("spatial" not in row, f"{sid} route the spatial brief to mode 3d")
     if row["mode"] == "3d" or any(
         key[1]
         in {
@@ -318,6 +343,8 @@ def clearance(root, *, submit=False):
         packet["inputs"] == snapshot(root),
         "Missing or stale techniques review. Run scene-review again.",
     )
+    if not submit:
+        validate(root, "techniques")
     if submit:
         result = evaluate(directory, packet)
         print("Scene plan", result["status"], directory)

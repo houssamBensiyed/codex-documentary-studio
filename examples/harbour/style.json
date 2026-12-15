@@ -1,0 +1,9 @@
+{
+  "colors": {"paper":"#F4ECDC", "ink":"#132D35", "accent":"#A33919", "quiet":"#555751"},
+  "type": {
+    "label":{"font":"sources/DejaVuSans-Bold.ttf", "size":36, "color":"quiet"},
+    "claim":{"font":"sources/DejaVuSerif.ttf", "size":114, "color":"ink"},
+    "note":{"font":"sources/DejaVuSans.ttf", "size":55, "color":"ink"},
+    "question":{"font":"sources/DejaVuSans.ttf", "size":55, "color":"accent"}
+  }
+}

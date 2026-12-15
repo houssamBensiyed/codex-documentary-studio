@@ -23,6 +23,19 @@ Run `python -m studio pyramid` or read [the master catalog](../studio/pyramid.js
 
 Consider the full range for each beat. Record only relevant choices. A single purposeful shot can be enough. Techniques can have more than one function. For example, `Match cut` belongs to both 09 and 10, `Morphing` to 03 and 10, and `Quotation reveals` to 05 and 08. The catalog preserves the original wording, including `Visual metaphors` in 06 and `Visual metaphor` in 07. If two uses help, record each with its own reason.
 
+## Choose the medium before the effect
+
+Use [documentary-motion](../.agents/skills/documentary-motion/SKILL.md) and [documentary-three](../.agents/skills/documentary-three/SKILL.md) for the relevant branches. The reviewer should independently describe what the words establish before judging the proposed treatment.
+
+| Viewer question | First candidate | Reason to change it |
+| --- | --- | --- |
+| What does the original record show? | Evidence with an exact passage, source and highlight | Use two aligned views if the viewer must compare records |
+| What actually happened on camera? | Verified footage at the correct place and time | Where footage is missing, label any illustrative reconstruction and preserve uncertainty |
+| Which route, number or relationship changed? | A 2D route, timeline, comparison or diagram with a stable reference | Use 3D if height, sightline or contact determines the answer |
+| How could an obstacle, distance or spatial mechanism explain this? | Three.js geometry with a motivated change of viewpoint | Choose a flat diagram if the same fact reads faster there. Never invent unsupported detail |
+
+Name the simplest useful alternative. Test both against evidence, what changes at the spoken phrase, reading time, continuity and the cost of inventing detail. A transition, styling, editing operation, sound or narrative device may support a visual primary. It cannot substitute for one. Use a different visual treatment for the alternative.
+
 ## Direct a scene
 
 The coordinator supplies `scene_director` with `research.md`, `film.json` and the actual section takes. The director owns `techniques.json`. Read the full [three-scene example](../examples/harbour/techniques.json) alongside [its script](../examples/harbour/film.json).
@@ -44,7 +57,18 @@ Use a consecutive array of scenes spanning the film. Split at narration section 
 | `incoming`, `outgoing` | Opening state, connection to adjoining shots and the last readable state. |
 | `choices` | One or more applications. Supply a visual treatment even when narrative and sound choices matter. |
 | `alternative` | A different `technique`, its `category` and a `why` explaining the tradeoff. The category can be the same. |
+| `acceptance` | Describe a specific visible test including the cue frame and final hold. This follows the assignment into independent review. |
+| `spatial` | Required only for mode `3d`. Supply the six fields below. |
 | `responses` | On a return, map each full correction ID to the change made. |
+
+A 3D selection and `mode: 3d` must agree. Choose at least one of `01 / 3D reconstructions`, `03 / 3D reconstruction`, `03 / 3D animation` or `04 / 3D object showcases`. A low-poly styling choice alone does not request a 3D build. Give each `spatial` field a distinct instruction. Use [V01](../examples/harbour/techniques.json) as a worked handoff.
+
+- `depth_reason` identifies the sightline, contact, distance or change of scale that justifies the cost.
+- `geometry` establishes metres, axes, anchor coordinates and measured versus illustrative dimensions.
+- `materials` specifies finish, wear, contrast and where the viewer should look.
+- `blocking` places the pieces in order and assigns action frames and contact points.
+- `lighting` specifies sources, direction, fill, shadow and exposure intent.
+- `camera` gives opening and closing vantage, lens, occlusion, focus target and hold.
 
 Each item in `choices` has a two-digit category, exact technique label, verbatim phrase from that section, absolute time inside the scene, concrete application and individual justification. For example, the planned route in the harbour story carries no passenger identity.
 

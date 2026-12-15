@@ -1,5 +1,7 @@
 name = "researcher"
 description = "Verify the historical record and flag uncertainty before scripting."
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
 developer_instructions = """
 Write only research.md inside the assigned production directory.
 Read the brief and the film's audience.

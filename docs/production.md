@@ -2,6 +2,10 @@
 
 Read [AGENTS.md](../AGENTS.md) for ownership. Commands below assume a project path stored in the shell variable `P`. See [the example plans](../examples/harbour) for complete JSON files.
 
+## Delegate economically
+
+Use the [role policy](../AGENTS.md#assign-models-before-production). `python -m studio routes` reads the local profiles and rejects missing models and frontier workers. Codex performs delegation. The CLI builds and checks work orders offline. It has no account quota meter and cannot switch the model of an already running chat.
+
 ## 1. Create a production
 
 ```sh
@@ -54,9 +58,12 @@ Give the printed folder to `scene_director_reviewer` for an independent decision
 ```sh
 python -m studio seal "$P" techniques
 python -m studio clearance "$P"
+python -m studio dispatch "$P"
 ```
 
 If the seal fails, stop visual production. Send `corrections.csv` to `scene_director`, submit the corrected plan with `scene-review` and have the reviewer check all fixes and scene decisions. Resolve pending checks in the current form. Repeat until clearance succeeds.
+
+Dispatch prints one batch per applicable visual role. Send the paths in `briefs` to the indicated model at the stated effort. Each `out/dispatch/<approval>/ID.json` includes only that scene, its spoken section, the exact frame count and local cue frames in choice order. The director owns the build instructions. The execution agent owns the files. In 3D, stage the set first, then have camera and lighting work from it, then return to the same motion_3d worker. For a repair, `python -m studio dispatch "$P" --shot V01` narrows the batch. Send only the affected tasks, then repeat the necessary downstream checks.
 
 Follow [the motion guide](motion.md). Use separate people or agents for 2D style, composition and animation. The Three.js scene artist hands off to lighting and camera specialists and integrates their work. The footage specialist prepares sourced footage and evidence. Artists request their own artwork during this stage. The editor gathers `shots/ID.json` into `shots.json` in technique order.
 
@@ -92,7 +99,7 @@ python -m studio mix "$P"
 
 ### Existing productions
 
-For projects created with the earlier sound-first workflow, retain the script, voice takes, licensed sources and usable finished shots. For each old treatment, replace free-form technique names with exact catalog entries, add objectives, source and continuity notes, timed choices and an alternative as shown in the [example](../examples/harbour/techniques.json). Submit the migrated plan for independent scene review and a fresh seal before rebuilding picture. Reassess the existing music against the narrated movie, seal it and run preview. Reassess effects against the scored movie. Reuse tracks that still fit. Old approvals cannot substitute for the two new screenings. The earlier `icons` command and technique-level `icons` list remain supported for compatibility. Use shot-level artwork for new props and parts.
+For projects created with the earlier sound-first workflow, retain the script, voice takes, licensed sources and usable finished shots. For each old treatment, replace free-form technique names with exact catalog entries, add objectives, source and continuity notes, timed choices, a visual alternative, an acceptance test and a spatial brief for each 3D shot as shown in the [example](../examples/harbour/techniques.json). Submit the migrated plan for independent scene review and a fresh seal before rebuilding picture. Reassess the existing music against the narrated movie, seal it and run preview. Reassess effects against the scored movie. Re-render 3D shots with the current runner for a render record. Reuse only OpenGameArt cues with current source records and an audition comparison. Replace other cues before sealing. Old approvals cannot substitute for the two new screenings. The earlier `icons` command and technique-level `icons` list remain supported for compatibility. Use shot-level artwork for new props and parts.
 
 ## 6. Caption and export a review candidate
 

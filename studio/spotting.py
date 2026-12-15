@@ -27,6 +27,13 @@ def inputs(root, role):
             for kind in ("art", "frame", "motion", "scene", "lights", "camera")
             if (path := root / "shots" / f"{shot['id']}.{kind}.json").is_file()
         }
+        from .three import inputs as three_inputs
+
+        files["sets"] = {
+            scene["id"]: three_inputs(root, scene)[0]
+            for scene in read(root, "techniques")
+            if scene["mode"] == "3d"
+        }
         from .assets import cached, jobs
 
         art = jobs(root)
@@ -71,8 +78,6 @@ def viewing(root, role, complete=True):
         data["cut"] == cut and data["role"] == role and data["movie"] == CUTS[role],
         "Wrong screening form",
     )
-    if not complete:
-        return cut
     scenes = read(root, "techniques")
     cues = read(root, role)
     require(set(data["scenes"]) == {s["id"] for s in scenes}, "Cover every scene exactly once")
@@ -85,17 +90,21 @@ def viewing(root, role, complete=True):
             number(row["at"]) and scene["start"] <= row["at"] < scene["end"],
             f"Use a time inside {key}",
         )
-        fields(row, "seen", "decision")
+        fields(row, "seen")
         seen = " ".join(row["seen"].lower().split())
         require(
             seen not in observations
-            and not {seen, row["decision"].strip().lower()}
-            & {"ok", "yes", "pass", "pending", "tbd", "todo", "none", "n/a"},
+            and seen not in {"ok", "yes", "pass", "pending", "tbd", "todo", "none", "n/a"},
             f"Describe the specific moment and decision for {key}",
         )
         observations.add(seen)
+        if not complete:
+            continue
+        from .direction import details
+
+        details(row, key, "decision")
         active = [c["id"] for c in cues if intersects(c, scene)]
         require(
             row["cues"] == active, f"{key} must list all overlapping {role} cues in order: {active}"
         )
-    return digest(data)
+    return digest(data) if complete else cut

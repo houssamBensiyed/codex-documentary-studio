@@ -6,9 +6,19 @@ When the user supplies a documentary topic and duration, even just “The Berlin
 
 Work as the coordinating editor. Read the user's brief and the relevant guides. Resume an existing production where appropriate. Keep all media, research, manifests and review history under `projects/<slug>/`. Use environment secrets and never paste credentials into files or tool output. Setup, tests and documentation work require no paid calls or generated pictures.
 
+## Assign models before production
+
+Use `python -m studio routes` once and compare the pinned profiles with the models the host offers. Match each assignment to its named Codex role and explicit model and effort. When launching manually, use a fresh specialist context and pass file paths, IDs, decisions and checks. Never inherit a frontier parent for execution.
+
+- Astra 6.3 plans the film and detailed treatments through scene_director. A separate Astra 6.3 scene_director_reviewer checks the plan and requests precise revisions. If the coordinator runs on Astra or Sol, restrict it to orchestration, planning, assessment and change requests. Delegate writing, media work, command runs, file collection, tests, retries and delivery packaging to workers.
+- Terra 6.1 handles research, story, design, animation, both sound markers and final playback reviews. Luna 6 handles narration operations, camera, lighting and finishing. For an unavailable worker use another available efficient model with the required capabilities, disclose the substitution and preserve the independent roles. Never silently promote routine work to Astra or Sol. If delegation, a suitable model or playback is unavailable, report the affected assignments and leave those steps pending.
+- Give each worker a concrete brief. Specify the claim, evidence limits, output path, object or layer positions, timing, motion, technique, exact build steps and observable acceptance test. Request a short return with paths, changed IDs, checks and blockers. Batch related scenes by role and reuse the same worker for revisions. Load only the assigned guide and files. Keep review independent.
+- Have finishing_editor run local setup and status checks. After clearance use `python -m studio dispatch PROJECT`. Send the printed brief paths in dependency order. Omit empty branches. For a local repair use `--shot ID` and send only the relevant owner's task, then integrate and recheck affected work. Respect all mandatory screenings and independent playback. Before repeating a failed job, identify and change its cause. Preserve cached takes, artwork, searches and renders.
+- Follow [2D motion design](.agents/skills/documentary-motion/SKILL.md) for explanatory graphics and [Three.js reconstruction](.agents/skills/documentary-three/SKILL.md) for spatial scenes. Read each relevant skill once per batch. Both music and SFX selections come exclusively from OpenGameArt.org. No track selection before the corresponding screening.
+
 ## Production order
 
-Use the distinct roles in `.codex/agents/` for full productions. Give each the project path, allowed files, assignment IDs and acceptance checks. Wait for dependencies. If delegation is unavailable, preserve the handoffs and describe the actual work performed. Independent judgment requires a separate reviewer.
+Use the distinct roles in `.codex/agents/` for full productions. Give each the project path, allowed files, assignment IDs and acceptance checks. Wait for dependencies. Independent judgment requires a separate reviewer.
 
 1. **researcher → story_editor → narrator**. Establish evidence, write and time the script, and generate one Gemini 3.8 Charon take per section. Reconcile timings with actual speech. Follow [production](docs/production.md).
 2. **scene_director → scene_director_reviewer**. Follow [scene direction and review](docs/direction.md) before any visual production.
@@ -20,7 +30,7 @@ Use the distinct roles in `.codex/agents/` for full productions. Give each the p
    - **style_2d → frame_2d → motion_2d**. Define the style suite once. Compose each frame to its technique, then animate the approved layers.
    - **motion_3d → lighting_3d and camera_3d → motion_3d**. Block a Three.js set first. Pass its scale, timing and geometry to the two specialists. Integrate their lighting and camera plans and render the scene with its disclosure.
    - **footage_assignator** sources, verifies and cuts relevant footage and evidence.
-   - The visual artists can use GPT Image directly whenever they need an illustration or prop. Use reference edits for matching moving parts and check registration. Keep artwork instructions in a shot-level file. No dedicated image agent, fixed asset pack or hand-coded pictograms. Assign a single writer to each art file.
+   - Use existing licensed sources, geometry and registered art first. The visual artists can use GPT Image for missing illustrations or textures. Use reference edits for matching moving parts and check registration. Keep artwork instructions in a shot-level file. No dedicated image agent, fixed asset pack or hand-coded pictograms. Assign a single writer to each art file.
 4. **finishing_editor** gathers silent clips and records, writes `shots.json` in timeline order and runs `python -m studio picture PROJECT`. Supply the exact `out/Picture.mp4` with narration to the music specialist.
 5. **music_marker** watches every scene with voice before choosing tracks. Record scene-specific observations and cue IDs in the versioned form linked by `viewing/music.json`. Follow [sound](docs/sound.md). Audition options with picture. Seal music, run preview and watch the completed score against the cut.
 6. **sfx_marker** watches the complete `out/Scored.mp4` with voice and music before spotting effects. Record each scene in the form linked by `viewing/sfx.json`. Include the reason for leaving scenes without added sounds. Seal SFX and test the mix.

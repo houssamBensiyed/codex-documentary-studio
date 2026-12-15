@@ -8,7 +8,6 @@ import json
 import math
 import re
 from pathlib import Path
-from urllib.parse import quote
 
 STAGES = ("techniques", "music", "sfx")
 MIN_SCORE = 0.90
@@ -102,7 +101,7 @@ def film(root):
     return f
 
 
-def check_asset(root, r, ready):
+def check_asset(root, r, ready, *, audio=False):
     path = local(root, r["file"])
     require(number(r["offset"]) and r["offset"] >= 0, "Invalid source offset")
     trim = r.get("trim_db", 0)
@@ -115,6 +114,10 @@ def check_asset(root, r, ready):
                 f"Unresolved {key} on {r['id']}",
             )
         require(path.is_file() and path.stat().st_size, f"Missing {path.name}")
+        if audio:
+            from .opengameart import selection
+
+            selection(root, r)
 
 
 def intersects(r, q):
@@ -122,13 +125,15 @@ def intersects(r, q):
 
 
 def score(root, f, m, ready=False):
+    from .direction import details
+
     end = f["target_seconds"]
     rows(m, end)
     cursor = 0
     rest = 0
     silence = 0
     for j, r in enumerate(m):
-        fields(r, "category", "why")
+        details(r, r["id"], "category", "why")
         a, b = r["start"], r["end"]
         require(
             a <= cursor and b > cursor, f"Gap or nested cue at {r['id']}. Mark deliberate rests."
@@ -156,15 +161,15 @@ def score(root, f, m, ready=False):
             require(rest <= MAX_REST, "Unscored stretch exceeds five seconds")
             continue
         rest = 0
-        fields(r, "search", "instrumentation")
+        details(r, r["id"], "search", "instrumentation")
         require(r["energy"] in ("low", "moderate", "high"), "Unknown music energy")
-        check_asset(root, r, ready)
+        check_asset(root, r, ready, audio=True)
         desc = " ".join(
             str(r.get(k, ""))
             for k in ("search", "instrumentation", "title", "file", "source", "tags")
         )
         if r["energy"] == "high" or RISK.search(re.sub(r"[+_%-]", " ", desc)):
-            fields(r, "exception")
+            details(r, r["id"], "exception")
             require(
                 all(
                     v["intensity"] in ("action", "climax")
@@ -179,7 +184,7 @@ def score(root, f, m, ready=False):
 
 
 def validate(root, through="sfx", ready=False):
-    from .direction import validate_scene
+    from .direction import details, validate_scene
 
     f = film(root)
     sections = {s["id"]: s for s in f["sections"]}
@@ -209,9 +214,9 @@ def validate(root, through="sfx", ready=False):
     fx = read(root, "sfx")
     rows(fx, f["target_seconds"])
     for r in fx:
-        fields(r, "category", "search", "why", "music")
+        details(r, r["id"], "category", "search", "why", "music")
         require(r["category"] != "rest", "Omit silent SFX entries")
-        check_asset(root, r, ready)
+        check_asset(root, r, ready, audio=True)
         require(
             any(q["id"] == r["music"] and q["start"] <= r["start"] < q["end"] for q in m),
             f"Wrong music reference on {r['id']}",
@@ -226,11 +231,13 @@ def signature(root, stage, *, submit=False):
     if stage == "techniques":
         return clearance(root, submit=submit)
     docs = read(root, stage)
-    sources = {
-        filename: checksum(local(root, filename))
-        for filename in {r["file"] for r in docs if r.get("file")}
-    }
-    return digest([docs, sources, viewing(root, stage)])
+    names = set()
+    for cue in docs:
+        if cue["category"] != "rest":
+            fields(cue, "file", "license_file")
+            names.update((cue["file"], cue["license_file"]))
+    sources = {name: checksum(local(root, name)) for name in names}
+    return digest(["opengameart-v1", docs, sources, viewing(root, stage)])
 
 
 def locked(root, through):
@@ -273,7 +280,10 @@ def sheet(path, header, lines):
 
 def briefs(root, music_only=False):
     f = film(root)
-    for kind, folder in (("music", "music"), ("sfx", "sound-effects")):
+    from .opengameart import CREDITS, search_url
+
+    scenes = read(root, "techniques")
+    for kind in ("music", "sfx"):
         if kind == "sfx" and (music_only or not (root / "sfx.json").exists()):
             continue
         cues = read(root, kind)
@@ -283,11 +293,7 @@ def briefs(root, music_only=False):
             a, b = q["start"], q["end"]
             src = q.get("offset")
             search = q.get("search", "")
-            url = (
-                "https://pixabay.com/" + folder + "/search/" + quote(search, safe="") + "/"
-                if search
-                else ""
-            )
+            url = search_url(kind, search) if search and q["category"] != "rest" else ""
             names = " / ".join(s["id"] + " " + s["tone"] for s in f["sections"] if intersects(q, s))
             lines = " / ".join(s["text"] for s in f["sections"] if intersects(q, s))
             data.append(
@@ -296,7 +302,7 @@ def briefs(root, music_only=False):
                     a,
                     b,
                     names,
-                    " / ".join(v["id"] for v in read(root, "techniques") if intersects(q, v)),
+                    " / ".join(v["id"] for v in scenes if intersects(q, v)),
                     lines,
                     q["category"],
                     q["why"],
@@ -308,6 +314,7 @@ def briefs(root, music_only=False):
                     q.get("source", ""),
                     q.get("license", ""),
                     q.get("review", ""),
+                    *(q.get(k, "") for k in CREDITS),
                     "",
                 ]
             )
@@ -324,12 +331,13 @@ def briefs(root, music_only=False):
                 "Reason",
                 "Score cue",
                 "Search terms",
-                "Pixabay search",
+                "OpenGameArt search",
                 "Source in s",
                 "Source out s",
                 "Source",
                 "License",
                 "Review",
+                *(k.replace("_", " ").title() for k in CREDITS),
                 "Replacement link or file",
             ],
             data,

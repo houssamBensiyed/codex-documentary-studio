@@ -113,6 +113,7 @@ def assignments(root, flags, previous):
                 shot=shot["id"],
                 movement=shot["movement"],
                 purpose=shot["why"],
+                acceptance=shot["acceptance"],
                 disclosure=shot.get("disclosure", ""),
             )
         if shot["mode"] == "3d":
@@ -124,6 +125,8 @@ def assignments(root, flags, previous):
                     shot["end"],
                     shot=shot["id"],
                     purpose=shot["why"],
+                    direction=shot["spatial"][aspect],
+                    acceptance=shot["acceptance"],
                     movement=shot["movement"],
                     worker=worker,
                 )

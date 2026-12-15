@@ -3,13 +3,17 @@
   "exposure": 1.05,
   "lights": [
     {
-      "name": "Window", "type": "spot", "color": "#ffe1b4", "intensity": 55,
+      "name": "Window", "type": "spot", "color": "#ffe1b4", "intensity": 24,
       "position": [-2, 3.2, 1], "target": [0, 0.75, 0],
-      "angle": 0.72, "penumbra": 0.65, "shadows": true
+      "angle": 0.19, "penumbra": 0.83, "normalBias": 0.0002, "shadows": true
+    },
+    {
+      "name": "Reflected window", "type": "point", "color": "#d1e9ff", "intensity": 2.4,
+      "position": [-0.62, 1.1, 1.25], "distance": 1.6
     },
     {
       "name": "Sky fill", "type": "hemisphere", "color": "#d5e5f0",
-      "ground": "#584338", "intensity": 0.5, "position": [0, 2, 0]
+      "ground": "#887565", "intensity": 1.35, "position": [0, 2, 0]
     }
   ]
 }

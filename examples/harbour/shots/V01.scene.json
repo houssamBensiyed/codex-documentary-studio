@@ -1,5 +1,42 @@
 {
-  "file": "sources/desk.glb",
-  "clips": ["TicketSlide"],
-  "textures": {}
+  "materials": {
+    "walnut":{"color":"#603a2a","roughness":0.55},
+    "rim":{"color":"#643927","roughness":0.4},
+    "brass":{"color":"#bc8348","metalness":0.5,"roughness":0.4},
+    "plaster":{"color":"#718287"},
+    "blotter":{"color":"#2f5154","roughness":0.9},
+    "paper":{"color":"#fff1cf","roughness":0.95},
+    "ochre":{"color":"#cb5722"},
+    "ink":{"color":"#233b44"},
+    "folio":{"color":"#b89769"},
+    "linen":{"color":"#385352"}
+  },
+  "objects": [
+    {"name":"BackWall","shape":"box","size":[6,4,0.1],"position":[0,1.7,-1.4],"material":"plaster"},
+    {"name":"Joinery","shape":"box","size":[6,1.1,0.06],"position":[0,0.55,-1.32],"material":"blotter"},
+    {"name":"Dado","shape":"box","bevel":0.01,"size":[6,0.04,0.09],"position":[0,1.1,-1.32],"material":"walnut"},
+    {"name":"Desk","shape":"box","size":[1.8,0.065,0.95],"bevel":0.009,"position":[0,0.7175,0],"material":"walnut"},
+    {"name":"DeskLip","shape":"box","size":[1.8,0.09,0.03],"bevel":0.005,"position":[0,0.795,0.46],"material":"rim"},
+    {"name":"Inlay","shape":"box","size":[1.8,0.003,0.002],"position":[0,0.824,0.475],"material":"brass"},
+    {"name":"WritingPad","shape":"box","size":[0.95,0.006,0.59],"bevel":0.003,"position":[0,0.753,0.09],"material":"blotter"},
+    {"name":"Ledger","shape":"group","position":[-0.346,0.756,0.02],"rotation":[0,-0.28,0]},
+    {"name":"Cover","parent":"Ledger","shape":"box","size":[0.28,0.006,0.36],"position":[0,0.003,0],"material":"rim"},
+    {"name":"Leaves","parent":"Ledger","shape":"box","size":[0.275,0.048,0.35],"position":[0,0.03,0],"material":"folio"},
+    {"name":"Binding","parent":"Ledger","shape":"box","size":[0.28,0.006,0.36],"bevel":0.003,"position":[0,0.057,0],"material":"linen"},
+    {"name":"InkwellFoot","shape":"cylinder","size":[0.08,0.014,0.08],"position":[0.335,0.763,-0.06],"material":"brass"},
+    {"name":"Inkwell","shape":"cylinder","size":[0.04,0.08,0.065],"position":[0.335,0.81,-0.06],"material":"ink"},
+    {"name":"Lid","shape":"cylinder","size":[0.043,0.015,0.043],"position":[0.335,0.8575,-0.06],"material":"brass"},
+    {"name":"Pen","shape":"group","position":[0.182,0.762,0.123],"rotation":[0,0.48,0]},
+    {"name":"Barrel","parent":"Pen","shape":"cylinder","size":[0.006,0.148,0.005],"rotation":[1.5708,0,0],"position":[0,0,0],"material":"rim"},
+    {"name":"Collar","parent":"Pen","shape":"cylinder","size":[0.0063,0.006,0.0063],"rotation":[1.5708,0,0],"position":[0,0,0.045],"material":"brass"},
+    {"name":"Ticket","shape":"group","position":[-0.035,0.756,0.09],"keys":[
+      {"frame":0},{"frame":60},{"frame":78,"offset":[0.035,0,0.03]}
+    ]},
+    {"name":"Stock","parent":"Ticket","shape":"box","size":[0.19,0.001,0.09],"position":[0,0.0005,0],"material":"paper"},
+    {"name":"Band","parent":"Ticket","shape":"box","size":[0.024,0.0001,0.09],"position":[-0.083,0.00105,0],"material":"ochre"},
+    {"name":"Tear","parent":"Ticket","shape":"box","size":[0.0007,0.0001,0.09],"position":[0.058,0.00105,0],"material":"folio"},
+    {"name":"Rule","parent":"Ticket","shape":"box","size":[0.106,0.0001,0.001],"position":[-0.006,0.00105,-0.027],"material":"ink"},
+    {"name":"Rule2","parent":"Ticket","shape":"box","size":[0.106,0.0001,0.001],"position":[-0.006,0.00105,0.027],"material":"ink"},
+    {"name":"Punch","parent":"Ticket","shape":"cylinder","size":[0.0045,0.0001,0.0045],"position":[0.077,0.00105,0],"material":"blotter"}
+  ]
 }

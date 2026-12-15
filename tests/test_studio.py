@@ -51,7 +51,17 @@ class Project(unittest.TestCase):
             for i, r in enumerate(cues):
                 if "file" not in r:
                     continue
-                r.update(source="Test signal", license="Local test", review="Test fixture only")
+                r.update(
+                    source="https://opengameart.org/content/test-" + r["id"],
+                    license="Local test",
+                    review="Test fixture only",
+                    title="Test signal",
+                    creator="Unit test",
+                    credit="Synthetic audio fixture",
+                    license_file="audio/test.txt",
+                    comparison="Synthetic alternative for testing",
+                )
+                (self.root / "audio/test.txt").write_text("Synthetic test data")
                 sound.wav(
                     self.root / r["file"],
                     tone(r["end"] - r["start"], 150 + 40 * i, 0.015 if i else 0.7),
@@ -120,10 +130,10 @@ class Planning(Project):
             rows = list(csv.DictReader(f))
         self.assertEqual(len(rows), 3)
         self.assertIn("ticket", rows[0]["Narration"])
-        self.assertIn("pixabay.com/music/search/", rows[0]["Pixabay search"])
+        self.assertIn("opengameart.org/art-search-advanced?keys=", rows[0]["OpenGameArt search"])
         self.assertEqual(rows[0]["Source out s"], "19")
-        self.assertEqual(rows[2]["Pixabay search"], "")
-        self.assertIn("pixabay.com/sound-effects/search/", (self.root / "out/sfx.csv").read_text())
+        self.assertEqual(rows[2]["OpenGameArt search"], "")
+        self.assertIn("field_art_type_tid%5B%5D=13", (self.root / "out/sfx.csv").read_text())
 
     def test_unlicensed_cue_cannot_be_sealed(self):
         self.audio()
@@ -391,6 +401,43 @@ class Audio(Project):
         self.assertEqual(len(list((self.root / "out/auditions").glob("*.wav"))), 2)
         self.assertFalse(report["problems"])
         self.assertFalse((self.root / "locks/music.json").exists())
+
+    def test_audition_effect_against_preview_with_context(self):
+        self.screening("music")
+        plan.seal(self.root, "music")
+        sound.mix(self.root, True)
+        self.screening("sfx")
+        before = self.get("sfx")
+        with mock.patch("studio.sound.subprocess.run", wraps=__import__("subprocess").run) as run:
+            real = run._mock_wraps
+            run.side_effect = lambda cmd, **kw: None if "libx264" in cmd else real(cmd, **kw)
+            report = sound.audition(self.root, "F01", "audio/ticket.wav", 0, sfx=True)
+        cmd = run.call_args.args[0]
+        self.assertIn(str(self.root / "out/Scored.mp4"), cmd)
+        self.assertEqual(cmd[cmd.index("-t") + 1], "4.75")
+        self.assertEqual(report["contact_s"], 2.0)
+        self.assertEqual(self.get("sfx"), before)
+        self.assertFalse((self.root / "locks/sfx.json").exists())
+
+    def test_screening_before_search_and_audition(self):
+        from studio import opengameart
+
+        self.screening("music", False)
+        with mock.patch("studio.opengameart.urlopen") as fetch:
+            with self.assertRaisesRegex(ValueError, "Watch Picture"):
+                opengameart.find(self.root, "music", "M01")
+            fetch.assert_not_called()
+        with self.assertRaisesRegex(ValueError, "Watch Picture"):
+            sound.audition(self.root, "M01", "audio/question.wav", 0)
+
+    def test_audition_slices_only_intersecting_voice_takes(self):
+        self.audio()
+        film = self.get("film")
+        master = sound.capture(self.root, film)
+        with mock.patch("studio.sound.decode", wraps=sound.decode) as decode:
+            partial = sound.capture(self.root, film, 10 * sound.RATE, 12 * sound.RATE)
+            self.assertEqual(decode.call_count, 1)
+            np.testing.assert_array_equal(partial, master[10 * sound.RATE : 12 * sound.RATE])
 
     def test_reject_unsafe_trim(self):
         m = self.get("music")

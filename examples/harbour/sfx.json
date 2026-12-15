@@ -1,8 +1,8 @@
 [
   {
     "id": "F01", "start": 2.5, "end": 3.25, "category": "paper", "music": "M01",
-    "why": "A ticket brushes wood on the word ticket between two piano notes.",
-    "search": "single paper slip desk gentle",
+    "why": "A ticket slides over the desk pad on the word ticket between two piano notes.",
+    "search": "paper rustle",
     "file": "audio/ticket.wav", "offset": 0, "source": "", "license": "", "review": ""
   }
 ]

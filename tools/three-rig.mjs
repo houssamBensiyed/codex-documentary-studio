@@ -9,9 +9,16 @@ function vector(value) {
 }
 
 export function placeLights(scene, settings) {
-  if (!settings.lights?.length || !(settings.exposure > 0)) throw new Error('Missing light or exposure');
+  if (!Array.isArray(settings.lights) || !settings.lights.some(s=>s.intensity>0) ||
+      !Number.isFinite(settings.exposure) || settings.exposure <= 0) throw new Error('Missing light or exposure');
   return settings.lights.map(spec => {
     if (!(Number.isFinite(spec.intensity) && spec.intensity >= 0)) throw new Error('Invalid intensity');
+    if (![spec.color, spec.ground ?? '#000000'].every(c => /^#[a-f0-9]{6}$/i.test(c)))
+      throw new Error('Use six-digit light colors');
+    const {distance=0,angle=0.6,penumbra=0.5,normalBias=0.002} = spec;
+    if (![distance,angle,penumbra,normalBias].every(Number.isFinite) ||
+        distance < 0 || angle <= 0 || angle > Math.PI/2 || penumbra < 0 || penumbra > 1 ||
+        normalBias < 0) throw new Error('Invalid light falloff, shadow bias or spot cone');
     const args = [spec.color, spec.intensity];
     let lamp;
     switch (spec.type) {
@@ -25,6 +32,7 @@ export function placeLights(scene, settings) {
     lamp.position.copy(vector(spec.position));
     if (lamp.target) {
       lamp.target.position.copy(vector(spec.target));
+      if (lamp.position.equals(lamp.target.position)) throw new Error('Light at target');
       scene.add(lamp.target);
     }
     if (spec.shadows && lamp.shadow) {

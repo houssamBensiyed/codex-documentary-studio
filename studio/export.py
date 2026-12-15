@@ -12,6 +12,7 @@ from .plan import briefs, check_asset, film, local, locked, read, require, save,
 from .review import prepare
 from .sound import capture, mix, wav
 from .spotting import issue
+from .three import verify as verify_three
 
 
 def clock(t):
@@ -150,8 +151,10 @@ def picture(root):
         [s["id"] for s in shots] == [s["id"] for s in scenes],
         "shots.json must match techniques.json in order",
     )
-    for shot in shots:
+    for scene, shot in zip(scenes, shots):
         check_asset(root, shot, True)
+        if scene["mode"] == "3d":
+            verify_three(root, scene, shot)
     narration = capture(root, f)
     wav(
         root / "out/picture-voice.wav",

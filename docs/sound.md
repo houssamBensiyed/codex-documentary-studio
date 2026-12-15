@@ -6,21 +6,21 @@ The music marker answers one question for every passage. What changed for the vi
 
 The scene director, independent reviewer and visual team finish the picture first. Category 12 in the [scene plan](direction.md) records the intended sound. Judge that intention against the actual cut before committing cues and document any changes. Watch every scene of `out/Picture.mp4` with narration before searching for tracks. Check the timed script against visible movement, the exact moment a clue appears, and how much time the audience needs to read it. Mark the line where each feeling begins, what brings it to an end and what the next passage needs. Use specific tone names. The following searches are starting points. Add categories when the story needs them and omit unused ones.
 
-| Story event | Intended tone | Pixabay music search | What to listen for |
+| Story event | Intended tone | OpenGameArt music search | What to listen for |
 | --- | --- | --- | --- |
-| An unexplained detail appears | Mystery | [minimal mystery felt piano](https://pixabay.com/music/search/minimal%20mystery%20felt%20piano/) | A short unresolved phrase and wide spaces |
-| A record provides a clue | Investigation | [subtle investigative pulse](https://pixabay.com/music/search/subtle%20investigative%20pulse/) | Soft regular motion under a clear explanation |
-| Place, dates and scale are introduced | Orientation | [neutral documentary ambient](https://pixabay.com/music/search/neutral%20documentary%20ambient/) | Stable tonal bed with few attacks |
-| A person makes a difficult choice | Intimacy | [warm sparse piano](https://pixabay.com/music/search/warm%20sparse%20piano/) | Close, human performance without a big melody |
-| An answer is delayed | Suspense | [quiet suspense drone](https://pixabay.com/music/search/quiet%20suspense%20drone/) | Gradual harmonic movement across the wait |
-| Time is running out | Tension | [muted ticking pulse](https://pixabay.com/music/search/muted%20ticking%20pulse/) | Contained rhythm, no competing countdown effect |
-| Familiar information becomes unsettling | Unease or dread | [eerie subtle ambient](https://pixabay.com/music/search/eerie%20subtle%20ambient/) | Faint tonal instability without a jump scare |
-| A documented danger becomes immediate | Fear or horror | [dark minimal soundscape](https://pixabay.com/music/search/dark%20minimal%20soundscape/) | Narrow texture and a restrained rise, especially around victims |
-| People are moving under pressure | Urgency or action | [restrained percussive pulse](https://pixabay.com/music/search/restrained%20percussive%20pulse/) | Controllable momentum that can stop on the exact consequence |
-| An assumption proves false | Surprise or revelation | [soft discovery ambient](https://pixabay.com/music/search/soft%20discovery%20ambient/) | A change of chord or texture at the reveal |
-| A loss becomes personal | Grief or remembrance | [sparse low cello](https://pixabay.com/music/search/sparse%20low%20cello/) | Gentle sustained notes and a quiet ending |
-| Danger recedes | Relief | [warm calm ambient](https://pixabay.com/music/search/warm%20calm%20ambient/) | A little more air without triumphal fanfare |
-| The film returns to its opening question | Reflection | [minimal reflective piano](https://pixabay.com/music/search/minimal%20reflective%20piano/) | A related opening motif with a settled ending |
+| An unexplained detail appears | Mystery | [minimal mystery felt piano](https://opengameart.org/art-search-advanced?keys=felt+piano&field_art_type_tid%5B%5D=12) | A short unresolved phrase and wide spaces |
+| A record provides a clue | Investigation | [subtle investigative pulse](https://opengameart.org/art-search-advanced?keys=investigative+pulse&field_art_type_tid%5B%5D=12) | Soft regular motion under a clear explanation |
+| Place, dates and scale are introduced | Orientation | [neutral documentary ambient](https://opengameart.org/art-search-advanced?keys=documentary+ambient&field_art_type_tid%5B%5D=12) | Stable tonal bed with few attacks |
+| A person makes a difficult choice | Intimacy | [warm sparse piano](https://opengameart.org/art-search-advanced?keys=sparse+piano&field_art_type_tid%5B%5D=12) | Close, human performance without a big melody |
+| An answer is delayed | Suspense | [quiet suspense drone](https://opengameart.org/art-search-advanced?keys=suspense+drone&field_art_type_tid%5B%5D=12) | Gradual harmonic movement across the wait |
+| Time is running out | Tension | [muted ticking pulse](https://opengameart.org/art-search-advanced?keys=ticking+pulse&field_art_type_tid%5B%5D=12) | Contained rhythm, no competing countdown effect |
+| Familiar information becomes unsettling | Unease or dread | [eerie subtle ambient](https://opengameart.org/art-search-advanced?keys=subtle+ambient&field_art_type_tid%5B%5D=12) | Faint tonal instability without a jump scare |
+| A documented danger becomes immediate | Fear or horror | [dark minimal soundscape](https://opengameart.org/art-search-advanced?keys=minimal+soundscape&field_art_type_tid%5B%5D=12) | Narrow texture and a restrained rise, especially around victims |
+| People are moving under pressure | Urgency or action | [restrained percussive pulse](https://opengameart.org/art-search-advanced?keys=percussive+pulse&field_art_type_tid%5B%5D=12) | Controllable momentum that can stop on the exact consequence |
+| An assumption proves false | Surprise or revelation | [soft discovery ambient](https://opengameart.org/art-search-advanced?keys=discovery+ambient&field_art_type_tid%5B%5D=12) | A change of chord or texture at the reveal |
+| A loss becomes personal | Grief or remembrance | [sparse low cello](https://opengameart.org/art-search-advanced?keys=low+cello&field_art_type_tid%5B%5D=12) | Gentle sustained notes and a quiet ending |
+| Danger recedes | Relief | [warm calm ambient](https://opengameart.org/art-search-advanced?keys=calm+ambient&field_art_type_tid%5B%5D=12) | A little more air without triumphal fanfare |
+| The film returns to its opening question | Reflection | [minimal reflective piano](https://opengameart.org/art-search-advanced?keys=reflective+piano&field_art_type_tid%5B%5D=12) | A related opening motif with a settled ending |
 
 Plan roughly 95–100% scored time. Carry a motif through adjacent beats while it still fits. Use different musical material for real narrative turns. Choose the quiet middle of a piece when an intro is empty or its ending swells. Keep room tone or a natural tail at an intentional rest. Never insert arbitrary filler just to pass a meter.
 
@@ -44,7 +44,7 @@ Use master seconds inside the scene. Include every intersecting cue ID in timeli
 
 Write a chronological array in `music.json`. Every row needs `id`, `start`, `end`, `category` and a scene-specific `why`. Use `category` of `rest` only for intentional unscored moments. Explain the word or event that earns the pause.
 
-For music, add `search`, `instrumentation`, `energy` (low, moderate or high), `file` relative to the production, and `offset` in seconds inside that file. Record the title, tags and provider URL when known. Include `source`, `license` and `review` for every selected source. During planning those three fields can be blank. The excerpt runs from offset to offset plus the duration of the cue.
+For music, add `search`, `instrumentation`, `energy` (low, moderate or high), `file` relative to the production, and `offset` in seconds inside that file. Record the title, tags and work page when known. Include `source`, `license` and `review` for every selected source. During planning the source fields may be blank. Fill the additional selection fields below before sealing. The excerpt runs from offset to offset plus the duration of the cue.
 
 - Aim for a one- to two-second crossfade where the mood changes. Two musical cues require a 0.5 to 3 second overlap. For a deliberate shorter join or direct cut, record the exact audible motivation in `transition_reason` on the incoming cue. A zero-overlap edit gets a short de-click ramp. Avoid three-way overlaps. An explicit rest must adjoin its neighbors.
 - Reject loud arrangements, prominent guitar, dramatic orchestras, trailer drops, busy percussion and competing vocals. Check the entire excerpt. A quiet file can still be emotionally wrong.
@@ -55,7 +55,27 @@ Run `python -m studio briefs "$P" --music-only` to get `out/music.csv`. It inclu
 
 ## Compare candidates under speech
 
-Use actual asset pages and authorized downloads. Respect [Pixabay's license](https://pixabay.com/service/license-summary/), usage restrictions and any Content ID notices. Record creator, original URL, acquisition date, license proof and attribution requirements. Never treat a search result or a file name as rights clearance.
+Use [OpenGameArt](https://opengameart.org/) for every selected track and effect. Keep terms short, usually one instrument or material and a mood or action. Before using either command, complete `watched`, `at` and a unique `seen` observation for every scene in the corresponding form and create the proposed cue. Final decisions and overlapping IDs are required at seal. The first uses the music category. The second uses sound effects.
+
+```sh
+python -m studio find-audio "$P" music M01
+python -m studio find-audio "$P" sfx F01
+```
+
+The command sends only the search phrase and category. It lists up to six work pages and caches the list by query under `out/search/`. Use `--refresh` to repeat a search. Open the actual work pages. Check the original audio in the download, recording quality, duration, file variant and terms. Shortlist two plausible excerpts. If direct access fails, use the OpenGameArt links in the CSV, keep the cue pending and report the missing selection. Never invent a result, use a preview as the master, or switch libraries.
+
+**At selection** fill out the additional fields on every active row in both files. Leave intentional music rests and omitted effects alone.
+
+| Field | Required record |
+| --- | --- |
+| `source`, `title`, `creator` | HTTPS OpenGameArt work page under `/content/`, work name and credited author. Record the specific filename for a pack in the notes. |
+| `license`, `license_file`, `credit` | Chosen terms and version, project-relative local copy of the work page or terms, and the credit line including required attribution and edits. Note acquisition date and any distribution limits. Verify the intended use. |
+| `review` | The observed time, visible event, vocal or musical space and what actually worked in the selected excerpt. |
+| `comparison` | Name the alternative and the specific audible difference that decided the choice. Compare an effect with leaving it out when silence is the better alternative. |
+
+A seal binds the local evidence and audio bytes. A valid URL and a file alone cannot establish permission or listening. Include the credits from both CSVs in delivery.
+
+**Selection test.** For music, compare emotional timing, tonal density under words, swells, loop seams, mono intelligibility and the tail into the next passage. For effects, compare the actual surface, source distance, onset frame, space between musical attacks and decay. Reject clipped, noisy or misleading options. Prefer an unobtrusive bed across adjacent related scenes. Keep the scene quiet when another sound would only repeat the music.
 
 With the narrated picture available, compare at least two plausible tracks for a new motif when possible. The paths below are examples for a 19-second cue. Replace them with real files.
 
@@ -78,7 +98,7 @@ Watch `out/Scored.mp4` across transitions, especially with quiet TV speakers. Re
 
 The SFX specialist starts here. Watch every scene in `out/Scored.mp4` with narration and music. Match the exact visible contact frame to the nearest score attack. In each scene mark the physical event or change of location. Identify gaps between notes and consonants. Omit effects that duplicate the score or imply unsupported events. If nothing helps a passage, leave the score alone.
 
-| Effect family | Search terms for Pixabay | Place it when |
+| Effect family | Search terms for OpenGameArt | Place it when |
 | --- | --- | --- |
 | Room and air | quiet interior room tone | A location change needs acoustic continuity |
 | Exterior | distant harbour water light wind | The location is established and documented |
@@ -90,10 +110,14 @@ The SFX specialist starts here. Watch every scene in `out/Scored.mp4` with narra
 Use `sfx.json` with `id`, `start`, `end`, `category`, `why`, `search`, `file`, `offset`, `source`, `license`, `review` and `music` set to the cue ID active at onset. Check both tracks across crossfades. An empty array is valid when no effects are warranted. Use `briefs` for `out/sfx.csv` and the music sheet together. After changing music, regenerate the preview and revisit affected effects.
 
 ```sh
+python -m studio audition "$P" F01 audio/paper-a.wav --sfx
+python -m studio audition "$P" F01 audio/paper-b.wav --offset 0.3 --sfx
 python -m studio briefs "$P"
 python -m studio seal "$P" sfx
 python -m studio mix "$P"
 ```
+
+Effects auditions use the current scored picture and the score-preview WAV with up to two seconds of context on each side. The candidate is mixed in before final speech ducking. Check the finished mix again after sealing. Neither audition mode edits the cue file.
 
 ## Read the mix report
 

@@ -9,7 +9,7 @@ from .assets import layer_index
 from .plan import fields, local, number, read, require
 
 SIZE = (1920, 1080)
-DEFAULT = {"dx": 0, "dy": 0, "angle": 0, "scale": 1, "opacity": 1}
+DEFAULT = {"dx": 0, "dy": 0, "angle": 0, "scale": 1, "opacity": 1, "wipe": 1}
 
 
 def pose(keys, frame):
@@ -45,6 +45,7 @@ def verify_tracks(layout, tracks, count):
             )
             if any(key.get(k, v) != keys[0].get(k, v) for k, v in DEFAULT.items()):
                 changed = True
+            require(0 <= key.get("wipe", 1) <= 1, "Invalid wipe fraction")
             previous = frame
     require(changed, "At least one layer must move or change")
 
@@ -71,6 +72,17 @@ def prepare_layer(root, layer, style, art):
                 (w, round(im.height * w / im.width)), Image.Resampling.LANCZOS
             )
         pivot = item["pivot"]
+    elif "rule" in layer:
+        width, height = layer["rule"]
+        require(
+            type(width) is int
+            and type(height) is int
+            and 1 <= width <= SIZE[0]
+            and 1 <= height <= SIZE[1],
+            "Invalid rule dimensions",
+        )
+        image = Image.new("RGBA", (width, height), style["colors"][layer["color"]])
+        pivot = [0, 0.5]
     else:
         fields(layer, "text", "type")
         spec = style["type"][layer["type"]]
@@ -88,6 +100,25 @@ def prepare_layer(root, layer, style, art):
     return image, (x, y), (image.width * pivot[0], image.height * pivot[1])
 
 
+def check_text_motion(name, size, origin, pivot, keys, count):
+    """Check all four transformed corners before starting an encode."""
+    for frame in range(count):
+        state = pose(keys, frame)
+        if not state["opacity"] or not state["wipe"]:
+            continue
+        a = math.radians(state["angle"])
+        c, s = math.cos(a) * state["scale"], math.sin(a) * state["scale"]
+        for x in (4, size[0] - 4):
+            for y in (4, size[1] - 4):
+                dx, dy = x - pivot[0], y - pivot[1]
+                px = origin[0] + pivot[0] + state["dx"] + c * dx - s * dy
+                py = origin[1] + pivot[1] + state["dy"] + s * dx + c * dy
+                require(
+                    190 <= px <= 1730 and 108 <= py <= 940,
+                    f"{name} leaves title safe at frame {frame}",
+                )
+
+
 def render_layers(root, sid, frame, recipe, count):
     style = read(root, "style")
     layout = frame["layers"]
@@ -95,6 +126,9 @@ def render_layers(root, sid, frame, recipe, count):
     verify_tracks(layout, tracks, count)
     index = layer_index(root, sid)
     layers = [(r["id"], *prepare_layer(root, r, style, index)) for r in layout]
+    for layer, (name, source, origin, pivot) in zip(layout, layers):
+        if "text" in layer:
+            check_text_motion(name, source.size, origin, pivot, tracks.get(name), count)
     if "plate" in frame:
         with Image.open(local(root, frame["plate"])) as image:
             require(image.width * 9 == image.height * 16, "Use a 16:9 background")
@@ -130,26 +164,46 @@ def render_layers(root, sid, frame, recipe, count):
     ]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as process:
         try:
+            last = None
+            pixels = None
             for i in range(count):
+                states = [pose(tracks.get(layer[0]), i) for layer in layers]
+                if states == last and pixels is not None:
+                    process.stdin.write(pixels)
+                    continue
+                last = states
                 output = base.copy()
-                for name, source, origin, pivot in layers:
-                    state = pose(tracks.get(name), i)
-                    if state["opacity"] == 0:
+                for (_, source, origin, pivot), state in zip(layers, states):
+                    width = round(source.width * state["wipe"])
+                    if not width or not state["opacity"]:
                         continue
-                    plane = source.transform(
-                        SIZE,
-                        Image.Transform.AFFINE,
-                        inverse(origin, pivot, state),
-                        resample=Image.Resampling.BICUBIC,
+                    visible = (
+                        source
+                        if width == source.width
+                        else source.crop((0, 0, width, source.height))
                     )
+                    x, y = origin[0] + state["dx"], origin[1] + state["dy"]
+                    if state["scale"] == 1 and not state["angle"] and int(x) == x and int(y) == y:
+                        # Straight cuts, wipes and still type need no full-frame resampling.
+                        plane = visible.copy() if state["opacity"] < 1 else visible
+                        dest = (int(x), int(y))
+                    else:
+                        plane = visible.transform(
+                            SIZE,
+                            Image.Transform.AFFINE,
+                            inverse(origin, pivot, state),
+                            resample=Image.Resampling.BICUBIC,
+                        )
+                        dest = (0, 0)
                     if state["opacity"] < 1:
                         plane.putalpha(
                             plane.getchannel("A").point(
                                 lambda n, opacity=state["opacity"]: n * opacity
                             )
                         )
-                    output.alpha_composite(plane)
-                process.stdin.write(output.tobytes())
+                    output.alpha_composite(plane, dest)
+                pixels = output.tobytes()
+                process.stdin.write(pixels)
         finally:
             process.stdin.close()
         require(process.wait() == 0, "2D animation encoding failed")

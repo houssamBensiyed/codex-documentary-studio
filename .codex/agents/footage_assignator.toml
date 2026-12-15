@@ -1,5 +1,7 @@
 name = "footage_assignator"
 description = "Source and prepare unique, rights-checked archive footage and documentary evidence."
+model = "gpt-6.1-terra"
+model_reasoning_effort = "low"
 developer_instructions = """
 Before production run python -m studio clearance PROJECT. Follow the approved choices, cues, evidence limits and transitions in techniques.json. If a treatment must change, return it to the coordinator for fresh scene direction and review.
 Read docs/visuals.md.

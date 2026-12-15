@@ -9,7 +9,7 @@ Run `python -m studio clearance "$P"` before production. Use the [independently 
 | style_2d | Audience, period, evidence, technique plan | `style.json`, `style-notes.md` |
 | frame_2d | Style and the specific shot purpose | `shots/ID.frame.json`, `shots/ID.art.json` for 2D |
 | motion_2d | Approved layout and registered layers | `shots/ID.motion.json`, rendered clip and shot record |
-| motion_3d | Reconstruction brief and set dimensions | `shots/ID.scene.json`, GLB, optional `shots/ID.art.json`, integrated render and shot record |
+| motion_3d | Reconstruction brief and set dimensions | `shots/ID.scene.json`, optional GLB, optional `shots/ID.art.json`, integrated render and shot record |
 | lighting_3d | Blocked geometry, scale and reveal | `shots/ID.lights.json` |
 | camera_3d | Timed blocking, viewing direction and focus target | `shots/ID.camera.json` |
 | cinematography_reviewer | Encoded master, adjacent cuts and intended reveal | The current review's `cinematography.json` |
@@ -100,6 +100,8 @@ The project keeps the original, layer files and provenance under `art/`. Changin
 
 Run `python -m studio.motion2d "$P" V02` after completing the artwork. The renderer interpolates translation in pixels, rotation in degrees about the layer pivot, scale and opacity. Unspecified values on each key reset to defaults. The last key holds. Check the moving shot at full speed, then inspect individual frames with the caption area visible. The [map utility](visuals.md) also supports progressive routes on an authored plate.
 
+For measured horizontal marks and separators use a layer with `"rule": [width, height]`, `"color": "accent"` and an `xy` origin. The optional `wipe` track value reveals a fraction from the left, 0 to 1, without scaling the layer. The compositor checks transformed type against TV-safe bounds before encoding. See the [V03 frame](../examples/harbour/shots/V03.frame.json) and [motion](../examples/harbour/shots/V03.motion.json). Supply the three DejaVu fonts listed in [style.json](../examples/harbour/style.json) under the production's `sources/`, or use the chosen licensed type system and recheck the fit.
+
 ## Three.js production
 
 Install the locked dependencies using `npm ci`. The text-only [harbour plans](../examples/harbour/shots) include a [scene](../examples/harbour/shots/V01.scene.json), [lights](../examples/harbour/shots/V01.lights.json) and [camera track](../examples/harbour/shots/V01.camera.json). Check those plans without rendering or requiring a GLB.
@@ -108,17 +110,21 @@ Install the locked dependencies using `npm ci`. The text-only [harbour plans](..
 npm run render:3d -- examples/harbour V01 --check
 ```
 
-1. **Stage the scene.** The scene artist uses a self-contained local GLB with named meshes, animation clips, physical scale in metres and no embedded cameras or lights. The scene file points to the GLB with `file`, lists active clip names under `clips` and maps mesh names to artwork layers in `textures`. For example, `{"LatchMesh": "bag.clasp"}` binds the layer to a single-material mesh with matching UVs. Use genuine 3D geometry, joints and occlusion. Set a visible reconstruction label in the technique plan.
+1. **Stage the scene.** Follow the [spatial skill](../.agents/skills/documentary-three/SKILL.md). For complex sets the scene artist uses a self-contained local GLB with named meshes, animation clips, physical scale in metres and no embedded cameras or lights. The scene file points to the GLB with `file`, lists active clip names under `clips` and maps mesh names to artwork layers in `textures`. For example, `{"LatchMesh": "bag.clasp"}` binds the layer to a single-material mesh with matching UVs. Use genuine 3D geometry, joints and occlusion. Set a visible reconstruction label in the technique plan.
+
+   For an original measured set use `materials` and ordered `objects` instead of `file`. See the [editable desk](../examples/harbour/shots/V01.scene.json). A material has a six-digit hex color and optional roughness and metalness from 0 to 1. Give every object a unique name, shape, position and optional rotation in radians. Use a named group as a pivot and declare it before its children. A box has width, height and depth in metres with optional bevel radius. A cylinder has top radius, height and bottom radius. Set the material on each mesh. Per-object `keys` start on frame zero. Each specifies a local `offset` and `turn` relative to the original pose, defaulting to zero. The final pose holds. A `linear` start key gives constant speed. Use GLB for skinned characters or detailed models.
+
 2. **Light the set.** Give the lighting specialist the world coordinates, set dimensions and blocking. Choose hemisphere, directional, spot or point lights, positions, colors, intensity and exposure. Set targets on directional and spot lights. Use shadows where they clarify contact. Check changing silhouettes, dark detail and glare over the full camera path.
 3. **Move the camera.** Start on frame zero. Set world-space `position`, `look` and vertical `fov` in degrees on every key. `focus` is a distance in metres and defaults to the distance to the look target. The BokehPass `aperture` and `maxblur` parameters control simulated blur. Keep the focus on the evidence, avoid excessive blur and inspect foreground edges. Smooth interpolation settles at each key. Set `linear` on a starting key for a constant-speed segment.
-4. **Integrate.** Check both specialists' files against the set. Set `CHROMIUM_PATH` to the local Chromium executable when it is outside the system path. Use only trusted production files. The renderer loads the requested GLB, local modules and selected textures, advances the scene at 24 fps and pipes frames into FFmpeg.
+4. **Integrate.** Check both specialists' files against the set. Set `CHROMIUM_PATH` to the local Chromium executable when it is outside the system path. Use only trusted production files. The renderer loads the set or requested GLB, local modules and selected textures, advances the scene at 24 fps and pipes frames into FFmpeg.
 
 ```sh
 npm run render:3d -- "$P" V01 --check
+npm run render:3d -- "$P" V01 --proof
 npm run render:3d -- "$P" V01
 ```
 
-The check validates the camera path and lighting configuration. The full render additionally requires the actual GLB, Chromium with WebGL2, FFmpeg and any requested textures. Both motion branches deliver silent `shots/ID.mp4` clips and their source records to the finishing editor. Keep all assets project-local.
+The dry check validates the solid set or GLB reference, camera track and lighting without loading external assets. After clearance, `--proof` captures the opening, each camera key, spoken cues and their preceding frames, and the last hold under `out/proofs/ID/`. Inspect those before encoding. Full rendering requires Chromium with WebGL2, FFmpeg, any referenced GLB and current texture layers. The renderer records the inputs and clip digest in `shots/ID.render.json` and reuses a matching clip. Use the emitted clip path with offset zero. Picture assembly rejects a stale 3D render. Keep the receipt with the editable files. Both motion branches deliver silent `shots/ID.mp4` clips and their source records to the finishing editor. Keep all assets project-local.
 
 ## Review the result
 

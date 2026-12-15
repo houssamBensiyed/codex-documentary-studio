@@ -1,5 +1,7 @@
 name = "narrator"
 description = "Generate and review the male Gemini 3.8 narration in individual takes."
+model = "gpt-6-luna"
+model_reasoning_effort = "low"
 developer_instructions = """
 Own voice/ and voice-review.md.
 Use python -m studio voice PROJECT with the configured Gemini 3.8 Flash TTS model and Charon only.

@@ -34,3 +34,42 @@ test('Light direction, falloff and shadows come from lighting plan',()=>{
   assert.equal(scene.children.includes(lamp.target),true);
   assert.throws(()=>placeLights(scene,{exposure:1,lights:[{type:'invalid',intensity:1}]}));
 });
+
+import {readFileSync} from 'node:fs';
+import {buildSet} from '../tools/three-set.mjs';
+
+function fixture(name) {
+  return JSON.parse(readFileSync(new URL('../examples/harbour/shots/V01.'+name+'.json',import.meta.url)));
+}
+
+test('The harbour set really occludes the ticket and reveals it on cue',()=>{
+  const {scene, apply} = buildSet(fixture('scene'),240);
+  const move = cameraTrack(fixture('camera').keys);
+  const camera = new THREE.PerspectiveCamera(40,16/9,0.01,1000);
+  const point = new THREE.Vector3();
+  for (const frame of [0,78,239,0]) {
+    apply(frame);
+    move(camera,{focus:{},aperture:{},maxblur:{}},frame);
+    scene.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
+    const ticket = scene.getObjectByName('Stock');
+    ticket.getWorldPosition(point);
+    const ray = new THREE.Raycaster(camera.position,point.clone().sub(camera.position).normalize());
+    assert.equal(ray.intersectObject(scene,true)[0].object.name,frame===0?'DeskLip':'Stock');
+    assert.equal(point.x,frame===0?-0.035:0);
+    const projected = point.clone().project(camera);
+    assert.ok(Math.abs(projected.x)<1 && Math.abs(projected.y)<1);
+  }
+});
+
+test('Set validation rejects broken geometry, parentage and motion even on dry run',()=>{
+  for (const delta of [{size:[1,-1,2]},{name:'Desk'},{parent:'nonexistent'},
+                       {keys:[{frame:0},{frame:240}]},{material:'missing'}]) {
+    const plan = fixture('scene');
+    Object.assign(plan.objects[0],delta);
+    assert.throws(()=>buildSet(plan,240));
+  }
+  assert.equal(buildSet({file:'set.glb',clips:['wave']},240),null);
+  assert.throws(()=>buildSet({file:'set.glb',objects:[]},240));
+  assert.throws(()=>buildSet({objects:[]},240));
+});

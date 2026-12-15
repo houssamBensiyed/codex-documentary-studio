@@ -96,10 +96,15 @@ def inspect_sources(root, kind):
     save(root / "out" / (kind + "-sources.json"), rows)
 
 
-def capture(root, f):
-    v = np.zeros(round(f["target_seconds"] * RATE), np.float32)
+def capture(root, f, start=0, end=None):
+    # Auditioning a short cue should only decode takes within its time range.
+    if end is None:
+        end = round(f["target_seconds"] * RATE)
+    v = np.zeros(end - start, np.float32)
     for s in f["sections"]:
         a, b = frames(s["start"], s["end"])
+        if b <= start or a >= end:
+            continue
         sample = decode(voice_file(root, s), channels=1)[:, 0]
         require(
             len(sample) <= b - a,
@@ -111,7 +116,9 @@ def capture(root, f):
         )
         m = measure(sample)
         sample *= gain(-20 - m["typical_dbfs"])
-        v[a : a + len(sample)] = sample
+        left, right = max(a, start), min(a + len(sample), end)
+        if left < right:
+            v[left - start : right - start] = sample[left - a : right - a]
     return v
 
 
@@ -219,37 +226,52 @@ def wav(path, x):
             )
 
 
-def audition(root, cue, filename, offset):
+def audition(root, cue, filename, offset, *, sfx=False):
     """Compare one proposed source against the same spoken line before committing it."""
-    from .plan import check_asset, score
-    from .spotting import viewing
+    from .plan import ID, check_asset, digest, score
+    from .spotting import CUTS, checksum, viewing
 
-    locked(root, "techniques")
-    viewing(root, "music", complete=False)
-
+    kind = "sfx" if sfx else "music"
+    locked(root, "music" if sfx else "techniques")
+    cut = viewing(root, kind, complete=False)
     f = film(root)
-    cues = read(root, "music")
+    cues = read(root, kind)
     original = next((q for q in cues if q["id"] == cue and q["category"] != "rest"), None)
-    require(original is not None, "Unknown cue or intentional rest")
+    require(ID.fullmatch(cue) and original is not None, "Unknown cue or intentional rest")
     proposal = dict(original, file=filename, offset=offset)
-    score(root, f, [proposal if r is original else r for r in cues])
     check_asset(root, proposal, False)
     a, b = frames(original["start"], original["end"])
-    v = capture(root, f)[a:b]
-    q = dict(proposal, start=0, end=(b - a) / RATE)
-    m = arrange(root, [q], len(v))
-    fx = np.zeros_like(m)
-    master = balance(v, m, fx)
-    report, _ = audit(v, m, fx)
+    require(0 <= a < b <= round(f["target_seconds"] * RATE), "Invalid cue range")
+    if sfx:
+        # Two seconds on each side reveal score attacks, missed contacts and cut tails.
+        start = max(0, a - 2 * RATE)
+        end = min(round(f["target_seconds"] * RATE), b + 2 * RATE)
+        backing = decode(root / "out/score-preview.wav", start / RATE, (end - start) / RATE)
+        require(len(backing) == end - start, "Short scored preview")
+        q = dict(proposal, start=(a - start) / RATE, end=(b - start) / RATE)
+        fx = arrange(root, [q], len(backing), fx=True)
+        master = backing + fx
+        report = {
+            "effect": measure(fx[a - start : b - start]),
+            "contact_s": q["start"],
+            "preview": "Scored reference plus proposed effect before final ducking",
+        }
+    else:
+        score(root, f, [proposal if r is original else r for r in cues])
+        start, end = a, b
+        v = capture(root, f, a, b)
+        q = dict(proposal, start=0, end=(b - a) / RATE)
+        m = arrange(root, [q], len(v))
+        fx = np.zeros_like(m)
+        master = balance(v, m, fx)
+        report, _ = audit(v, m, fx)
     scale = min(1.0, 0.88 / max(abs(master).max(), 0.001))
     out = root / "out" / "auditions"
     out.mkdir(exist_ok=True, parents=True)
-    from .plan import digest
-
-    key = cue + "-" + digest([filename, offset])[:10]
+    key = cue + "-" + digest([kind, cut, proposal, checksum(local(root, filename))])[:12]
     wav(out / (key + ".wav"), master * scale)
     wav(out / (key + "-mono.wav"), master.mean(axis=1) * scale)
-    save(out / (key + ".json"), dict(file=filename, offset=offset, **report))
+    save(out / (key + ".json"), dict(cut=cut, kind=kind, file=filename, offset=offset, **report))
     subprocess.run(
         [
             "ffmpeg",
@@ -258,9 +280,9 @@ def audition(root, cue, filename, offset):
             "-nostdin",
             "-y",
             "-ss",
-            str(original["start"]),
+            str(start / RATE),
             "-i",
-            str(root / "out/Picture.mp4"),
+            str(root / "out" / CUTS[kind]),
             "-i",
             str(out / (key + ".wav")),
             "-map",
@@ -270,7 +292,7 @@ def audition(root, cue, filename, offset):
             "-map_chapters",
             "-1",
             "-t",
-            str((b - a) / RATE),
+            str((end - start) / RATE),
             "-c:v",
             "libx264",
             "-preset",

@@ -1,7 +1,7 @@
 {
   "keys": [
-    {"frame": 0, "position": [-0.7, 1.45, 1.75], "look": [0, 0.75, 0], "fov": 41, "focus": 1.55, "aperture": 0.003},
-    {"frame": 78, "position": [-0.12, 1.29, 1.05], "look": [0, 0.76, 0.12], "fov": 38, "focus": 1.08, "aperture": 0.005},
-    {"frame": 190, "position": [0.02, 1.21, 0.89], "look": [0, 0.76, 0.12], "fov": 37, "focus": 0.89, "aperture": 0.004}
+    {"frame":0, "position":[-0.34,0.902,0.97], "look":[0,0.87,0.12], "fov":29, "focus":0.52, "aperture":0.016},
+    {"frame":78, "position":[-0.072,1.13,0.62], "look":[0,0.757,0.12], "fov":28, "aperture":0.009},
+    {"frame":190, "position":[0,1.09,0.486], "look":[0,0.757,0.12], "fov":26, "aperture":0.009}
   ]
 }
