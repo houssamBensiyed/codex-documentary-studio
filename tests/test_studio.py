@@ -38,6 +38,14 @@ class Project(unittest.TestCase):
         )
         self.post = net.start()
         self.addCleanup(net.stop)
+        # Simulated host boundaries for the legacy editorial and media unit fixtures.
+        # End-to-end execution tests exercise the real checks with a fake app server.
+        if not getattr(self, "exercise_execution", False):
+            for name, response in (("check_plan", "fixture-director"),
+                                   ("check_review", "fixture-reviewer"), ("check_build", {})):
+                patcher = mock.patch("studio.execution." + name, return_value=response)
+                patcher.start()
+                self.addCleanup(patcher.stop)
         self.study()
 
     def study(self):
@@ -108,9 +116,11 @@ class Project(unittest.TestCase):
     def reviewed(self, folder):
         """Synthetic decisions for exercising handoff rules without media playback."""
         packet = plan.read(folder, "plan")
-        form = {"version": folder.name, "reviewer": direction.REVIEWER, "scenes": {}}
+        form = {"version": folder.name, "reviewer": direction.REVIEWER, "model": direction.MODEL, "scenes": {}}
         for sid, keys in packet["rechecks"].items():
+            scene = next(s for s in packet["inputs"]["scenes"] if s["id"] == sid)
             form["scenes"][sid] = {
+                "parts": {p["id"]: f"Fixture check {sid} {p['id']}" for p in scene["parts"]},
                 "decision": "approve",
                 "fit": f"Fixture claim {sid}",
                 "selection": f"Fixture technique {sid}",
@@ -374,6 +384,7 @@ class Audio(Project):
             self.audio()
             scenes = self.get("techniques")
             scenes[1]["icons"] = []
+            scenes[1]["parts"] = [p for p in scenes[1]["parts"] if p["worker"] != "component_designer"]
             self.put("techniques", scenes)
             self.approve_plan()
             shots = self.get("shots")

@@ -25,9 +25,10 @@ def profiles(directory=None):
         model = profile.get("model")
         effort = profile.get("model_reasoning_effort")
         allowed = {"gpt-6.3-astra"} if role in ASTRA_ROLES else WORKERS
+        efforts = ("high",) if role == "scene_director" else ("low", "medium")
         require(
-            role == profile["name"] and model in allowed and effort in ("low", "medium"),
-            f"Invalid model or effort for {role}. Expected {sorted(allowed)} at low or medium effort.",
+            role == profile["name"] and model in allowed and effort in efforts,
+            f"Invalid model or effort for {role}. Expected {sorted(allowed)} at {efforts} effort.",
         )
         routes[role] = {"model": model, "effort": effort}
     required = ASTRA_ROLES.union(
@@ -54,7 +55,7 @@ def profiles(directory=None):
 
 
 def dispatch(root, only=None):
-    """One file per scene and one assignment per role, even for a long film."""
+    """Give each specialist an exact subset of the approved scene parts."""
     locked(root, "techniques")
     routes = profiles()
     sections = {s["id"]: s for s in film(root)["sections"]}
@@ -85,13 +86,15 @@ def dispatch(root, only=None):
             ],
             "deliver": f"shots/{sid}.mp4",
         }
-        path = folder / f"{sid}.json"
-        if not path.exists() or read(folder, sid) != brief:
-            save(path, brief)
-        roles = BRANCHES[scene["mode"]]
-        if scene.get("icons") or (root / "shots" / f"{sid}.art.json").exists():
-            roles = ("component_designer", *roles)
+        from .parts import by_worker
+        roles = list(dict.fromkeys(p["worker"] for p in scene["parts"]))
+        if (root / "shots" / f"{sid}.art.json").exists():
+            require("component_designer" in roles, f"{sid} artwork needs Astra direction")
         for role in roles:
+            path = folder / role / f"{sid}.json"
+            assignment = {**brief, "worker": role, "assigned_parts": by_worker(scene, role)}
+            if not path.exists() or read(path.parent, sid) != assignment:
+                save(path, assignment)
             batches.setdefault(role, {**routes[role], "briefs": []})["briefs"].append(
                 str(path.relative_to(root))
             )

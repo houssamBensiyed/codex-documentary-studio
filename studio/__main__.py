@@ -5,7 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import assets, direction, opengameart, plan, routing
+from . import assets, direction, execution, opengameart, plan, routing, speed
+from .codex_host import CodexHost, CodexHostError
 
 
 def init(root, args):
@@ -39,7 +40,12 @@ def main():
     sub.add_parser(
         "pyramid", help="List all categories, groups and individual production techniques"
     )
-    sub.add_parser("routes", help="Validate and list the model and effort for each Codex role")
+    routes = sub.add_parser("routes", help="Inspect specialist profiles and available models")
+    routes.add_argument("--live", action="store_true", help="Query local Codex without running inference")
+    run = sub.add_parser("run", help="Launch model-checked scene production through Codex")
+    run.add_argument("project", type=Path)
+    run.add_argument("stage", choices=execution.STAGES)
+    run.add_argument("--shot", action="append", help="Limit build or review to a shot (repeatable)")
     for cmd, helptext in {
         "compare": "Create a local side-by-side visual review comparison",
         "dispatch": "Batch approved scene briefs by worker, optionally for specific shots",
@@ -124,7 +130,14 @@ def main():
     args = parser.parse_args()
     try:
         if args.cmd == "routes":
-            print(json.dumps(routing.profiles(), indent=2))
+            info = routing.profiles()
+            if args.live:
+                with CodexHost() as host:
+                    catalog = host.models()
+                info = {"profiles": info, "astra": direction.MODEL,
+                        "astra_listed": any(m["model"] == direction.MODEL for m in catalog),
+                        "eligible_workers": {e: speed.eligible(catalog, e) for e in ("low", "medium")}}
+            print(json.dumps(info, indent=2))
             return
         if args.cmd == "pyramid":
             direction.describe()
@@ -144,6 +157,9 @@ def main():
             return
         root = args.project.resolve()
         match args.cmd:
+            case "run":
+                with CodexHost(timeout=3600) as host:
+                    execution.run(root, args.stage, host, args.shot)
             case "compare":
                 from .compare import compare
 
@@ -251,7 +267,7 @@ def main():
                         print("Final review", verdict, directory)
                     except (ValueError, KeyError, FileNotFoundError):
                         print("Final review stale. Re-export the film.")
-    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+    except (ValueError, KeyError, TypeError, OSError, CodexHostError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
         sys.exit(f"studio: {error}")
 
 

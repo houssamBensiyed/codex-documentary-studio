@@ -8,6 +8,7 @@ from .plan import digest, fields, film, intersects, number, read, require, save,
 
 DIRECTOR = "scene_director"
 REVIEWER = "scene_director_reviewer"
+MODEL = "gpt-6.3-astra"
 CATALOG = json.loads(files("studio").joinpath("pyramid.json").read_text(encoding="utf8"))
 INDEX = {
     (code, technique): group
@@ -17,6 +18,7 @@ INDEX = {
 }
 CHECKS = ("fit", "selection", "integrity", "continuity")
 ROUTING = (
+    "parts",
     "technique",
     "mode",
     "movement",
@@ -166,7 +168,7 @@ def validate_scene(row, section):
     )
 
 
-def snapshot(root):
+def snapshot(root, *, scenes=None):
     from .assets import voice_file
     from .spotting import checksum
 
@@ -181,9 +183,15 @@ def snapshot(root):
         takes[section["id"]] = checksum(path)
     from .references import verify
 
-    scenes = read(root, "techniques")
+    scenes = read(root, "techniques") if scenes is None else scenes
+    references = verify(root, scenes, story)
+    from . import parts
+    controls = {}
+    for scene in scenes:
+        parts.validate(scene, controls)
     return {
-        "references": verify(root, scenes, story),
+        "references": references,
+        "model": MODEL,
         "director": DIRECTOR,
         "catalog": digest(CATALOG),
         "film": story,
@@ -247,6 +255,8 @@ def require_corrections(scenes, requests):
 def prepare(root):
     validate(root, "techniques")
     inputs = snapshot(root)
+    from . import execution
+    execution.check_plan(root, inputs)
     parent = None
     requests = []
     if (root / "direction/current.json").exists():
@@ -264,9 +274,10 @@ def prepare(root):
     packet = {"inputs": inputs, "parent": parent, "requests": requests, "rechecks": rechecks}
     version = digest(packet)
     directory = root / "direction" / version
-    report = {"version": version, "reviewer": REVIEWER, "scenes": {}}
+    report = {"version": version, "reviewer": REVIEWER, "model": MODEL, "scenes": {}}
     for sid, ids in rechecks.items():
         report["scenes"][sid] = {
+            "parts": {p["id"]: "" for p in next(s for s in inputs["scenes"] if s["id"] == sid)["parts"]},
             "decision": "pending",
             **dict.fromkeys(CHECKS, ""),
             "fix": "",
@@ -280,13 +291,14 @@ def prepare(root):
     return directory
 
 
-def evaluate(directory, packet):
-    """Collect decisions and persist rejected treatments for their original owner."""
+def assess(directory, packet, prior_requests=()):
+    """Recompute eligibility from the Astra form without editing production files."""
     report = read(directory, "review")
     require(
         isinstance(report, dict)
         and report.get("version") == directory.name
-        and report.get("reviewer") == REVIEWER,
+        and report.get("reviewer") == REVIEWER
+        and report.get("model") == MODEL,
         "Wrong scene plan or reviewer. The director cannot approve a plan.",
     )
     rows = report.get("scenes")
@@ -294,8 +306,7 @@ def evaluate(directory, packet):
         isinstance(rows, dict) and set(rows) == set(packet["rechecks"]),
         "Independent review must cover the exact set of scenes",
     )
-    previous = read(directory, "result") if (directory / "result.json").exists() else {}
-    issues = {issue["scene"]: issue for issue in previous.get("requests", [])}
+    issues = {issue["scene"]: issue for issue in prior_requests}
     pending = []
     observations = set()
     for scene in packet["inputs"]["scenes"]:
@@ -324,6 +335,12 @@ def evaluate(directory, packet):
         if row.get("fix") or row.get("retest") or not all(specific(row.get(k)) for k in CHECKS):
             pending.append(sid)
             continue
+        part_notes = row.get("parts")
+        if (not isinstance(part_notes, dict) or set(part_notes) != {p["id"] for p in scene["parts"]}
+                or not all(specific(v) for v in part_notes.values())
+                or len({" ".join(v.casefold().split()) for v in part_notes.values()}) != len(part_notes)):
+            pending.append(sid)
+            continue
         rechecks = row.get("rechecks", {})
         if (
             not isinstance(rechecks, dict)
@@ -336,17 +353,23 @@ def evaluate(directory, packet):
         if observation in observations:
             pending.append(sid)
         observations.add(observation)
-    state = {
+    return {
         "version": directory.name,
         "review": digest(report),
         "status": "returned" if issues else "pending" if pending else "approved",
         "pending": pending,
         "requests": list(issues.values()),
     }
+
+
+def evaluate(directory, packet):
+    """Collect decisions and persist rejected treatments for their original owner."""
+    previous = read(directory, "result") if (directory / "result.json").exists() else {}
+    state = assess(directory, packet, previous.get("requests", []))
     save(directory / "result.json", state)
     columns = ("id", "worker", "scene", "section", "start", "end", "problem", "fix", "retest")
     sheet(
-        directory / "corrections.csv", columns, [[r[k] for k in columns] for r in issues.values()]
+        directory / "corrections.csv", columns, [[r[k] for k in columns] for r in state["requests"]]
     )
     return state
 
@@ -357,6 +380,9 @@ def clearance(root, *, submit=False):
         packet["inputs"] == snapshot(root),
         "Missing or stale techniques review. Run scene-review again.",
     )
+    from . import execution
+    planner = execution.check_plan(root, packet["inputs"])
+    execution.check_review(directory, REVIEWER, {planner})
     if not submit:
         validate(root, "techniques")
     if submit:
@@ -377,7 +403,8 @@ def clearance(root, *, submit=False):
         and result["status"] == "approved"
         and not result["pending"]
         and not result["requests"]
-        and result["review"] == digest(read(directory, "review")),
+        and result["review"] == digest(read(directory, "review"))
+        and result == assess(directory, packet),
         "Production blocked. Independent scene approval is missing, rejected or changed.",
     )
     return digest(result)

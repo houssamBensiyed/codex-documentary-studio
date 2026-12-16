@@ -4,7 +4,7 @@ Read [AGENTS.md](../AGENTS.md) for ownership. Commands below assume a project pa
 
 ## Delegate economically
 
-Use the [role policy](../AGENTS.md#assign-models-before-production). `python -m studio routes` reads the local profiles and checks that scriptwriting, scene direction, independent scene plan review and sound selection review use Astra 6.3 and the other roles use efficient models. Codex performs delegation. The CLI builds and checks work orders offline. It has no account quota meter and cannot switch the model of an already running chat.
+Use the [role policy](../AGENTS.md#assign-models-before-production). The scene runtime uses the live local Codex app-server catalog and fresh threads. Run `python -m studio routes --live` to inspect eligibility. The launcher pins `gpt-6.3-astra`. Model calls incur real cost and worker speed depends on sampled latency.
 
 ## 1. Create a production
 
@@ -47,31 +47,26 @@ Listen for cadence, accents, names and omitted words. Record taken durations in 
 
 ## 4. Select techniques, build scenes and assemble picture
 
-The [scene reference skill](../.agents/skills/documentary-references/SKILL.md) governs the search and review. The scene director works from the actual narration and evidence before either sound marker. Follow [scene direction and review](direction.md) and [visual direction](visuals.md) to write `techniques.json`. Cover the film in consecutive scenes and split them at section boundaries.
+Run `python -m studio run "$P" mark` for Astra to write the timed draft. Follow the [scene reference skill](../.agents/skills/documentary-references/SKILL.md) for the scout and actual moving references. Run `python -m studio run "$P" plan` for Astra to produce final techniques including parts. Run `python -m studio run "$P" plan-review` for a separate read-only Astra review and automatic seal or corrections. Rerun plan and plan-review on returns.
+
+After clearance, run `python -m studio run "$P" build`. The runtime creates worker-specific briefs, probes eligible Terra 6.1 and Luna 6 candidates with identical short timed read-only inference probes per effort, executes phases, validates results and writes ordered `shots.json`. Results are cached up to 24 hours for the same candidates. One candidate needs no probe. Run `python -m studio run "$P" review` for the actual visual-review packet and independent read-only Astra review with automatic submission. For returned shots, rerun build with repeated `--shot ID` flags, then review again. Keep playback and reference evidence available. Low-level commands support inspection and recovery. Hand-edited forms cannot clear without runtime records.
+
+The project must be writable by the local Codex CLI. Model discovery and the ability to start a thread can differ. `routes --live` reports what is advertised. The launcher requests the exact Astra model, checks the thread response and rejects a failed turn or a reroute. An unavailable Astra role stays pending. It never falls back to a worker. The one-word speed probes measure elapsed response time and do not use a paid priority tier.
 
 ```sh
-python -m studio pyramid
-python -m studio check "$P" --through techniques
+python -m studio run "$P" mark
 python -m studio references "$P"
-# After checking terms, run the scout within the authorized batch budget.
+# Once public search terms and a budget are established, the scout collects and screens video.
 python -m studio references "$P" --fetch --max-usd 0.25
-# Have the director finish each look from the screened candidates before submission.
-python -m studio scene-review "$P"
+python -m studio run "$P" plan
+python -m studio run "$P" plan-review
+python -m studio run "$P" build
+python -m studio run "$P" review
 ```
 
-Give the printed folder to `scene_director_reviewer` for an independent decision on every scene. After the reviewer completes `review.json`, process the decisions.
+Stop on any error. The sample budget is illustrative. Set it to the authorized ceiling. No automatic Apify calls are made by the launcher. A director or reviewer returns JSON through a read-only thread. Only implementation roles write output assets. The launcher records thread and turn IDs, role, model, speed selection, per-part tests and content bindings under `execution/` and in the review folders. The records guard against stale or mismatched work. They cannot prove playback or authenticate a project against someone able to rewrite all local files. Existing productions need a current plan run and independent review before building. Preserve the existing takes, licensed sources and reference cache.
 
-```sh
-python -m studio seal "$P" techniques
-python -m studio clearance "$P"
-python -m studio dispatch "$P"
-```
-
-If the seal fails, stop visual production. Send `corrections.csv` to `scene_director`, submit the corrected plan with `scene-review` and have the reviewer check all fixes and scene decisions. Resolve pending checks in the current form. Repeat until clearance succeeds.
-
-Dispatch prints one batch per applicable visual role. Send the paths in `briefs` to the indicated model at the stated effort. Each `out/dispatch/<approval>/ID.json` includes only that scene, its spoken section, the exact frame count and local cue frames in choice order. The director owns the build instructions. The execution agent owns the files. In 3D, stage the set first, then have camera and lighting work from it, then return to the same motion_3d worker. For a repair, `python -m studio dispatch "$P" --shot V01` narrows the batch. Send only the affected tasks, then repeat the necessary downstream checks.
-
-Follow [the motion guide](motion.md). Use separate people or agents for 2D style, composition and animation. The Three.js scene artist hands off to lighting and camera specialists and integrates their work. The footage specialist prepares sourced footage and evidence. Artists send component requests to component_designer. For new requests after dispatch, send the same approved shot brief to the designer. The editor gathers `shots/ID.json` into `shots.json` in technique order.
+Follow [the motion guide](motion.md), use licensed sources and GPT Image for missing artwork, and preserve provenance.
 
 Every clip record needs `id`, project-relative `file`, `offset` in seconds, `source`, `license` and `review`. Document composite ingredients too. Each clip must supply at least `round(end * 24) - round(start * 24)` frames after its offset. Source audio is removed. Plan any essential synchronous sound in the later effects pass.
 
@@ -109,7 +104,7 @@ python -m studio mix "$P"
 
 ### Existing productions
 
-For projects created with the earlier sound-first workflow, retain the script, voice takes, licensed sources and usable finished shots. For each old treatment, replace free-form technique names with exact catalog entries, add objectives, source and continuity notes, timed choices, a visual alternative, an acceptance test and a spatial brief for each 3D shot as shown in the [example](../examples/harbour/techniques.json). Add scene queries and collect new references. Write a look for each beat. Submit the migrated plan for independent scene review and a fresh seal before rebuilding picture. Reassess the existing music against the narrated movie, seal it and run preview. Reassess effects against the scored movie. Re-render 3D shots with the current runner for a render record. Reuse only OpenGameArt cues with current source records and an audition comparison. Replace other cues before sealing. Old approvals cannot substitute for the two new screenings. The earlier `icons` command and technique-level `icons` list remain supported for compatibility. Use shot-level artwork for new props and parts.
+For projects created with the earlier sound-first workflow, retain the script, voice takes, licensed sources and usable finished shots. For each old treatment, replace free-form technique names with exact catalog entries, add objectives, source and continuity notes, timed choices, a visual alternative, an acceptance test and a spatial brief for each 3D shot as shown in the [example](../examples/harbour/techniques.json). Add scene queries and collect new references. Write a look for each beat. Run plan and plan-review for the migrated plan before rebuilding picture. Reassess the existing music against the narrated movie, seal it and run preview. Reassess effects against the scored movie. Re-render 3D shots with the current runner for a render record. Reuse only OpenGameArt cues with current source records and an audition comparison. Replace other cues before sealing. Old approvals cannot substitute for the two new screenings. The earlier `icons` command and technique-level `icons` list remain supported for compatibility. Use shot-level artwork for new props and parts.
 
 ## 6. Caption and export a review candidate
 

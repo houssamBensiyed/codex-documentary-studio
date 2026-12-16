@@ -183,12 +183,12 @@ def score(root, f, m, ready=False):
     return 1 - silence / end
 
 
-def validate(root, through="sfx", ready=False):
+def validate(root, through="sfx", ready=False, *, scenes=None):
     from .direction import details, validate_scene
 
     f = film(root)
     sections = {s["id"]: s for s in f["sections"]}
-    v = read(root, "techniques")
+    v = read(root, "techniques") if scenes is None else scenes
     rows(v, f["target_seconds"], contiguous=True, frame_grid=True)
     for r in v:
         fields(r, "section", "technique", "why", "movement")

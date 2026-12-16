@@ -62,6 +62,7 @@ Use a consecutive array of scenes spanning the film. Split at narration section 
 | `alternative` | A different `technique`, its `category` and a `why` explaining the tradeoff. The category can be the same. |
 | `acceptance` | Describe a specific visible test including the cue frame and final hold. This follows the assignment into independent review. |
 | `spatial` | Required only for mode `3d`. Supply the six fields below. |
+| `parts` | Final plan only. Assign every distinct output, layer, cue and integration step to a named worker as described below. |
 | `responses` | On a return, map each full correction ID to the change made. |
 
 A 3D selection and `mode: 3d` must agree. Choose at least one of `01 / 3D reconstructions`, `03 / 3D reconstruction`, `03 / 3D animation` or `04 / 3D object showcases`. A low-poly styling choice alone does not request a 3D build. Give each `spatial` field a distinct instruction. Use [V01](../examples/harbour/techniques.json) as a worked handoff.
@@ -88,25 +89,49 @@ Each item in `choices` has a two-digit category, exact technique label, verbatim
 
 Category 12 and audio-driven transitions describe intent. The music specialist still watches the finished narrated picture before selecting tracks. The SFX specialist watches the scored cut before choosing effects. Follow the [screening order](sound.md).
 
-## Submit and return decisions
+## Specify every part before building
 
-The coordinator runs the following commands after section takes are available. The first command also works on the text-only example. It checks names, fields, time bounds and quoted phrases. It cannot judge whether a visual is meaningful or a word lands at the proposed time.
+The director returns a complete array in film order. A draft can omit `parts`. A final plan must cover every non-audio choice at its cue, each declared icon, every worker for that mode and the final output. Include separate instructions for independently moving objects, lighting, camera, text, masks, overlays, transitions and holds whenever they occur. Several parts may share an output file. Keep their targets, steps and observable tests distinct. A second Astra reviewer returns scenes with missing or ambiguous instructions.
 
-```sh
-P=projects/airlift
-python -m studio check "$P" --through techniques
-python -m studio scene-review "$P"
+For a 240-frame 3D shot, the camera assignment could read as follows.
+
+```json
+{
+  "id": "camera",
+  "worker": "camera_3d",
+  "choices": [0, 1],
+  "from_frame": 0,
+  "to_frame": 240,
+  "target": "Desk lip and ticket plane",
+  "steps": [
+    "Set the entry focus to 0.52 m on the desk lip and frame the ticket behind it.",
+    "Reach the ticket plane at f78 with a 28 degree vertical field of view. Hold the final pose from f190."
+  ],
+  "output": "shots/V01.camera.json",
+  "values": [
+    {"path": ["keys", 1, "frame"], "value": 78},
+    {"path": ["keys", 1, "fov"], "value": 28}
+  ],
+  "test": "At f78 the complete title is sharp. From f190 the upper edge stays level."
+}
 ```
 
-Give a separate `scene_director_reviewer` the printed `direction/<version>/` folder, full pyramid, research and takes. The folder contains the submitted `plan.json` and a pending `review.json`. The reviewer edits only that form. Repeating the command on the same submission resumes it. Keep previous folders for the production record.
+Use zero-based `choices` and optional `icons` indexes. Keep frames local at 24 fps with an exclusive `to_frame`. Assign the entire final output from frame zero through the last hold, with no gaps. Scenes using the same style token must agree on its value. A component_designer part must cover each declared icon using its `icons` list. Give each part at least two ordered steps. Use a project-relative `output` from the [worker file table](motion.md#who-owns-each-file). For each JSON output include `values` with the exact fields that determine the result. Paths traverse object names and zero-based array indexes. Specify numeric settings, coordinates, colors, words and frame numbers explicitly wherever relevant. Files with missing or different approved values fail validation. Other outputs use the worker test and independent visual review.
 
-First derive what the words establish and what remains uncertain. Then assess the proposal. Write a decision for every scene. Leave unavailable checks `pending`. Use `approve` only when all four checks pass and any previous defects have been retested.
+For 2D include style, frame, motion tracks and the final MP4. For 3D split motion_3d into the initial scene file and the final MP4, with separate lighting_3d and camera_3d parts between them. A footage_assignator part names the actual licensed source or cut in the shot record. See [all three scenes](../examples/harbour/techniques.json) and [the validation rules](../studio/parts.py). If a worker needs a new component or a design change, return it to Astra for a new plan and review.
+
+## Submit and return decisions
+
+Run `python -m studio run "$P" mark` for Astra to create the timed draft. After the reference scout, run `python -m studio run "$P" plan` to produce the final techniques and parts. Run `python -m studio run "$P" plan-review` to prepare the packet and launch a separate read-only Astra reviewer. The runtime seals automatically or returns corrections. On returns rerun plan and plan-review until clearance. See [parts](../studio/parts.py) and the [example](../examples/harbour/techniques.json). Low-level commands remain available for inspection and recovery, but hand-edited forms cannot clear without runtime records.
+
+First derive what the words establish and what remains uncertain. Then assess the proposal. Write a decision for every scene. Leave unavailable checks `pending`. Use `approve` only when all four scene checks and each part pass and any previous defects have been retested.
 
 | Review field | Required observation |
 | --- | --- |
 | `fit` | Connect this spoken claim to the proposed picture. Name any mismatch or missing information. |
 | `selection` | Assess each chosen technique, cue, time, compatibility, TV readability and the alternative. |
 | `integrity` | Check sources, labels and uncertainty. Look for changes in place, date, person, scale or cause. |
+| `parts` | Map every part ID to a distinct assessment of the target, executable steps, exact controls and acceptance test. |
 | `continuity` | Check both sides of the cut, repetition, premature answers and the intended sound. |
 
 Use `revise` for an identifiable defect. Specify a problem in `fit`, a concrete replacement in `fix` and an observable acceptance test in `retest`. A valid technique can still tell the wrong story. For example, this review would return an unsuitable proposal for V03.
@@ -124,20 +149,8 @@ Use `revise` for an identifiable defect. Specify a problem in `fit`, a concrete 
 }
 ```
 
-The reviewer returns scene IDs, times and findings to the coordinator. The coordinator processes the decisions, including returns, with the seal command.
-
-```sh
-python -m studio seal "$P" techniques
-python -m studio status "$P"
-```
-
-- **Returned** — The seal fails. Send the timecoded `corrections.csv` to the original director. Each row identifies the worker, scene, section, defect, fix and acceptance test. Keep the original decision intact. Changing the verdict on the same rejected plan cannot clear it.
-- **Pending** — The seal fails. Give the reviewer the missing materials or checks. Complete the current form. Never fill it in for the reviewer.
-- **Revised** — The director changes the treatment and writes a reply in that scene, for example `"responses": {"679564d63ca4/V03": "Kept the ticket and introduced the passenger list as a question."}`. Use the actual ID from the CSV. Submit again with `scene-review`. The reviewer checks every scene on the new version and records findings under each generated `rechecks` key. Return continuing defects again. Keep prior responses and verify earlier fixes throughout the correction rounds.
-- **Approved** — When every scene passes, the seal succeeds. Run `python -m studio clearance "$P"` before assigning [visual production](motion.md).
-
-Changes to the submitted script, takes, research file, catalog or scene plan require a new review. An edited review invalidates a prior seal. The studio checks version and role records. The coordinator is responsible for assigning a genuinely independent reviewer and providing playback. The [final-film reviews](review.md) still check the actual encoded result.
+A return creates timecoded requests in the current direction folder. The director changes the rejected treatment and puts a reply under each request ID in `responses`. The reviewer repeats the checks and records each retest under `rechecks`. Changes to the script, takes, research, catalog or scene plan require a new review. Preserve review history and provide actual playback. The [final-film reviews](review.md) still check the encoded result.
 
 ## Review the completed shot
 
-Plan approval authorizes visual production; it does not approve the eventual render. Preserve each selected Pinterest video and its exact asset identity with the scene's detailed analysis and treatment so an independent `visual_reference_reviewer` can compare the moving reference with the completed moving shot. Follow the per-shot review and revision loop in [motion](motion.md#independent-completed-shot-review) before assembly. An unavailable reference or playback leaves the relevant review pending. Final-film reviews remain independent and required.
+Plan approval authorizes visual production. It does not approve the eventual render. Preserve each selected Pinterest video and its exact asset identity with the scene's detailed analysis and treatment so an independent `visual_reference_reviewer` can compare the moving reference with the completed moving shot. Follow the per-shot review and revision loop in [motion](motion.md#independent-completed-shot-review) before assembly. An unavailable reference or playback leaves the relevant review pending. Final-film reviews remain independent and required.

@@ -27,7 +27,11 @@ def compare(root, shot, choice):
     items = packet["inputs"]["items"]
     require(shot in items, "Shot is not in the current visual review")
     require(visual_review.snapshot(root, set(items)) == packet["inputs"], "Visual review bindings are stale; prepare a new packet")
-    item = items[shot]
+    return create(root, folder, shot, items[shot], choice)
+
+
+def create(root, folder, shot, item, choice):
+    """Use an already validated packet when preparing a whole review batch."""
     studies = [s for s in item["scene"]["look"]["studies"] if s["choice"] == choice]
     require(len(studies) == 1, "Unknown or duplicate study choice")
     study = studies[0]

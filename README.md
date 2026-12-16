@@ -8,7 +8,9 @@ After approval, the visual team builds the shots. An independent Astra reviewer 
 
 ## Model routing and design
 
-Run `python -m studio routes` to inspect the 23 Codex profiles. **Astra 6.3** writes and revises the full documentary script as `story_editor`. Separate Astra 6.3 roles plan and independently review the shots and review music and SFX selections before sealing. **Terra 6.1** handles research, visual construction, sound selection and final playback reviews. **Luna 6** handles camera, lighting, narration operations and finishing. The [coordinator](AGENTS.md#assign-models-before-production) passes one batch per relevant role. `python -m studio dispatch PROJECT` writes compact shot briefs after approval. Codex launches the agents. Availability and usage limits depend on your host.
+Astra 6.3 writes the script and directs each scene at high reasoning effort for the visual plan. Separate Astra threads check the plan and the actual renders. Only eligible Terra 6.1 and Luna 6 workers build them. Each worker receives its assigned parts, exact settings and tests. Each review is tied to the files it checked.
+
+Run `python -m studio routes --live` to inspect the local Codex app server without starting inference. The [production commands](docs/production.md) require the Codex CLI and model access. They launch real turns that consume quota. The first build times a short read-only probe on each eligible worker at each required effort. The winner is the fastest on that sample. Full task duration varies. The studio caches measurements for up to 24 hours and skips probes for a single candidate.
 
 The [2D motion skill](.agents/skills/documentary-motion/SKILL.md) covers editorial layout, routes, quantitative graphics and reveal timing. The [Three.js skill](.agents/skills/documentary-three/SKILL.md) covers Fern-inspired reconstructions, real occlusion, staged geometry, lighting and camera motion. [Design sources](docs/design-sources.md) records the adaptations. The [scene reference skill](.agents/skills/documentary-references/SKILL.md) covers scene-specific Apify searches and includes [116 analyzed examples](.agents/skills/documentary-references/references/study.md). Music and effects come from OpenGameArt.org with separate search filters, audition tools and credit records.
 
@@ -36,12 +38,12 @@ python -m unittest discover -s tests -v
 npm ci
 npm test
 npm run render:3d -- examples/harbour V01 --check
-python -m studio routes
+python -m studio routes --live
 ```
 
 The [30-second example](examples/harbour) is a fictional ticket puzzle. It contains text only. After installation the checks run offline without generating any artwork. Use `python -m studio --help` for all commands.
 
-## The 23 specialist roles
+## The 24 specialist roles
 
 | Stage | Who owns it | Result |
 | --- | --- | --- |
@@ -54,13 +56,14 @@ The [30-second example](examples/harbour) is a fictional ticket puzzle. It conta
 | 2D | style_2d → frame_2d → motion_2d | Typography and colors, composed layers, then animation |
 | Three.js | motion_3d → lighting_3d and camera_3d → motion_3d | Staged geometry, lights, camera movement, focus and depth of field, integrated render |
 | Archive | footage_assignator | Verified footage and evidence |
+| Completed shots | visual_reference_reviewer | Separate Astra assessment of every executed part, reference comparison, cut and repair |
 | Assembly | finishing_editor | `Picture.mp4` with narration |
 | Music | music_marker | Scored picture, cue comparisons and `Scored.mp4` |
 | Sound effects | sfx_marker | Effects tied to visible events and the approved score |
 | Export | finishing_editor | 1080p mixed and voice-only cuts, chapters, subtitles and source records |
 | Review | music_reviewer, sfx_reviewer, motion_2d_reviewer, motion_3d_reviewer, cinematography_reviewer | Independent playback, timecoded repairs and rechecks |
 
-[AGENTS.md](AGENTS.md) coordinates the [agent profiles](.codex/agents) and [documentary skill](.agents/skills/documentary/SKILL.md). Codex delegates the work. The CLI renders and validates the handoffs. It cannot independently establish that a person or model watched a film.
+[AGENTS.md](AGENTS.md) coordinates the [agent profiles](.codex/agents) and [documentary skill](.agents/skills/documentary/SKILL.md). The runtime launches the scene specialists and validates their handoffs. It cannot independently establish that a person or model watched a film.
 
 ## Production guides
 

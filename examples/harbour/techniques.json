@@ -1,7 +1,14 @@
 [
   {
-    "id": "V01", "start": 0, "end": 10, "section": "S01", "mode": "3d",
-    "reference_queries": ["3D desk animation blender", "documentary evidence files motion graphics"],
+    "id": "V01",
+    "start": 0,
+    "end": 10,
+    "section": "S01",
+    "mode": "3d",
+    "reference_queries": [
+      "3D desk animation blender",
+      "documentary evidence files motion graphics"
+    ],
     "technique": "3D reconstructions",
     "narrative": "Open with a small puzzle about what an object can tell us.",
     "information": "A ticket was left on a desk. Nothing establishes its owner's journey.",
@@ -22,16 +29,181 @@
     },
     "acceptance": "At frame 0 the lip masks the slip. At 78 the whole slip is sharp. Hold through 239 with a readable label and no owner.",
     "choices": [
-      {"category":"01","technique":"3D reconstructions","reference_query":"3D desk animation blender","cue":"Suppose","at":0,"how":"Label the imagined room and use the desk lip to hide part of the ticket.","why":"The viewer shares the limited view behind the opening puzzle."},
-      {"category":"02","technique":"Rack focus","reference_query":"cinematic book page macro lighting","cue":"a ticket","at":3.25,"how":"Transfer focus from the near edge to the paper, then keep it sharp.","why":"Direct attention to the only clue as it is named."},
-      {"category":"07","technique":"Unanswered questions","reference_query":"documentary evidence files motion graphics","cue":"where that person went","at":7,"how":"Keep the owner and journey off screen through the end of the question.","why":"The viewer has time to consider what the clue can prove."}
+      {
+        "category": "01",
+        "technique": "3D reconstructions",
+        "reference_query": "3D desk animation blender",
+        "cue": "Suppose",
+        "at": 0,
+        "how": "Label the imagined room and use the desk lip to hide part of the ticket.",
+        "why": "The viewer shares the limited view behind the opening puzzle."
+      },
+      {
+        "category": "02",
+        "technique": "Rack focus",
+        "reference_query": "cinematic book page macro lighting",
+        "cue": "a ticket",
+        "at": 3.25,
+        "how": "Transfer focus from the near edge to the paper, then keep it sharp.",
+        "why": "Direct attention to the only clue as it is named."
+      },
+      {
+        "category": "07",
+        "technique": "Unanswered questions",
+        "reference_query": "documentary evidence files motion graphics",
+        "cue": "where that person went",
+        "at": 7,
+        "how": "Keep the owner and journey off screen through the end of the question.",
+        "why": "The viewer has time to consider what the clue can prove."
+      }
     ],
-    "alternative":{"category":"01","technique":"Stock footage","why":"A visible traveller would suggest an identity that the example leaves unknown."},
-    "icons": []
+    "alternative": {
+      "category": "01",
+      "technique": "Stock footage",
+      "why": "A visible traveller would suggest an identity that the example leaves unknown."
+    },
+    "icons": [],
+    "parts": [
+      {
+        "id": "desk",
+        "worker": "motion_3d",
+        "choices": [
+          0,
+          1,
+          2
+        ],
+        "from_frame": 0,
+        "to_frame": 240,
+        "target": "desk lip and ticket",
+        "steps": [
+          "Build the desk and raised front lip at the specified metre scale.",
+          "Place the ivory ticket on the desk and animate its slide from frame 60 to 78."
+        ],
+        "test": "At frame 0 the lip masks the ticket; at frame 78 the full ticket is visible.",
+        "output": "shots/V01.scene.json",
+        "values": [
+          {
+            "path": [
+              "materials",
+              "paper",
+              "roughness"
+            ],
+            "value": 0.95
+          },
+          {
+            "path": [
+              "materials",
+              "blotter",
+              "color"
+            ],
+            "value": "#203b40"
+          }
+        ]
+      },
+      {
+        "id": "camera",
+        "worker": "camera_3d",
+        "choices": [
+          0,
+          1,
+          2
+        ],
+        "from_frame": 0,
+        "to_frame": 240,
+        "target": "camera and focal plane",
+        "steps": [
+          "Start the camera behind the desk lip.",
+          "Dolly up and in, transferring focus to the ticket by frame 78 and settling by 190."
+        ],
+        "test": "The lip is sharp initially and the whole ticket is sharp at frame 78.",
+        "output": "shots/V01.camera.json",
+        "values": [
+          {
+            "path": [
+              "keys",
+              1,
+              "frame"
+            ],
+            "value": 78
+          },
+          {
+            "path": [
+              "keys",
+              1,
+              "fov"
+            ],
+            "value": 28
+          }
+        ]
+      },
+      {
+        "id": "light",
+        "worker": "lighting_3d",
+        "choices": [
+          0,
+          1,
+          2
+        ],
+        "from_frame": 0,
+        "to_frame": 240,
+        "target": "desk and ticket lighting",
+        "steps": [
+          "Place a warm window key high on camera left.",
+          "Add cool diffuse fill while retaining the rim and ticket contact shadows."
+        ],
+        "test": "The ticket is readable in a pool of light with a visible contact shadow.",
+        "output": "shots/V01.lights.json",
+        "values": [
+          {
+            "path": [
+              "lights",
+              1,
+              "color"
+            ],
+            "value": "#ffdeb0"
+          },
+          {
+            "path": [
+              "lights",
+              1,
+              "keys",
+              1,
+              "intensity"
+            ],
+            "value": 17
+          }
+        ]
+      },
+      {
+        "id": "render",
+        "worker": "motion_3d",
+        "choices": [
+          0,
+          1,
+          2
+        ],
+        "from_frame": 0,
+        "to_frame": 240,
+        "target": "reconstructed desk render",
+        "steps": [
+          "Integrate the approved camera and lighting plans with the animated scene.",
+          "Render 240 frames with the illustrative reconstruction disclosure."
+        ],
+        "test": "Playback shows the reveal and holds the anonymous ticket through frame 239.",
+        "output": "shots/V01.mp4"
+      }
+    ]
   },
   {
-    "id": "V02", "start": 10, "end": 20, "section": "S02", "mode": "2d",
-    "reference_queries": ["travel map animation route", "boat ship animation motion design sea"],
+    "id": "V02",
+    "start": 10,
+    "end": 20,
+    "section": "S02",
+    "mode": "2d",
+    "reference_queries": [
+      "travel map animation route",
+      "boat ship animation motion design sea"
+    ],
     "technique": "Route animation",
     "narrative": "Separate what is printed on the ticket from what happened.",
     "information": "The destination identifies an intended route and leaves the passenger unknown.",
@@ -44,16 +216,202 @@
     "disclosure": "Illustrative example",
     "acceptance": "At frame 96 follow the planned path. After frame 182 keep the empty boarding field visible without a passenger.",
     "choices": [
-      {"category":"10","technique":"Match cut","reference_query":"match cut paper transition motion design","cue":"The ticket","at":10,"how":"Align the upper paper edge across the change of medium.","why":"The same object remains the subject as the scene becomes a diagram."},
-      {"category":"04","technique":"Route animation","reference_query":"travel map animation route","cue":"where the ferry was going","at":14,"how":"Follow a dotted line labelled Planned destination to an unnamed harbour.","why":"The ferry symbol explains the ticket's destination without tracing a person's travel."},
-      {"category":"08","technique":"Question cards","reference_query":"kinetic typography question reveal motion graphics","cue":"who actually boarded","at":17.6,"how":"Hold the words Who boarded? beside an empty field.","why":"The unresolved identity stays visible after the route has settled."}
+      {
+        "category": "10",
+        "technique": "Match cut",
+        "reference_query": "match cut paper transition motion design",
+        "cue": "The ticket",
+        "at": 10,
+        "how": "Align the upper paper edge across the change of medium.",
+        "why": "The same object remains the subject as the scene becomes a diagram."
+      },
+      {
+        "category": "04",
+        "technique": "Route animation",
+        "reference_query": "travel map animation route",
+        "cue": "where the ferry was going",
+        "at": 14,
+        "how": "Follow a dotted line labelled Planned destination to an unnamed harbour.",
+        "why": "The ferry symbol explains the ticket's destination without tracing a person's travel."
+      },
+      {
+        "category": "08",
+        "technique": "Question cards",
+        "reference_query": "kinetic typography question reveal motion graphics",
+        "cue": "who actually boarded",
+        "at": 17.6,
+        "how": "Hold the words Who boarded? beside an empty field.",
+        "why": "The unresolved identity stays visible after the route has settled."
+      }
     ],
-    "alternative":{"category":"06","technique":"Reaction footage","why":"A face on the ferry would invite the viewer to assume a passenger boarded."},
-    "icons": [{"subject":"one small passenger ferry, side view","purpose":"mark the stated destination without showing any passengers"}]
+    "alternative": {
+      "category": "06",
+      "technique": "Reaction footage",
+      "why": "A face on the ferry would invite the viewer to assume a passenger boarded."
+    },
+    "icons": [
+      {
+        "subject": "one small passenger ferry, side view",
+        "purpose": "mark the stated destination without showing any passengers"
+      }
+    ],
+    "parts": [
+      {
+        "id": "ferry",
+        "worker": "component_designer",
+        "choices": [
+          1
+        ],
+        "from_frame": 80,
+        "to_frame": 240,
+        "target": "side-view passenger ferry",
+        "steps": [
+          "Generate a small side-view ferry without visible passengers.",
+          "Register the ferry layer on a transparent canvas for the route animation."
+        ],
+        "test": "The layer shows one recognizable ferry and no passengers.",
+        "output": "out/V02.layers.json",
+        "icons": [
+          0
+        ],
+        "values": [
+          {
+            "path": [
+              "ready"
+            ],
+            "value": true
+          }
+        ]
+      },
+      {
+        "id": "style",
+        "worker": "style_2d",
+        "choices": [
+          0,
+          1,
+          2
+        ],
+        "from_frame": 0,
+        "to_frame": 240,
+        "target": "paper diagram style",
+        "steps": [
+          "Set the ivory paper, muted amber and blue-grey palette to match the prior shot.",
+          "Specify readable type and dotted route treatments for the comparison."
+        ],
+        "test": "The palette and type keep the route and question legible.",
+        "output": "style.json",
+        "values": [
+          {
+            "path": [
+              "colors",
+              "ink"
+            ],
+            "value": "#132D35"
+          },
+          {
+            "path": [
+              "type",
+              "label",
+              "size"
+            ],
+            "value": 36
+          }
+        ]
+      },
+      {
+        "id": "frame",
+        "worker": "frame_2d",
+        "choices": [
+          0,
+          1,
+          2
+        ],
+        "from_frame": 0,
+        "to_frame": 240,
+        "target": "ticket, harbour and question layers",
+        "steps": [
+          "Align the ticket top edge to the previous shot and place it on the left.",
+          "Lay out the dotted route, unnamed harbour and empty boarding field."
+        ],
+        "test": "The ticket edge aligns at the cut and the empty identity field is readable.",
+        "output": "shots/V02.frame.json",
+        "values": [
+          {
+            "path": [
+              "background"
+            ],
+            "value": "paper"
+          }
+        ]
+      },
+      {
+        "id": "motion",
+        "worker": "motion_2d",
+        "choices": [
+          0,
+          1,
+          2
+        ],
+        "from_frame": 0,
+        "to_frame": 240,
+        "target": "ferry route and question",
+        "steps": [
+          "Animate the ferry along the dotted planned route to the harbour.",
+          "Reveal and hold Who boarded? beside the empty field after frame 182."
+        ],
+        "test": "At frame 96 the ferry follows the route; the question remains visible after 182.",
+        "output": "shots/V02.motion.json",
+        "values": [
+          {
+            "path": [
+              "tracks",
+              "route",
+              1,
+              "frame"
+            ],
+            "value": 96
+          },
+          {
+            "path": [
+              "tracks",
+              "route",
+              2,
+              "frame"
+            ],
+            "value": 164
+          }
+        ]
+      },
+      {
+        "id": "render",
+        "worker": "motion_2d",
+        "choices": [
+          0,
+          1,
+          2
+        ],
+        "from_frame": 0,
+        "to_frame": 240,
+        "target": "completed route diagram",
+        "steps": [
+          "Integrate the ferry layer and the approved frame and motion instructions.",
+          "Render 240 frames with the illustrative example disclosure."
+        ],
+        "test": "Playback preserves the paper match and holds the unanswered boarding question.",
+        "output": "shots/V02.mp4"
+      }
+    ]
   },
   {
-    "id": "V03", "start": 20, "end": 30, "section": "S03", "mode": "2d",
-    "reference_queries": ["paper receipt animation motion graphics", "documentary newspaper text highlight animation"],
+    "id": "V03",
+    "start": 20,
+    "end": 30,
+    "section": "S03",
+    "mode": "2d",
+    "reference_queries": [
+      "paper receipt animation motion graphics",
+      "documentary newspaper text highlight animation"
+    ],
     "technique": "Evidence comparison",
     "narrative": "Answer the opening puzzle by identifying what further evidence might help.",
     "information": "A purchase and a boarding are different claims. A passenger list would be a source to check.",
@@ -65,11 +423,166 @@
     "acceptance": "From frame 180 hold both questions with no marks implying a confirmed boarding.",
     "source_plan": "Use editorial labels based on S03 only. No invented passenger list, signatures, names or archival facsimiles.",
     "choices": [
-      {"category":"05","technique":"Evidence comparison","reference_query":"document comparison motion graphics","cue":"A ticket records a purchase","at":20,"how":"Pair Ticket with Purchase and place Boarding? on the unresolved side.","why":"Comparing what each source might establish makes the missing inference explicit."},
-      {"category":"07","technique":"Gradual revelation","reference_query":"paper receipt animation motion graphics","cue":"Perhaps a passenger list","at":27.5,"how":"Reveal Passenger list? beneath Boarding? and hold the question marks.","why":"The final words introduce a possible next check without promising that a record exists."},
-      {"category":"12","technique":"Silence","cue":"passenger list","at":29,"how":"Leave the last beat free of musical resolution while preserving the voice.","why":"Give the viewer a moment to read the unanswered question."}
+      {
+        "category": "05",
+        "technique": "Evidence comparison",
+        "reference_query": "document comparison motion graphics",
+        "cue": "A ticket records a purchase",
+        "at": 20,
+        "how": "Pair Ticket with Purchase and place Boarding? on the unresolved side.",
+        "why": "Comparing what each source might establish makes the missing inference explicit."
+      },
+      {
+        "category": "07",
+        "technique": "Gradual revelation",
+        "reference_query": "paper receipt animation motion graphics",
+        "cue": "Perhaps a passenger list",
+        "at": 27.5,
+        "how": "Reveal Passenger list? beneath Boarding? and hold the question marks.",
+        "why": "The final words introduce a possible next check without promising that a record exists."
+      },
+      {
+        "category": "12",
+        "technique": "Silence",
+        "cue": "passenger list",
+        "at": 29,
+        "how": "Leave the last beat free of musical resolution while preserving the voice.",
+        "why": "Give the viewer a moment to read the unanswered question."
+      }
     ],
-    "alternative":{"category":"06","technique":"Landscape","why":"A harbour view establishes a place but cannot show the difference between buying and boarding."},
-    "icons": []
+    "alternative": {
+      "category": "06",
+      "technique": "Landscape",
+      "why": "A harbour view establishes a place but cannot show the difference between buying and boarding."
+    },
+    "icons": [],
+    "parts": [
+      {
+        "id": "style",
+        "worker": "style_2d",
+        "choices": [
+          0,
+          1
+        ],
+        "from_frame": 0,
+        "to_frame": 240,
+        "target": "comparison typography and palette",
+        "steps": [
+          "Use the existing ivory paper and muted blue-grey style suite.",
+          "Set matching type for the purchase and boarding columns."
+        ],
+        "test": "Both columns share the established palette and remain readable.",
+        "output": "style.json",
+        "values": [
+          {
+            "path": [
+              "colors",
+              "ink"
+            ],
+            "value": "#132D35"
+          },
+          {
+            "path": [
+              "type",
+              "label",
+              "size"
+            ],
+            "value": 36
+          }
+        ]
+      },
+      {
+        "id": "frame",
+        "worker": "frame_2d",
+        "choices": [
+          0,
+          1
+        ],
+        "from_frame": 0,
+        "to_frame": 240,
+        "target": "ticket and evidence comparison",
+        "steps": [
+          "Place Ticket and Purchase on the left and Boarding? on the right.",
+          "Leave space beneath Boarding? for Passenger list? with no invented names."
+        ],
+        "test": "The frame distinguishes purchase from an unconfirmed boarding.",
+        "output": "shots/V03.frame.json",
+        "values": [
+          {
+            "path": [
+              "layers",
+              7,
+              "text"
+            ],
+            "value": "Passenger list?"
+          },
+          {
+            "path": [
+              "layers",
+              7,
+              "xy"
+            ],
+            "value": [
+              989,
+              616
+            ]
+          }
+        ]
+      },
+      {
+        "id": "motion",
+        "worker": "motion_2d",
+        "choices": [
+          0,
+          1
+        ],
+        "from_frame": 0,
+        "to_frame": 240,
+        "target": "passenger list question",
+        "steps": [
+          "Keep the purchase column visible as the comparison grows.",
+          "Begin the Passenger list? reveal on frame 180 and hold the complete phrase from frame 192."
+        ],
+        "test": "Both questions remain legible from frame 180 without a confirmation mark.",
+        "output": "shots/V03.motion.json",
+        "values": [
+          {
+            "path": [
+              "tracks",
+              "possible",
+              1,
+              "frame"
+            ],
+            "value": 180
+          },
+          {
+            "path": [
+              "tracks",
+              "possible",
+              2,
+              "frame"
+            ],
+            "value": 192
+          }
+        ]
+      },
+      {
+        "id": "render",
+        "worker": "motion_2d",
+        "choices": [
+          0,
+          1
+        ],
+        "from_frame": 0,
+        "to_frame": 240,
+        "target": "completed evidence comparison",
+        "steps": [
+          "Apply the approved layout and timed question reveal.",
+          "Render 240 frames and hold the final comparison through frame 239."
+        ],
+        "test": "Playback keeps both questions readable and implies no confirmed boarding.",
+        "output": "shots/V03.mp4"
+      }
+    ]
   }
 ]

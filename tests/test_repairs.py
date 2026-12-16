@@ -18,7 +18,10 @@ class Repairs(Project):
         row = form['scenes']['V02']
         key = next(iter(row['comparisons']))
         row['comparisons'][key]['decision'] = 'revise'
-        row.update(decision='revise', fixes=[{'choice': int(key), 'at': 11, 'worker': 'motion_2d',
+        parts = plan.read(self.folder, 'manifest')['inputs']['items']['V02']['scene']['parts']
+        part = next(p for p in parts if p['worker'] == 'motion_2d' and int(key) in p['choices'])
+        row['parts'][part['id']]['decision'] = 'revise'
+        row.update(decision='revise', fixes=[{'part': part['id'], 'choice': int(key), 'at': 11, 'worker': 'motion_2d',
                    'problem': 'Map moves before narration', 'fix': 'Delay six frames',
                    'retest': 'First movement lands on harbour'}])
         plan.save(self.folder / 'review.json', form)

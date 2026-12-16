@@ -14,11 +14,13 @@ from .spotting import checksum
 
 REVIEWER = "visual_reference_reviewer"
 MODEL = "gpt-6.3-astra"
-COLUMNS = ("id", "scene", "choice", "at", "worker", "problem", "fix", "retest")
+COLUMNS = ("id", "scene", "part", "choice", "at", "worker", "problem", "fix", "retest")
 
 
 def snapshot(root, only=None):
     locked(root, "techniques")
+    from . import execution
+    approval = read(root, "locks/techniques")["signature"]
     _, packet = direction.current(root)
     inputs = packet["inputs"]
     sections = {section["id"]: section for section in inputs["film"]["sections"]}
@@ -45,6 +47,7 @@ def snapshot(root, only=None):
         require(clip not in reference_hashes,
                 f"{sid} reference footage cannot be the finished shot")
         items[sid] = {
+            "execution": execution.check_build(root, scene, shot, approval),
             "scene": scene,
             "section": section,
             "voice": {
@@ -72,7 +75,7 @@ def snapshot(root, only=None):
                            frames=neighbor["frames"], sha256=neighbor["sha256"],
                            start=scenes[j]["start"], end=scenes[j]["end"])
             items[sid]["neighbors"][edge] = cut
-    return {"approval": read(root, "locks/techniques")["signature"], "ids": ids, "items": items}
+    return {"approval": approval, "ids": ids, "items": items}
 
 
 def current(root):
@@ -103,6 +106,8 @@ def blank(item, requests):
             }
             for study in item["scene"]["look"]["studies"]
         },
+        "parts": {p["id"]: {"frame": None, "observed": "", "decision": "pending"}
+                  for p in item["scene"]["parts"]},
         "fixes": [],
         "rechecks": {issue["id"]: "" for issue in requests},
     }
@@ -225,20 +230,47 @@ def inspect_row(sid, item, row, rechecks, observations):
         if pair["decision"] == "revise":
             rejected.add(choice)
 
+    parts = {p["id"]: p for p in scene["parts"]}
+    assessments = row.get("parts")
+    require(isinstance(assessments, dict) and set(assessments) == set(parts),
+            f"{sid} assess every part")
+    rejected_parts = set()
+    part_observations = set()
+    for pid, part in parts.items():
+        assessment = assessments[pid]
+        direction.details(assessment, f"{sid} part {pid}", "observed")
+        frame = assessment.get("frame")
+        note = " ".join(assessment["observed"].casefold().split())
+        require(type(frame) is int and part["from_frame"] <= frame < part["to_frame"]
+                and note not in part_observations and assessment.get("decision") in ("approve", "revise"),
+                f"{sid} part {pid} needs a distinct observation and valid frame")
+        part_observations.add(note)
+        if assessment["decision"] == "revise":
+            rejected_parts.add(pid)
+
     replies = row.get("rechecks")
     require(isinstance(replies, dict) and set(replies) == set(rechecks)
             and all(direction.specific(reply) for reply in replies.values()),
             f"{sid} recheck each worker correction")
     fixes = row.get("fixes")
-    require(isinstance(fixes, list) and row.get("decision") == ("revise" if rejected else "approve"),
+    require(isinstance(fixes, list) and row.get("decision") == ("revise" if rejected or rejected_parts else "approve"),
             f"{sid} resolve the visual comparison decisions")
     owners = (*BRANCHES[scene["mode"]], "component_designer")
     for fix in fixes:
         direction.details(fix, sid, "worker", "problem", "fix", "retest")
         require(fix["worker"] in owners and inside(fix.get("at"), scene)
-                and type(fix.get("choice")) is int and fix["choice"] in rejected,
+                and type(fix.get("choice")) is int and fix["choice"] in rejected
+                and fix.get("part") in rejected_parts
+                and fix["worker"] == parts[fix["part"]]["worker"]
+                and fix["choice"] in parts[fix["part"]]["choices"],
                 f"{sid} name a responsible worker, failed choice and film time")
+        part = parts[fix["part"]]
+        frame = round(fix["at"] * 24) - round(scene["start"] * 24)
+        frame = min(item["frames"] - 1, max(0, frame))
+        require(part["from_frame"] <= frame < part["to_frame"],
+                f"{sid} correction time must fall inside part {part['id']}")
     require({fix["choice"] for fix in fixes} == rejected, f"{sid} return each rejected choice")
+    require({fix["part"] for fix in fixes} == rejected_parts, f"{sid} return each rejected part")
     return fixes
 
 
@@ -284,6 +316,13 @@ def clearance(root, *, submit=False):
     folder, packet = current(root)
     inputs = packet["inputs"]
     require(snapshot(root, inputs["items"]) == inputs, "Stale visual review. Run visual-review again.")
+    from . import execution
+    plan_folder, plan_packet = direction.current(root)
+    director = execution.check_plan(root, plan_packet["inputs"])
+    plan_reviewer = execution.check_review(plan_folder, direction.REVIEWER, {director})
+    workers = {r["thread"] for item in inputs["items"].values()
+               for r in item["execution"].values()}
+    execution.check_review(folder, REVIEWER, workers | {director, plan_reviewer})
     if submit:
         result = evaluate(folder, packet)
         print("Visual review", result["status"], folder)

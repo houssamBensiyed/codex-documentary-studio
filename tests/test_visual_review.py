@@ -24,6 +24,8 @@ def reviewed(folder):
                 reference=f"Source {sid} {key}", rendered=f"Render {sid} {key}",
                 comparison=f"Transfer {sid} {key}", decision="approve",
             )
+        for part in item["scene"]["parts"]:
+            row["parts"][part["id"]].update(frame=part["from_frame"], observed=f"Observed {sid} {part['id']}", decision="approve")
         row["rechecks"] = {key: "Fixture retest " + key for key in row["rechecks"]}
     return form
 
@@ -128,8 +130,11 @@ class VisualReview(Project):
         row = form["scenes"]["V02"]
         key = next(iter(row["comparisons"]))
         row["comparisons"][key]["decision"] = "revise"
+        parts = plan.read(folder, "manifest")["inputs"]["items"]["V02"]["scene"]["parts"]
+        part = next(p for p in parts if p["worker"] == "motion_2d" and int(key) in p["choices"])
+        row["parts"][part["id"]]["decision"] = "revise"
         row.update(decision="revise", fixes=[{
-            "choice": int(key), "at": 11, "worker": worker,
+            "choice": int(key), "part": part["id"], "at": 11, "worker": worker,
             "problem": "Map moves before the narration cue", "fix": "Delay by six frames",
             "retest": "First move lands on 'harbour'",
         }])

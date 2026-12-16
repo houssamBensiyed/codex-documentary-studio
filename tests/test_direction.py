@@ -10,6 +10,10 @@ from studio import assets, direction, export, motion2d, plan
 def unrelated(scene):
     """A legitimate pair of techniques applied to the wrong story."""
     scene.update(
+        parts=[{"id": "V03_FOOTAGE", "worker": "footage_assignator", "choices": [0, 1],
+                "from_frame": 0, "to_frame": 240, "target": "Football stadium crowd",
+                "steps": ["Find a licensed match", "Select a wide crowd shot"],
+                "test": "Verify the crowd is visible", "output": "shots/V03.mp4"}],
         mode="footage",
         technique="Wide shot",
         movement="Pull out from a stand of fans to show a modern football stadium.",
