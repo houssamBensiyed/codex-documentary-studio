@@ -94,7 +94,8 @@ def mark(scene, section):
         "scene": sid, "section": section, "queries": terms,
         "claim": scene["information"], "purpose": scene["narrative"],
         "mode": scene["mode"], "range": [scene["start"], scene["end"]],
-        "cues": [[c["cue"], c["at"]] for c in scene["choices"]],
+        "cues": [[c["category"], c["technique"], c["cue"], c["at"], c["how"]]
+                 for c in scene["choices"]],
     }
 
 
@@ -140,15 +141,21 @@ def collect(root, *, fetch=False, max_usd=None, limit=6, only=None):
             base = root / "references" / "samples" / media
             board = base.with_suffix(".jpg")
             stats = base.with_suffix(".json")
-            if not board.is_file() or not stats.is_file():
+            clips = [base.with_suffix(".mp4"), base.with_suffix(".ts")]
+            if not board.is_file() or not stats.is_file() or not any(p.is_file() for p in clips):
                 try:
-                    jpg, metrics = sample(excerpt(pin["stream"]))
+                    data = excerpt(pin["stream"])
+                    jpg, metrics = sample(data)
                 except (ValueError, OSError, subprocess.SubprocessError):
                     continue
                 board.parent.mkdir(parents=True, exist_ok=True)
                 board.write_bytes(jpg)
+                clip = base.with_suffix(".mp4" if b"ftyp" in data[:32] else ".ts")
+                clip.write_bytes(data)
                 save(stats, metrics)
-            candidates[media] = {**pin, **read(base.parent, media)}
+            clip = next(p for p in clips if p.is_file())
+            candidates[media] = {**pin, **read(base.parent, media),
+                                 "clip": str(clip.relative_to(root))}
         save(root / "references" / f"{sid}.json",
              {"mark": digest(m), "actor": ACTOR, "candidates": candidates})
         counts[sid] = len(candidates)
@@ -179,6 +186,47 @@ def verify(root, scenes, story):
         require(number(at) and 0 <= at < item["samples"] / 6, f"{sid} invalid sample time")
         require(len({look[k].strip().casefold() for k in LOOK}) == len(LOOK),
                 f"{sid} separate observation from build directions")
-        path = root / "references/samples" / (media + ".jpg")
-        selected[sid] = {**item, "board": checksum(path)}
+        studies = look.get("studies")
+        require(isinstance(studies, list) and studies,
+                f"{sid} needs timecoded reference studies for its visual techniques")
+        # Sound choices are handled by the separate audio review.
+        needed = {i for i, choice in enumerate(scene["choices"])
+                  if choice["category"] != "12"}
+        covered = set()
+        sources = {}
+        for study in studies:
+            require(isinstance(study, dict), f"{sid} invalid reference study")
+            index = study.get("choice")
+            require(isinstance(index, int) and not isinstance(index, bool) and index in needed,
+                    f"{sid} study must identify a visual choice index")
+            require(index not in covered, f"{sid} duplicate visual choice study {index}")
+            covered.add(index)
+            key = study.get("media")
+            source = report["candidates"].get(key)
+            require(source and digest(source["stream"]) == key and MEDIA.fullmatch(source["stream"])
+                    and set(source["queries"]).intersection(m["queries"]),
+                    f"{sid} study must use a decoded reference from this scene")
+            start, end = study.get("from_s"), study.get("to_s")
+            require(number(start) and number(end) and 0 <= start < end <= source["samples"] / 6,
+                    f"{sid} invalid reference study time range")
+            details(study, sid + " reference study", "observed", "fit", "transfer", "do_not_copy")
+            evidence = study.get("evidence")
+            require(isinstance(evidence, list) and len(evidence) >= 3,
+                    f"{sid} reference study needs at least three timed observations")
+            times = []
+            for observation in evidence:
+                details(observation, sid + " reference evidence", "visible")
+                t = observation.get("at_s")
+                require(number(t) and start <= t < end, f"{sid} evidence time outside reference range")
+                times.append(t)
+            require(all(a < b for a, b in zip(times, times[1:])),
+                    f"{sid} reference evidence times must increase")
+            clip = source.get("clip")
+            require(clip in (f"references/samples/{key}.mp4", f"references/samples/{key}.ts"),
+                    f"{sid} missing local moving reference; collect again")
+            sources[key] = {**source, "clip_sha256": checksum(root / clip),
+                            "board": checksum(root / "references/samples" / (key + ".jpg"))}
+        require(needed == covered, f"{sid} missing reference studies for visual choices {sorted(needed - covered)}")
+        require(media in sources, f"{sid} primary reference must be used in a visual study")
+        selected[sid] = {"primary": media, "sources": sources, "studies": studies}
     return selected

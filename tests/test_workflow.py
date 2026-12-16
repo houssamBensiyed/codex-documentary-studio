@@ -14,7 +14,7 @@ from studio import direction, layers, opengameart, plan, routing, spotting, thre
 class Workflow(Project):
     def test_models_and_design_skills(self):
         profiles = routing.profiles()
-        self.assertEqual(len(profiles), 23)
+        self.assertEqual(len(profiles), 24)
         for role, profile in profiles.items():
             model = profile["model"]
             if role in routing.ASTRA_ROLES:
@@ -67,6 +67,7 @@ class Workflow(Project):
         self.assertEqual(brief["cue_frames"], [0, 78, 168])
         self.assertEqual(brief["frames"], 240)
         self.assertEqual(brief["scene"]["spatial"], self.get("techniques")[0]["spatial"])
+        self.assertEqual(brief["reference_studies"]["studies"], self.get("techniques")[0]["look"]["studies"])
         self.assertEqual(set(routing.dispatch(self.root, ["V01"])), set(routing.BRANCHES["3d"]))
         with self.assertRaisesRegex(ValueError, "Unknown shot"):
             routing.dispatch(self.root, ["V04"])

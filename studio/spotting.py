@@ -17,6 +17,9 @@ def inputs(root, role):
     source = "techniques" if role == "music" else "music"
     files = {"cut": checksum(root / "out" / CUTS[role]), "upstream": read(root, "locks/" + source)}
     if role == "music":
+        from .visual_review import clearance as visual_clearance
+
+        files["visual_review"] = visual_clearance(root)
         shots = read(root, "shots")
         files["shots"] = shots
         files["media"] = {n: checksum(local(root, n)) for n in sorted({s["file"] for s in shots})}

@@ -143,6 +143,9 @@ def conform(root, scene, shot, out):
 
 def picture(root):
     locked(root, "techniques")
+    from .visual_review import clearance as visual_clearance
+
+    visual_clearance(root)
     require(not artwork(root), "Unresolved scene artwork. Run the artwork command.")
     f = film(root)
     scenes = read(root, "techniques")

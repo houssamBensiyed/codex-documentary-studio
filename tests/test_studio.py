@@ -52,11 +52,22 @@ class Project(unittest.TestCase):
             media = plan.digest(stream)
             scene["look"] = dict(media=media, sample_s=1,
                                  **{key: "Fixture " + key for key in references.LOOK})
+            scene["look"]["studies"] = [
+                {"choice": i, "media": media, "from_s": 0, "to_s": 2,
+                 "evidence": [{"at_s": t, "visible": f"Fixture observation {t}"}
+                              for t in (0, 0.5, 1.5)],
+                 "observed": "Fixture visible movement", "fit": "Fixture scene fit",
+                 "transfer": "Fixture output frames and controls", "do_not_copy": "Fixture exclusions"}
+                for i, choice in enumerate(scene["choices"])
+                if choice["category"] != "12"
+            ]
             m = references.mark(scene, sections[scene["section"]])
             self.put("references/" + sid, {"mark": plan.digest(m), "actor": references.ACTOR,
                      "candidates": {media: {"stream": stream, "samples": 12,
+                                            "clip": f"references/samples/{media}.mp4",
                                             "queries": m["queries"]}}})
             (folder / (media + ".jpg")).write_bytes(b"Fixture board")
+            (folder / (media + ".mp4")).write_bytes(b"Fixture video")
         self.put("techniques", scenes)
 
     def put(self, key, obj):
@@ -122,6 +133,7 @@ class Planning(Project):
         expected = {
             "researcher",
             "sound_director_reviewer",
+            "visual_reference_reviewer",
             "component_designer",
             "reference_scout",
             "story_editor",
@@ -363,8 +375,14 @@ class Audio(Project):
             scenes[1]["icons"] = []
             self.put("techniques", scenes)
             self.approve_plan()
-            for row in self.get("shots"):
+            shots = self.get("shots")
+            for row in shots:
+                row["review"] = "Fixture rights check"
                 (self.root / row["file"]).write_bytes(b"test file for hashing")
+            self.put("shots", shots)
+            from test_visual_review import approve_visual
+
+            approve_visual(self.root)
         (self.root / "out" / spotting.CUTS[role]).write_bytes(b"reference for contract test")
         path = spotting.issue(self.root, role)
         if complete:
@@ -496,9 +514,14 @@ class Audio(Project):
         self.screening("music")
         plan.seal(self.root, "music")
         (self.root / "shots/V01.mp4").write_bytes(b"different")
-        with self.assertRaisesRegex(ValueError, "Stale music"):
+        with self.assertRaisesRegex(ValueError, "Stale visual review"):
             plan.locked(self.root, "music")
         plan.locked(self.root, "techniques")
+        from test_visual_review import approve_visual
+
+        approve_visual(self.root)
+        with self.assertRaisesRegex(ValueError, "Stale music"):
+            plan.locked(self.root, "music")
 
     def test_quiet_word_trailing_into_pause(self):
         v = tone(8, peak=0.14)

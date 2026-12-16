@@ -45,6 +45,7 @@ def main():
         "references": "Plan Pinterest searches or explicitly fetch a bounded video batch",
         "sound-review": "Request independent Astra review before sealing selections",
         "scene-review": "Submit a complete scene plan for independent preproduction review",
+        "visual-review": "Compare rendered shots with moving references before picture assembly",
         "clearance": "Check current scene approval before producing picture",
         "init": "Start an empty production",
         "check": "Validate editorial decisions without calling a provider",
@@ -73,6 +74,10 @@ def main():
             p.add_argument("--shot", action="append")
         if cmd == "sound-review":
             p.add_argument("kind", choices=opengameart.KINDS)
+        if cmd == "visual-review":
+            g = p.add_mutually_exclusive_group()
+            g.add_argument("--submit", action="store_true", help="Process Astra's completed review")
+            g.add_argument("--shot", action="append", help="Add a ready shot (repeatable)")
         if cmd == "dispatch":
             p.add_argument(
                 "--shot", action="append", help="Limit a repair to this shot (repeatable)"
@@ -147,6 +152,13 @@ def main():
                 prepare(root, args.kind)
             case "scene-review":
                 direction.prepare(root)
+            case "visual-review":
+                from . import visual_review
+
+                if args.submit:
+                    visual_review.clearance(root, submit=True)
+                else:
+                    visual_review.prepare(root, args.shot)
             case "clearance":
                 plan.locked(root, "techniques")
                 print("Scene plan approved for visual production")
@@ -188,6 +200,8 @@ def main():
                 (root / "out").mkdir(exist_ok=True)
                 captions(root, plan.film(root))
             case "status":
+                from . import visual_review
+
                 if (root / "direction/current.json").is_file():
                     folder, _ = direction.current(root)
                     print("Scene review folder", folder)
@@ -199,6 +213,21 @@ def main():
                             print("Return to scene_director:", folder / "corrections.csv")
                     else:
                         print("Awaiting independent scene review and submission")
+                if (root / "visual-review/current.json").is_file():
+                    try:
+                        folder, _ = visual_review.current(root)
+                        print("Visual review folder", folder)
+                        if (folder / "result.json").exists():
+                            state = plan.read(folder, "result")
+                            if state["requests"]:
+                                print("Return to visual workers", folder / "corrections.csv")
+                            for sid, reason in state["pending"].items():
+                                print(sid, reason)
+                        visual_review.clearance(root)
+                    except (ValueError, KeyError, FileNotFoundError) as error:
+                        print("Visual review pending or changed.", error)
+                    else:
+                        print("Rendered shots approved")
                 for stage in plan.STAGES:
                     try:
                         plan.locked(root, stage)

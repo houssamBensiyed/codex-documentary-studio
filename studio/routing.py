@@ -6,7 +6,7 @@ from pathlib import Path
 from .plan import film, locked, read, require, save
 
 PLANNERS = {"scene_director", "scene_director_reviewer"}
-ASTRA_ROLES = PLANNERS | {"story_editor", "sound_director_reviewer"}
+ASTRA_ROLES = PLANNERS | {"story_editor", "sound_director_reviewer", "visual_reference_reviewer"}
 WORKERS = {"gpt-6-luna", "gpt-6.1-terra"}
 BRANCHES = {
     "2d": ("style_2d", "frame_2d", "motion_2d"),
@@ -59,6 +59,9 @@ def dispatch(root, only=None):
     routes = profiles()
     sections = {s["id"]: s for s in film(root)["sections"]}
     scenes = read(root, "techniques")
+    from .references import verify
+
+    references = verify(root, scenes, film(root))
     if only:
         require(set(only) <= {s["id"] for s in scenes}, "Unknown shot in dispatch")
     version = read(root, "locks/techniques")["signature"]
@@ -74,6 +77,7 @@ def dispatch(root, only=None):
             "approval": version,
             "section": sections[scene["section"]],
             "scene": scene,
+            "reference_studies": references[sid],
             "frames": count,
             "cue_frames": [
                 min(count - 1, max(0, round(choice["at"] * 24) - start))

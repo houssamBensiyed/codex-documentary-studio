@@ -63,3 +63,25 @@ class References(Project):
         with mock.patch("studio.references.subprocess.run", return_value=result):
             with self.assertRaisesRegex(ValueError, "movement"):
                 references.sample(b"video")
+
+    def test_each_visual_choice_needs_timed_scene_scoped_motion(self):
+        self.audio()
+        scenes = self.get("techniques")
+        original = scenes[0]["look"]["studies"]
+        scenes[0]["look"]["studies"] = original[:1]
+        self.put("techniques", scenes)
+        with self.assertRaisesRegex(ValueError, "missing reference studies"):
+            direction.prepare(self.root)
+        scenes[0]["look"]["studies"] = original
+        scenes[0]["look"]["studies"][0]["evidence"][1]["at_s"] = 2.5
+        self.put("techniques", scenes)
+        with self.assertRaisesRegex(ValueError, "outside reference range"):
+            direction.prepare(self.root)
+
+    def test_mutating_selected_motion_invalidates_approved_plan(self):
+        self.audio()
+        self.approve_plan()
+        media = self.get("techniques")[0]["look"]["media"]
+        (self.root / "references/samples" / (media + ".mp4")).write_bytes(b"different")
+        with self.assertRaisesRegex(ValueError, "stale"):
+            plan.locked(self.root, "techniques")

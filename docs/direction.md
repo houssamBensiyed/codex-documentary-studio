@@ -58,7 +58,7 @@ Use a consecutive array of scenes spanning the film. Split at narration section 
 | `source_plan`, `disclosure` | Source or research locator, provenance and limits. Specify visible disclosure for reconstruction, AI media and any potentially misleading illustration. |
 | `incoming`, `outgoing` | Opening state, connection to adjoining shots and the last readable state. |
 | `choices` | One or more applications. Supply a visual treatment even when narrative and sound choices matter. |
-| `reference_queries`, `look` | Short public search terms, selected media key and sample time, observed behavior, fit, rejected elements and precise visual build plan. |
+| `reference_queries`, `look` | Short public search terms and an executable shot plan. `look.studies` covers each non-audio choice with a compatible moving reference, exact source time range, three timed visible observations, scene fit, transfer to output frames and controls, and elements to exclude. See the reference skill for the schema. |
 | `alternative` | A different `technique`, its `category` and a `why` explaining the tradeoff. The category can be the same. |
 | `acceptance` | Describe a specific visible test including the cue frame and final hold. This follows the assignment into independent review. |
 | `spatial` | Required only for mode `3d`. Supply the six fields below. |
@@ -137,3 +137,7 @@ python -m studio status "$P"
 - **Approved** — When every scene passes, the seal succeeds. Run `python -m studio clearance "$P"` before assigning [visual production](motion.md).
 
 Changes to the submitted script, takes, research file, catalog or scene plan require a new review. An edited review invalidates a prior seal. The studio checks version and role records. The coordinator is responsible for assigning a genuinely independent reviewer and providing playback. The [final-film reviews](review.md) still check the actual encoded result.
+
+## Review the completed shot
+
+Plan approval authorizes visual production; it does not approve the eventual render. Preserve each selected Pinterest video and its exact asset identity with the scene's detailed analysis and treatment so an independent `visual_reference_reviewer` can compare the moving reference with the completed moving shot. Follow the per-shot review and revision loop in [motion](motion.md#independent-completed-shot-review) before assembly. An unavailable reference or playback leaves the relevant review pending. Final-film reviews remain independent and required.

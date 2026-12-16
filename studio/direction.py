@@ -215,6 +215,11 @@ def treatment(scene):
     # Changing a search result or its timecode alone cannot resolve a direction note.
     routed["look"] = {k: scene.get("look", {}).get(k)
                       for k in ("movement", "lighting", "type", "overlays", "build")}
+    routed["look"]["studies"] = [
+        {**{k: study.get(k) for k in ("choice", "observed", "fit", "transfer", "do_not_copy")},
+         "evidence": [entry.get("visible") for entry in study.get("evidence", [])]}
+        for study in scene.get("look", {}).get("studies", [])
+    ]
     return digest(routed)
 
 
