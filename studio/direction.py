@@ -216,7 +216,7 @@ def treatment(scene):
     routed["look"] = {k: scene.get("look", {}).get(k)
                       for k in ("movement", "lighting", "type", "overlays", "build")}
     routed["look"]["studies"] = [
-        {**{k: study.get(k) for k in ("choice", "observed", "fit", "transfer", "do_not_copy")},
+        {**{k: study.get(k) for k in ("choice", "anchor_frame", "observed", "fit", "transfer", "do_not_copy")},
          "evidence": [entry.get("visible") for entry in study.get("evidence", [])]}
         for study in scene.get("look", {}).get("studies", [])
     ]

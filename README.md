@@ -4,7 +4,7 @@ A production workflow for researched YouTube documentaries made for TV viewing. 
 
 **Every scene gets an independent review before production.** The scene director chooses from the [complete pyramid](studio/pyramid.json) with 12 categories, 63 groups and 276 technique entries. The reviewer returns unsuitable scenes with a specific fix and a way to check it. A pending or rejected scene blocks visual production.
 
-After approval, the visual team builds the shots. The music specialist watches the narrated picture cut. The effects specialist then watches the same cut with its score. Each records what happens on screen and why their choice belongs there.
+After approval, the visual team builds the shots. An independent Astra reviewer [compares each finished technique with its moving reference](docs/motion.md#independent-completed-shot-review). Returned shots go back to the named workers for correction and review before assembly. The music specialist watches the narrated picture cut. The effects specialist then watches the same cut with its score. Each records what happens on screen and why their choice belongs there.
 
 ## Model routing and design
 
@@ -24,7 +24,7 @@ For a planning pass, add “Stop at the timed draft. Make no media provider call
 
 ## Installation
 
-Use Python 3.11+, FFmpeg with libx264 and AAC, and ffprobe. Projects with spatial scenes use the Three.js renderer with Node.js 20+, npm and a local Chromium browser. Run these commands from the repository root on macOS or Linux.
+Use Python 3.11+, FFmpeg with libx264, AAC and the drawtext filter for comparisons, and ffprobe. Projects with spatial scenes use the Three.js renderer with Node.js 20+, npm and a local Chromium browser. Run these commands from the repository root on macOS or Linux.
 
 ```sh
 python3 -m venv .venv

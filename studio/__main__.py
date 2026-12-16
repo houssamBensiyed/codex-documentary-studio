@@ -41,6 +41,7 @@ def main():
     )
     sub.add_parser("routes", help="Validate and list the model and effort for each Codex role")
     for cmd, helptext in {
+        "compare": "Create a local side-by-side visual review comparison",
         "dispatch": "Batch approved scene briefs by worker, optionally for specific shots",
         "references": "Plan Pinterest searches or explicitly fetch a bounded video batch",
         "sound-review": "Request independent Astra review before sealing selections",
@@ -67,6 +68,9 @@ def main():
     }.items():
         p = sub.add_parser(cmd, help=helptext)
         p.add_argument("project", type=Path)
+        if cmd == "compare":
+            p.add_argument("--shot", required=True)
+            p.add_argument("--choice", required=True, type=int)
         if cmd == "references":
             p.add_argument("--fetch", action="store_true")
             p.add_argument("--max-usd", type=float)
@@ -79,6 +83,7 @@ def main():
             g.add_argument("--submit", action="store_true", help="Process Astra's completed review")
             g.add_argument("--shot", action="append", help="Add a ready shot (repeatable)")
         if cmd == "dispatch":
+            p.add_argument("--corrections", action="store_true", help="Dispatch submitted visual review corrections")
             p.add_argument(
                 "--shot", action="append", help="Limit a repair to this shot (repeatable)"
             )
@@ -139,8 +144,13 @@ def main():
             return
         root = args.project.resolve()
         match args.cmd:
+            case "compare":
+                from .compare import compare
+
+                compare(root, args.shot, args.choice)
             case "dispatch":
-                print(json.dumps(routing.dispatch(root, args.shot), indent=2))
+                dispatch = routing.dispatch_corrections if args.corrections else routing.dispatch
+                print(json.dumps(dispatch(root, args.shot), indent=2))
             case "references":
                 from .references import collect
 
@@ -241,7 +251,7 @@ def main():
                         print("Final review", verdict, directory)
                     except (ValueError, KeyError, FileNotFoundError):
                         print("Final review stale. Re-export the film.")
-    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as error:
+    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
         sys.exit(f"studio: {error}")
 
 

@@ -27,16 +27,22 @@ def snapshot(root, only=None):
     ids = [scene["id"] for scene in scenes]
     require([shot["id"] for shot in shots] == ids, "Match shots.json to the approved scene order")
     require(only is None or (only and set(only) <= set(ids)), "Unknown visual review shot")
+    excluded = [(root / directory).resolve() for directory in ("references", "visual-review")]
+    reference_hashes = {source["clip_sha256"] for record in inputs["references"].values()
+                        for source in record["sources"].values()}
     items = {}
     for scene, shot in zip(scenes, shots):
         sid = scene["id"]
         if only and sid not in only:
             continue
         check_asset(root, shot, True)
-        clip = checksum(local(root, shot["file"]))
+        path = local(root, shot["file"])
+        require(not any(path.is_relative_to(parent) for parent in excluded),
+                f"{sid} review and reference assets cannot be final shots")
+        clip = checksum(path)
         sources = inputs["references"][sid]["sources"]
         section = sections[scene["section"]]
-        require(all(source["clip_sha256"] != clip for source in sources.values()),
+        require(clip not in reference_hashes,
                 f"{sid} reference footage cannot be the finished shot")
         items[sid] = {
             "scene": scene,
@@ -236,7 +242,8 @@ def inspect_row(sid, item, row, rechecks, observations):
     return fixes
 
 
-def evaluate(folder, packet):
+def assess(folder, packet, prior_requests=()):
+    """Validate the bound reviewer form without changing the submitted state."""
     form = read(folder, "review")
     require(isinstance(form, dict) and form.get("version") == folder.name
             and form.get("reviewer") == REVIEWER and form.get("model") == MODEL,
@@ -244,8 +251,7 @@ def evaluate(folder, packet):
     rows = form.get("scenes")
     items = packet["inputs"]["items"]
     require(isinstance(rows, dict) and rows.keys() == items.keys(), "Review the exact shot set")
-    prior = read(folder, "result") if (folder / "result.json").exists() else {}
-    requests = {issue["id"]: issue for issue in prior.get("requests", [])}
+    requests = {issue["id"]: issue for issue in prior_requests}
     pending = {sid: "Awaiting render" for sid in packet["inputs"]["ids"] if sid not in items}
     observations = set()
     for sid, item in items.items():
@@ -261,11 +267,16 @@ def evaluate(folder, packet):
                      "end": item["scene"]["end"]}
             require(requests.setdefault(request_id, issue) == issue,
                     f"Do not overwrite submitted correction {request_id}")
-    state = {"version": folder.name, "review": digest(form), "pending": pending,
-             "requests": list(requests.values()),
-             "status": "returned" if requests else "pending" if pending else "approved"}
+    return {"version": folder.name, "review": digest(form), "pending": pending,
+            "requests": list(requests.values()),
+            "status": "returned" if requests else "pending" if pending else "approved"}
+
+
+def evaluate(folder, packet):
+    prior = read(folder, "result") if (folder / "result.json").exists() else {}
+    state = assess(folder, packet, prior.get("requests", []))
     save(folder / "result.json", state)
-    sheet(folder / "corrections.csv", COLUMNS, [[r[k] for k in COLUMNS] for r in requests.values()])
+    sheet(folder / "corrections.csv", COLUMNS, [[r[k] for k in COLUMNS] for r in state["requests"]])
     return state
 
 
@@ -286,6 +297,7 @@ def clearance(root, *, submit=False):
     require(result["version"] == folder.name and result["status"] == "approved"
             and not result["pending"] and not result["requests"]
             and set(inputs["ids"]) == set(inputs["items"])
-            and result["review"] == digest(read(folder, "review")),
+            and result["review"] == digest(read(folder, "review"))
+            and result == assess(folder, packet),
             "Picture blocked. Independent visual approval missing, returned or changed.")
     return digest(result)

@@ -54,6 +54,7 @@ class Project(unittest.TestCase):
                                  **{key: "Fixture " + key for key in references.LOOK})
             scene["look"]["studies"] = [
                 {"choice": i, "media": media, "from_s": 0, "to_s": 2,
+                 "anchor_s": 0.5, "anchor_frame": 12,
                  "evidence": [{"at_s": t, "visible": f"Fixture observation {t}"}
                               for t in (0, 0.5, 1.5)],
                  "observed": "Fixture visible movement", "fit": "Fixture scene fit",

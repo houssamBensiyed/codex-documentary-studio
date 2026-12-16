@@ -90,8 +90,19 @@ def mark(scene, section):
     require(isinstance(terms, list) and 1 <= len(terms) <= 3 and
             all(isinstance(q, str) and 4 <= len(q.strip()) <= 120 for q in terms),
             f"{sid} needs 1–3 short reference_queries from the timed beat")
+    targets = {}
+    for i, choice in enumerate(scene["choices"]):
+        if "reference_query" not in choice:
+            continue
+        term = choice["reference_query"]
+        require(choice["category"] != "12" and isinstance(term, str)
+                and 4 <= len(term.strip()) <= 120,
+                f"{sid} choice {i} needs a short visual reference_query")
+        targets[str(i)] = term.strip()
     return {
-        "scene": sid, "section": section, "queries": terms,
+        "scene": sid, "section": section,
+        "queries": list(dict.fromkeys([*terms, *targets.values()])),
+        "choice_queries": targets,
         "claim": scene["information"], "purpose": scene["narrative"],
         "mode": scene["mode"], "range": [scene["start"], scene["end"]],
         "cues": [[c["category"], c["technique"], c["cue"], c["at"], c["how"]]
@@ -194,6 +205,7 @@ def verify(root, scenes, story):
                   if choice["category"] != "12"}
         covered = set()
         sources = {}
+        frames = round(scene["end"] * 24) - round(scene["start"] * 24)
         for study in studies:
             require(isinstance(study, dict), f"{sid} invalid reference study")
             index = study.get("choice")
@@ -206,9 +218,17 @@ def verify(root, scenes, story):
             require(source and digest(source["stream"]) == key and MEDIA.fullmatch(source["stream"])
                     and set(source["queries"]).intersection(m["queries"]),
                     f"{sid} study must use a decoded reference from this scene")
+            query = m["choice_queries"].get(str(index))
+            require(not query or query in source["queries"],
+                    f"{sid} choice {index} needs a reference from its own query")
             start, end = study.get("from_s"), study.get("to_s")
             require(number(start) and number(end) and 0 <= start < end <= source["samples"] / 6,
                     f"{sid} invalid reference study time range")
+            anchor, frame = study.get("anchor_s"), study.get("anchor_frame")
+            require(number(anchor) and start <= anchor < end,
+                    f"{sid} choice {index} anchor_s must fall inside the reference study")
+            require(type(frame) is int and 0 <= frame < frames,
+                    f"{sid} choice {index} anchor_frame must be a local shot frame")
             details(study, sid + " reference study", "observed", "fit", "transfer", "do_not_copy")
             evidence = study.get("evidence")
             require(isinstance(evidence, list) and len(evidence) >= 3,
@@ -221,12 +241,17 @@ def verify(root, scenes, story):
                 times.append(t)
             require(all(a < b for a, b in zip(times, times[1:])),
                     f"{sid} reference evidence times must increase")
+            require(len({" ".join(row["visible"].casefold().split()) for row in evidence}) >= 3,
+                    f"{sid} needs three distinct observations of the visual change")
             clip = source.get("clip")
             require(clip in (f"references/samples/{key}.mp4", f"references/samples/{key}.ts"),
                     f"{sid} missing local moving reference; collect again")
-            sources[key] = {**source, "clip_sha256": checksum(root / clip),
-                            "board": checksum(root / "references/samples" / (key + ".jpg"))}
+            if key not in sources:
+                sources[key] = {**source, "clip_sha256": checksum(root / clip),
+                                "board": checksum(root / "references/samples" / (key + ".jpg"))}
         require(needed == covered, f"{sid} missing reference studies for visual choices {sorted(needed - covered)}")
         require(media in sources, f"{sid} primary reference must be used in a visual study")
+        require(any(study["media"] == media and study["from_s"] <= at < study["to_s"]
+                    for study in studies), f"{sid} primary sample time must be inside a selected study")
         selected[sid] = {"primary": media, "sources": sources, "studies": studies}
     return selected

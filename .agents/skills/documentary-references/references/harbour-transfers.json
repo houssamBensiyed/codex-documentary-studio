@@ -1,0 +1,294 @@
+[
+  {
+    "scene": "V01",
+    "technique": "3D reconstructions",
+    "pin": "https://www.pinterest.com/pin/e1_AfqPShye4t9LgeZ_9rRNDGMkxNd8EqEd2P2XvveEa56rdlMn118s/",
+    "query": "3D desk animation blender",
+    "ref": "R355",
+    "choice": 0,
+    "media": "28d2e292f324fa19b14d927c9565d9645ac4569afc34c61863de79bdcc1f658a",
+    "from_s": 0,
+    "to_s": 4.4,
+    "anchor_s": 2,
+    "anchor_frame": 78,
+    "observed": "The boundary of a projected light patch shifts across fixed furniture.",
+    "evidence": [
+      {
+        "at_s": 0,
+        "visible": "A bright wall edge is near x310 in a 360 px frame."
+      },
+      {
+        "at_s": 2,
+        "visible": "The edge moves to about x275. A diagonal appears behind the desk."
+      },
+      {
+        "at_s": 4,
+        "visible": "The edge is near x200. Light grazes the lower right of the panel."
+      }
+    ],
+    "fit": "The changing overlap of a real cast shadow, raised lip and paper establishes a tabletop.",
+    "transfer": "motion_3d sets a dark blue-green pad, paper in contact, ledger behind left and pen behind right. lighting_3d uses a warm upper-left directional key, two oblique casters and cool fill. Compare the cast boundary at 2 s with local f78. Keep ink legible while the edge moves independently of the projected paper.",
+    "do_not_copy": "Omit the room arrangement and colored wall panel. Never reproduce the source texture."
+  },
+  {
+    "scene": "V01",
+    "technique": "Rack focus",
+    "pin": "https://www.pinterest.com/pin/e1_AfqPShzkEeuIiM3gJAKnxZBTCyiL2wogQRszXhk6xFdKSBQ9fvi0/",
+    "query": "cinematic book page macro lighting",
+    "ref": "R235",
+    "choice": 1,
+    "media": "afc98601d71a0a23a7d66eb731fb26811e74d6e94d6d1ad4b8f95dc28bebc1e8",
+    "from_s": 8.5,
+    "to_s": 10.5,
+    "anchor_s": 10.4,
+    "anchor_frame": 78,
+    "observed": "A continuous tabletop shot changes which depth plane carries sharp detail.",
+    "evidence": [
+      {
+        "at_s": 8.867,
+        "visible": "Hand and scattered foreground pieces are sharp."
+      },
+      {
+        "at_s": 9.767,
+        "visible": "The hand lifts and the small yellow object beyond it appears soft."
+      },
+      {
+        "at_s": 10.1,
+        "visible": "Edges on the rear object become distinct."
+      },
+      {
+        "at_s": 10.4,
+        "visible": "The yellow object is clear and the nearer pieces are soft."
+      }
+    ],
+    "fit": "The transfer can isolate a stationary clue as the narration names it. R333 cuts wide before a continuous transfer can be verified.",
+    "transfer": "camera_3d starts low, with the near desk lip sharp and lower print hidden. Raise toward an overhead view at 36 degrees vertical field of view. Move focus to the stock by f78 and keep the type sharp until f239. At f190 verify a level paper edge. Check the rim and print in the same frames.",
+    "do_not_copy": "No hand, toy, on-screen instruction or cut to a second camera."
+  },
+  {
+    "scene": "V01",
+    "technique": "Unanswered questions",
+    "pin": "https://www.pinterest.com/pin/e1_AfqPShwLrLMaWHU_Ze6250n13eHqurvzMWHJoLOpf27hh6wR0oCL/",
+    "query": "documentary evidence files motion graphics",
+    "ref": "R249",
+    "choice": 2,
+    "media": "29a228f0d999799d7451926349d61e0026056cf56d79c02aab61b0828d8faed7",
+    "from_s": 0.4,
+    "to_s": 3.6,
+    "anchor_s": 3.233,
+    "anchor_frame": 168,
+    "observed": "A small object gives way to a circled detail and a negative finding.",
+    "evidence": [
+      {
+        "at_s": 0.5,
+        "visible": "Fingers cover part of a small slip on a map."
+      },
+      {
+        "at_s": 1.067,
+        "visible": "The slip is raised in front of the window."
+      },
+      {
+        "at_s": 2.2,
+        "visible": "A heavy circle encloses a printed landmark."
+      },
+      {
+        "at_s": 3.233,
+        "visible": "The words NOT HERE appear above the circled mark."
+      }
+    ],
+    "fit": "The insert raises a question about location. In the hypothetical film neither a journey nor a negative finding is established.",
+    "transfer": "Treat the source text beat as the moment to withhold an answer. At f168 keep the ticket alone in focus. Hold the overhead view f190–239 without adding a portrait, name, route or verification mark. Muted, no individual can be identified.",
+    "do_not_copy": "Do not import the negative finding, landmark, map, annotations or implied suspect."
+  },
+  {
+    "scene": "V02",
+    "technique": "Match cut",
+    "pin": "https://www.pinterest.com/pin/e1_AfqPShzmuqoAHjZyMEXP1gTOOImU_G90Evrcr7N4uP0R5SfGx-Wb/",
+    "query": "match cut paper transition motion design",
+    "ref": "T003",
+    "choice": 0,
+    "media": "826621fbfeb77aadcc2f4e673ea54d57c952ca6012d284a7128a1bb606af9bc9",
+    "from_s": 0,
+    "to_s": 0.24,
+    "anchor_s": 0.067,
+    "anchor_frame": 0,
+    "observed": "The central doorway survives repeated changes of subject and surround.",
+    "evidence": [
+      {
+        "at_s": 0,
+        "visible": "A pale blue door is centered."
+      },
+      {
+        "at_s": 0.067,
+        "visible": "A black door occupies the same axis."
+      },
+      {
+        "at_s": 0.1,
+        "visible": "A dark blue doorway replaces it."
+      },
+      {
+        "at_s": 0.167,
+        "visible": "A brighter blue door appears against foliage."
+      }
+    ],
+    "fit": "The shared silhouette lets a physical prop become a graphic without asking the eye to find it again.",
+    "transfer": "frame_2d aligns the original ticket to the last 3D frame, x375–1544 and y261–818. Cut on the registered edge at local f0. motion_2d holds the scale briefly, then reduces the width from 1170 to 390 px over f10–50 and parks the ticket at (125,120) in chart space.",
+    "do_not_copy": "Omit the photographed doors and rapid cutting cadence."
+  },
+  {
+    "scene": "V02",
+    "technique": "Route animation",
+    "pin": "https://www.pinterest.com/pin/e1_AfqPShzOH5nlJBL5Bu7hCtCaVv9EdI0HgVkX33MTO8w1kGneHLIG/",
+    "query": "travel map animation route",
+    "ref": "R189",
+    "choice": 1,
+    "media": "f67b306f716cf90c8f230bbad70f7a7bf08a2da62dad54b16fc756fa31116458",
+    "from_s": 0,
+    "to_s": 3.6,
+    "anchor_s": 3.125,
+    "anchor_frame": 158,
+    "observed": "The route is built from a landmark, a name, a broken trace and a new endpoint.",
+    "evidence": [
+      {
+        "at_s": 0,
+        "visible": "A red oval sits on an oblique map."
+      },
+      {
+        "at_s": 0.833,
+        "visible": "A raised pin has a place name."
+      },
+      {
+        "at_s": 1.833,
+        "visible": "Short black dashes leave the marker."
+      },
+      {
+        "at_s": 2.5,
+        "visible": "The broken line extends as the map turns."
+      },
+      {
+        "at_s": 3.125,
+        "visible": "A second red dot appears."
+      },
+      {
+        "at_s": 3.333,
+        "visible": "A tall pin rises from the second dot."
+      }
+    ],
+    "fit": "The line communicates an intended connection. A separate qualification keeps the voyage hypothetical.",
+    "transfer": "motion_2d establishes Planned route before movement. Set chart-space p(t)=(288+1272t,590+95sin(πt)). Sample cumulative length. For u=smoothstep(96,164,f), drive the hull and trace to 0.858u of total length. Extend only the last dashes as the vessel berths. Start the arrival ring near f158 at (1560,590), radius 25 px. Check for visible water between bow and ring and a readable label below it.",
+    "do_not_copy": "No measured itinerary, GPS track, source map, passenger, identifiable ferry service or travel claim."
+  },
+  {
+    "scene": "V02",
+    "technique": "Question cards",
+    "pin": "https://www.pinterest.com/pin/e1_AfqPShzyEX3GWsLD5UcrW1eOxmfadWjCKbYTHB9PHhV0-YSHxpWw/",
+    "query": "kinetic typography question reveal motion graphics",
+    "ref": "T023",
+    "choice": 2,
+    "media": "0c632ec070f86ee7818f2ef3a78896b512120c3b87e3551138edf8ad48003912",
+    "from_s": 0,
+    "to_s": 2.8,
+    "anchor_s": 1.24,
+    "anchor_frame": 197,
+    "observed": "A complete question remains readable after its initial kinetic build.",
+    "evidence": [
+      {
+        "at_s": 0.24,
+        "visible": "A dark bar begins extending."
+      },
+      {
+        "at_s": 0.44,
+        "visible": "White letters enter the bar."
+      },
+      {
+        "at_s": 0.8,
+        "visible": "The first line is complete."
+      },
+      {
+        "at_s": 1.24,
+        "visible": "Both lines and the question mark are visible."
+      },
+      {
+        "at_s": 2.48,
+        "visible": "The complete question still holds."
+      }
+    ],
+    "fit": "The question must be read as a unit and outlast the visual event it challenges.",
+    "transfer": "frame_2d reserves the lower third above captions. motion_2d fades the complete italic Who boarded? at (650,818), 100 px, f182–197. Extend a 2 px rule beneath it at y890. Keep both through the next cut at the same coordinates and fade over the first 28 frames of V03.",
+    "do_not_copy": "Leave out the source message, letter-by-letter treatment, colored plates and typography."
+  },
+  {
+    "scene": "V03",
+    "technique": "Evidence comparison",
+    "pin": "https://www.pinterest.com/pin/e1_AfqPShxpcdHG8q703m3Jj3I2JCI0DXZyacCJjorxs1_-nRO4RA/",
+    "query": "document comparison motion graphics",
+    "ref": "R122",
+    "choice": 0,
+    "media": "345996142449ac210932232e972bb0a68d7257d3411cff35fb5f0d1cd8141ba3",
+    "from_s": 1.8,
+    "to_s": 4.25,
+    "anchor_s": 2.67,
+    "anchor_frame": 83,
+    "observed": "An initial comparison stays in place while a second representation takes shape alongside it.",
+    "evidence": [
+      {
+        "at_s": 2,
+        "visible": "Three bars stand at the left."
+      },
+      {
+        "at_s": 2.67,
+        "visible": "A pale empty ring appears to their right."
+      },
+      {
+        "at_s": 4,
+        "visible": "The ring is colored in while the bars remain."
+      }
+    ],
+    "fit": "Holding one claim steady lets the viewer contrast the record of purchase with the missing evidence of boarding.",
+    "transfer": "frame_2d lays two 1440 × 275 px paper strips at x240 with top edges at y315 and 625. motion_2d brings them in over f0–28 and f55–83. After each stops, show its heading in 32 px, then the left entry at x350. Hold Purchase at x1040 while Boarding? appears below. Compare the second empty space at f83 before its answer appears.",
+    "do_not_copy": "No percentages, filled ring, numerical certainty or manufactured archival document."
+  },
+  {
+    "scene": "V03",
+    "technique": "Gradual revelation",
+    "pin": "https://www.pinterest.com/pin/e1_AfqPShwOnWzUA0w9qUqrIA2aTFuwfi2Ws10DQ6MwJxTv4cFCsvDdVw/",
+    "query": "paper receipt animation motion graphics",
+    "ref": "R256",
+    "choice": 1,
+    "media": "d7f38135551af607dd02cdc03d334dcac7bfd8558dfec0ea4256f3b93c372bd1",
+    "from_s": 0,
+    "to_s": 3,
+    "anchor_s": 2.8,
+    "anchor_frame": 180,
+    "observed": "The feed alternates motion and pauses that expose successive blocks of printing.",
+    "evidence": [
+      {
+        "at_s": 0,
+        "visible": "A heading sits above an illustration."
+      },
+      {
+        "at_s": 0.333,
+        "visible": "The heading moves up toward the slot."
+      },
+      {
+        "at_s": 0.7,
+        "visible": "New type and a separator are visible above it."
+      },
+      {
+        "at_s": 1.533,
+        "visible": "A complete new block sits above the earlier heading."
+      },
+      {
+        "at_s": 1.833,
+        "visible": "That block holds at about the same height."
+      },
+      {
+        "at_s": 2.8,
+        "visible": "More text appears at the top of the sheet."
+      }
+    ],
+    "fit": "The final possibility needs its own reading interval. A partial phrase could look like a document has been found.",
+    "transfer": "motion_2d keeps the second right-hand field empty until f166. Bring up the entire 57 px italic Passenger list? and its gold highlight together over f166–180. Hold full contrast through f239. finishing_editor checks encoded frames 660 and 719 against the same background.",
+    "do_not_copy": "No printer recoil, original text, simulated list, certification stamp or fade over the last reading hold."
+  }
+]

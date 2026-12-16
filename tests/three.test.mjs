@@ -105,3 +105,46 @@ test('Material grain is deterministic and lettering requires a real parent',()=>
   plan.materials.paper.grain=3;
   assert.throws(()=>buildSet(plan,240),/grain/);
 });
+
+test('Paper planes have an explicit XY size and face forward', () => {
+  const plan = {materials:{paper:{color:'#ffffff'}}, objects:[
+    {name:'stock',shape:'box',size:[2,3,0.02],material:'paper',position:[0,0,0]},
+    {name:'art',parent:'stock',shape:'plane',size:[2,3,0],material:'paper',position:[0,0,0.011]}
+  ], textures:{art:'art.png'}};
+  const set = buildSet(plan,24);
+  const art = set.scene.getObjectByName('art');
+  assert.equal(art.geometry.parameters.width,2);
+  assert.equal(art.geometry.parameters.height,3);
+  assert.equal(art.geometry.attributes.normal.getZ(0),1);
+  assert.throws(()=>buildSet({...plan,objects:[plan.objects[0],{...plan.objects[1],size:[2,3,1]}]},24));
+});
+
+test('Implicit focus tracks off-axis movement and camera up is deterministic', () => {
+  const camera = new THREE.PerspectiveCamera();
+  const uniforms = Object.fromEntries(['focus','aperture','maxblur'].map(k=>[k,{value:0}]));
+  const apply = cameraTrack([
+    {frame:0,position:[-2,1,2],look:[0,0,0],fov:40,linear:true},
+    {frame:10,position:[2,1,2],look:[0,0,0],fov:40}
+  ],[0,0,-1]);
+  apply(camera,uniforms,5);
+  assert.ok(Math.abs(uniforms.focus.value-Math.sqrt(5))<1e-10);
+  const q = camera.quaternion.clone();
+  apply(camera,uniforms,10); apply(camera,uniforms,5);
+  assert.ok(q.angleTo(camera.quaternion)<1e-7);
+  assert.throws(()=>cameraTrack([{frame:0,position:[0,1,0],look:[0,0,0],fov:40}],[0,0,0]));
+});
+
+test('Light position and target tracks seek absolutely and reject invalid paths', () => {
+  const settings={exposure:1,lights:[{type:'spot',color:'#ffffff',intensity:1,position:[0,2,2],target:[0,0,0],keys:[
+    {frame:0,intensity:1}, {frame:10,intensity:2,position:[2,2,2],target:[1,0,0]}
+  ]}]};
+  const lamps=placeLights(new THREE.Scene(),settings);
+  const apply=lightTrack(lamps,settings,11);
+  apply(5); const position=lamps[0].position.clone(), target=lamps[0].target.position.clone();
+  apply(10); apply(0); apply(5);
+  assert.ok(position.equals(lamps[0].position)); assert.ok(target.equals(lamps[0].target.position));
+  const bad = structuredClone(settings); bad.lights[0].keys[1].position=[NaN,0,0];
+  assert.throws(()=>lightTrack(lamps,bad,11));
+  bad.lights[0].keys[1].position=[1,0,0];
+  assert.throws(()=>lightTrack(lamps,bad,11));
+});

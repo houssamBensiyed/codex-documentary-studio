@@ -31,6 +31,11 @@ function grainMap(strength) {
 
 function solid(spec) {
   const [x,y,z] = triple(spec.size, spec.name).toArray();
+  // Plane lies in local XY, front facing +Z; size is [width,height,0].
+  if (spec.shape === 'plane') {
+    if (x <= 0 || y <= 0 || z !== 0) throw new Error('Plane size must be [width,height,0]');
+    return new THREE.PlaneGeometry(x,y);
+  }
   if (Math.min(x,y,z) <= 0) throw new Error('Positive dimensions required for '+spec.name);
   if (spec.shape === 'cylinder') return new THREE.CylinderGeometry(x, z, y, 48);
   if (spec.shape !== 'box') throw new Error('Unsupported solid '+spec.shape);

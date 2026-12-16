@@ -28,7 +28,8 @@ export async function stage({ scenePlan, lighting, cameraPlan, disclosure, textu
     if (!mesh?.isMesh || Array.isArray(mesh.material)) throw new Error('Texture needs one named mesh: '+name);
     const texture = await new THREE.TextureLoader().loadAsync(url);
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.flipY = false;
+    texture.flipY = !scenePlan.file;
+    texture.anisotropy = Math.min(8,renderer.capabilities.getMaxAnisotropy());
     mesh.material = mesh.material.clone();
     mesh.material.map = texture;
     mesh.material.alphaTest = 0.35;
@@ -75,7 +76,7 @@ export async function stage({ scenePlan, lighting, cameraPlan, disclosure, textu
     pmrem.dispose();
   }
   const camera = new THREE.PerspectiveCamera(40,16/9,0.01,1000);
-  const apply = cameraTrack(cameraPlan.keys);
+  const apply = cameraTrack(cameraPlan.keys, cameraPlan.up);
   const composer = new EffectComposer(renderer);
   // The composer renders into offscreen targets. Canvas antialias alone has no effect there.
   composer.renderTarget1.samples = composer.renderTarget2.samples = 4;

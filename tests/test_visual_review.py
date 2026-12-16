@@ -222,3 +222,32 @@ class VisualReview(Project):
         plan.save(folder / "manifest.json", packet)
         with self.assertRaisesRegex(ValueError, "manifest changed"):
             visual_review.clearance(self.root)
+
+    def test_exclude_review_files_and_other_scenes_reference_media(self):
+        for directory in ("references", "visual-review"):
+            path = self.root / directory / "comparison.mp4"
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(b"local proxy")
+            self.shots[1]["file"] = str(path.relative_to(self.root))
+            self.put("shots", self.shots)
+            with self.assertRaisesRegex(ValueError, "cannot be final"):
+                visual_review.prepare(self.root, ["V02"])
+        # Use a distinct source on another scene and refresh its approved binding.
+        source = self.get("techniques")[0]["look"]["media"]
+        (self.root / f"references/samples/{source}.mp4").write_bytes(b"borrowed")
+        self.approve_plan()
+        self.shots[1]["file"] = "shots/V02.mp4"
+        (self.root / self.shots[1]["file"]).write_bytes(b"borrowed")
+        self.put("shots", self.shots)
+        with self.assertRaisesRegex(ValueError, "reference footage"):
+            visual_review.prepare(self.root, ["V02"])
+
+    def test_changing_only_the_result_cannot_clear_a_pending_review(self):
+        folder = visual_review.prepare(self.root)
+        with self.assertRaisesRegex(ValueError, "blocked"):
+            visual_review.clearance(self.root, submit=True)
+        result = plan.read(folder, "result")
+        result.update(status="approved", pending={})
+        plan.save(folder / "result.json", result)
+        with self.assertRaisesRegex(ValueError, "blocked"):
+            visual_review.clearance(self.root)

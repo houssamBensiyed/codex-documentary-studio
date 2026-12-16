@@ -33,4 +33,6 @@ Watch the rendered move in sequence with adjacent cuts, speech, subtitles and di
 
 [Design sources and adaptations](../../../docs/design-sources.md)
 
+For a printed prop, attach the GPT Image artwork to a named surface in the same moving group. Use physical stock underneath. Check its top edge in the last 3D frame and register that edge on the first 2D frame. For a rising shot, choose a stable camera up vector before approaching vertical. Track the moving shadow against the subject separately from camera motion.
+
 Use the approved `look` from [documentary-references](../documentary-references/SKILL.md). Compare one proof without indirect light to the final [lighting and surface settings](../../../docs/motion.md#controlling-the-3d-finish). Check reflections in the actual metal, separation of foreground from midground and focus on physical lettering. Send illustrated texture requests to component_designer.

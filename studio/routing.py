@@ -96,3 +96,51 @@ def dispatch(root, only=None):
                 str(path.relative_to(root))
             )
     return batches
+
+
+def dispatch_corrections(root, only=None):
+    """Build immutable worker briefs from a submitted, still-current return."""
+    from . import visual_review
+    from .plan import digest
+
+    folder, packet = visual_review.current(root)
+    inputs = packet["inputs"]
+    require(visual_review.snapshot(root, inputs["items"]) == inputs,
+            "Stale visual review. Run visual-review again.")
+    require((folder / "result.json").is_file(), "Submit visual-review before dispatching corrections")
+    result = read(folder, "result")
+    form = read(folder, "review")
+    require(result.get("version") == folder.name and result.get("status") == "returned"
+            and result.get("review") == digest(form), "Submitted visual review is changed or has no returns")
+    # Recompute from the reviewer form. The saved result alone cannot authorize work.
+    expected = visual_review.assess(folder, packet)["requests"]
+    submitted = result.get("requests")
+    require(expected and isinstance(submitted, list)
+            and sorted(map(digest, submitted)) == sorted(map(digest, expected)),
+            "Submitted correction requests changed")
+    if only:
+        require(set(only) <= {r["scene"] for r in expected}, "Shot has no returned corrections")
+    routes = profiles()
+    batches = {}
+    # Include a content digest so a later submitted return never overwrites an earlier handoff.
+    output = root / "out" / "dispatch" / "corrections" / folder.name / digest(result)
+    grouped = {}
+    for issue in expected:
+        if only and issue["scene"] not in only:
+            continue
+        grouped.setdefault((issue["worker"], issue["scene"]), []).append(issue)
+    for (role, sid), issues in grouped.items():
+        item = inputs["items"][sid]
+        brief = {"visual_review": folder.name, "review_digest": result["review"],
+                 "result_digest": digest(result), "scene": item["scene"],
+                 "section": item["section"], "voice": item["voice"],
+                 "sources": item["sources"], "studies": item["scene"]["look"]["studies"],
+                 "rejected_render": {**item["shot"], "sha256": item["sha256"],
+                                     "frames": item["frames"]}, "requests": issues}
+        path = output / role / f"{sid}.json"
+        if path.exists():
+            require(read(path.parent, sid) == brief, "Existing correction brief changed")
+        else:
+            save(path, brief)
+        batches.setdefault(role, {**routes[role], "briefs": []})["briefs"].append(str(path.relative_to(root)))
+    return batches

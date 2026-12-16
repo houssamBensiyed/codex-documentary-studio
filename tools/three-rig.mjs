@@ -59,7 +59,10 @@ export function placeLights(scene, settings) {
   });
 }
 
-export function cameraTrack(keys) {
+export function cameraTrack(keys, up = [0,1,0]) {
+  const cameraUp = vector(up);
+  if (cameraUp.lengthSq() < 1e-12) throw new Error('Invalid camera up');
+  cameraUp.normalize();
   if (!keys?.length || keys[0].frame !== 0) throw new Error('Begin at frame zero');
   const poses = keys.map((key, i) => {
     if (!Number.isInteger(key.frame) || (i && key.frame <= keys[i-1].frame)) throw new Error('Unordered frames');
@@ -71,7 +74,7 @@ export function cameraTrack(keys) {
     const maxblur = key.maxblur ?? 0.006;
     if (![focus,key.fov,aperture,maxblur].every(Number.isFinite) || !(focus > 0 && key.fov > 5 &&
       key.fov < 130 && aperture >= 0 && maxblur >= 0 && maxblur <= 0.04)) throw new Error('Invalid lens or depth of field');
-    return {...key, position, look, focus, aperture, maxblur};
+    return {...key, position, look, focus, aperture, maxblur, implicitFocus:key.focus === undefined};
   });
   return function apply(camera, uniforms, frame) {
     const index = poses.findIndex(k => k.frame >= frame);
@@ -83,10 +86,14 @@ export function cameraTrack(keys) {
     camera.position.lerpVectors(a.position,b.position,u);
     const target = a.look.clone().lerp(b.look,u);
     if (camera.position.distanceTo(target) < 0.01) throw new Error('Camera crosses target');
+    camera.up.copy(cameraUp);
+    const direction = target.clone().sub(camera.position).normalize();
+    if (Math.abs(direction.dot(cameraUp)) > 0.999999) throw new Error('Camera up is parallel to view');
     camera.lookAt(target);
     camera.fov = mix('fov');
     camera.updateProjectionMatrix();
     for (const k of ['focus','aperture','maxblur']) uniforms[k].value = mix(k);
+    if (a.implicitFocus && b.implicitFocus) uniforms.focus.value = camera.position.distanceTo(target);
   };
 }
 
@@ -98,12 +105,27 @@ export function lightTrack(lamps, settings, frames) {
     if (!Array.isArray(keys) || keys[0]?.frame !== 0 || keys.some((k,j) =>
         !Number.isInteger(k.frame) || k.frame >= frames || (j && k.frame <= keys[j-1].frame) ||
         !Number.isFinite(k.intensity) || k.intensity < 0)) throw new Error('Invalid light keys');
+    const poses = keys.map(k => ({...k,
+      position: vector(k.position ?? spec.position),
+      target: lamps[i].target ? vector(k.target ?? spec.target) : null
+    }));
+    if (!lamps[i].target && keys.some(k => k.target !== undefined)) throw new Error('Light has no target');
+    for (let j=0; j<poses.length; j++) {
+      if (!poses[j].target) continue;
+      const a = poses[j].position.clone().sub(poses[j].target);
+      const b = j ? poses[j-1].position.clone().sub(poses[j-1].target) : a.clone();
+      const delta = a.clone().sub(b);
+      const t = delta.lengthSq() ? THREE.MathUtils.clamp(-b.dot(delta)/delta.lengthSq(),0,1) : 0;
+      if (b.addScaledVector(delta,t).lengthSq() < 1e-12) throw new Error('Light at target');
+    }
     return frame => {
-      const next = keys.findIndex(k => k.frame >= frame);
-      const j = next < 0 ? keys.length-1 : next;
-      const a = keys[Math.max(0,j-1)], b = keys[j];
+      const next = poses.findIndex(k => k.frame >= frame);
+      const j = next < 0 ? poses.length-1 : next;
+      const a = poses[Math.max(0,j-1)], b = poses[j];
       const u = a === b ? 1 : THREE.MathUtils.smoothstep(frame,a.frame,b.frame);
       lamps[i].intensity = THREE.MathUtils.lerp(a.intensity,b.intensity,u);
+      lamps[i].position.lerpVectors(a.position,b.position,u);
+      if (a.target) lamps[i].target.position.lerpVectors(a.target,b.target,u);
     };
   });
   return frame => tracks.forEach(apply => apply?.(frame));

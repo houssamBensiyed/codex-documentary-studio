@@ -58,7 +58,7 @@ Use a consecutive array of scenes spanning the film. Split at narration section 
 | `source_plan`, `disclosure` | Source or research locator, provenance and limits. Specify visible disclosure for reconstruction, AI media and any potentially misleading illustration. |
 | `incoming`, `outgoing` | Opening state, connection to adjoining shots and the last readable state. |
 | `choices` | One or more applications. Supply a visual treatment even when narrative and sound choices matter. |
-| `reference_queries`, `look` | Short public search terms and an executable shot plan. `look.studies` covers each non-audio choice with a compatible moving reference, exact source time range, three timed visible observations, scene fit, transfer to output frames and controls, and elements to exclude. See the reference skill for the schema. |
+| `reference_queries`, `look` | Short public search terms and an executable shot plan. `look.studies` covers each non-audio choice with a compatible moving reference, exact source time range, three timed visible observations, source anchor_s and corresponding local anchor_frame, scene fit, transfer to output frames and controls, and elements to exclude. A visual choice with its own reference_query requires a result from that search. See the reference skill for the schema. |
 | `alternative` | A different `technique`, its `category` and a `why` explaining the tradeoff. The category can be the same. |
 | `acceptance` | Describe a specific visible test including the cue frame and final hold. This follows the assignment into independent review. |
 | `spatial` | Required only for mode `3d`. Supply the six fields below. |

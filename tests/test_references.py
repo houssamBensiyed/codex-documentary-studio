@@ -8,7 +8,10 @@ from studio import direction, plan, references, routing
 class References(Project):
     def test_collection_uses_only_marked_queries_and_cached_motion(self):
         preview = references.collect(self.root, only=["V02"])
-        self.assertEqual(preview["queries"], self.get("techniques")[1]["reference_queries"])
+        marked = self.get("techniques")[1]
+        self.assertEqual(preview["queries"], list(dict.fromkeys(
+            [*marked["reference_queries"], *(c["reference_query"] for c in marked["choices"])]
+        )))
         pin = {"id": "123", "videoUrl": "https://v1.pinimg.com/videos/demo.mp4",
                "sourceQueries": preview["queries"]}
         unrelated = {**pin, "id": "456", "sourceQueries": ["desk"]}
@@ -85,3 +88,68 @@ class References(Project):
         (self.root / "references/samples" / (media + ".mp4")).write_bytes(b"different")
         with self.assertRaisesRegex(ValueError, "stale"):
             plan.locked(self.root, "techniques")
+
+    def test_comparison_anchors_are_inside_their_own_clips(self):
+        scenes = self.get("techniques")
+        study = scenes[1]["look"]["studies"][0]
+        story = self.get("film")
+        for key, value in (("anchor_s", -0.01), ("anchor_s", 2), ("anchor_s", True),
+                           ("anchor_frame", 240), ("anchor_frame", 0.5), ("anchor_frame", None)):
+            with self.subTest(key=key, value=value), mock.patch.dict(study, {key: value}):
+                with self.assertRaisesRegex(ValueError, key):
+                    references.verify(self.root, scenes, story)
+        study.update(anchor_s=0, anchor_frame=239)
+        references.verify(self.root, scenes, story)
+
+    def test_precise_technique_query_cannot_borrow_another_result(self):
+        scene = self.get("techniques")[1]
+        scene["choices"][0]["reference_query"] = "paper match cut"
+        story = self.get("film")
+        mark = references.mark(scene, story["sections"][1])
+        self.assertEqual(mark["choice_queries"]["0"], "paper match cut")
+        self.assertIn("paper match cut", mark["queries"])
+        batch = self.get("references/V02")
+        batch["mark"] = plan.digest(mark)
+        self.put("references/V02", batch)
+        with self.assertRaisesRegex(ValueError, "own query"):
+            references.verify(self.root, [scene], story)
+        item = batch["candidates"][scene["look"]["media"]]
+        item["queries"].append("paper match cut")
+        self.put("references/V02", batch)
+        references.verify(self.root, [scene], story)
+        scene["choices"][0]["reference_query"] = "   "
+        with self.assertRaisesRegex(ValueError, "reference_query"):
+            references.mark(scene, story["sections"][1])
+
+    def test_worked_transfers_match_marked_techniques_and_intervals(self):
+        from test_studio import REPO
+        from studio.compare import timing
+
+        studies = plan.read(REPO, ".agents/skills/documentary-references/references/harbour-transfers")
+        expected = {(s["id"], i): c for s in self.get("techniques")
+                    for i, c in enumerate(s["choices"]) if c["category"] != "12"}
+        for study in studies:
+            choice = expected.pop((study["scene"], study["choice"]))
+            self.assertEqual(choice["technique"], study["technique"])
+            self.assertEqual(choice["reference_query"], study["query"])
+            self.assertRegex(study["media"], "^[a-f0-9]{64}$")
+            times = [state["at_s"] for state in study["evidence"]]
+            self.assertGreaterEqual(len(times), 3)
+            self.assertEqual(sorted(set(times)), times)
+            self.assertTrue(study["from_s"] <= times[0] < times[-1] < study["to_s"])
+            timing({"frames": 240}, study)
+        self.assertFalse(expected)
+
+    def test_primary_sample_and_three_observations_describe_the_selected_interval(self):
+        scene = self.get("techniques")[0]
+        story = self.get("film")
+        for study in scene["look"]["studies"]:
+            study["to_s"] = 1.75
+        scene["look"]["sample_s"] = 1.8
+        with self.assertRaisesRegex(ValueError, "primary sample time"):
+            references.verify(self.root, [scene], story)
+        scene["look"]["sample_s"] = 1
+        observations = scene["look"]["studies"][0]["evidence"]
+        observations[0]["visible"] = observations[1]["visible"].upper()
+        with self.assertRaisesRegex(ValueError, "distinct observations"):
+            references.verify(self.root, [scene], story)

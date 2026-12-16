@@ -8,6 +8,8 @@ The [indexed observations](harbour.csv) are specific to the [three fictional bea
 | V02 · Trace the intended route | 35 | 0.52% | 23.46% | 134 | 9.59% |
 | V03 · Compare the two claims | 41 | 0.24% | 35.76% | 158 | 11.22% |
 
+The [eight timed transfers](harbour-transfers.json) combine the original pool with a follow-up Apify search. That separate search returned 51 video candidates and supplied T003 and T023. R235 came from the original pool after a closer focus check. These additions are outside the counts in the table. The [revision notes](comparison.md#revised-demonstration) show what changed after comparison.
+
 ## What transfers
 
 **V01, “a ticket.”** In R355, from 0 to about 4.5 seconds the lit wall patch shifts past a blue panel and the floor shadows change direction around a centred desk. The light moves faster than the furniture. A single warm practical remains visible on the left. R250 places broken light over actual paper. R371 separates the book edge from its dim surround with a local warm source. The useful depth cue is differential motion of an obstruction, print and far edge. A free-floating glossy ticket loses the very question of where the ticket was left. Use the [worked light plan](../../../../examples/harbour/shots/V01.lights.json) with a real occluding bar. At the start the camera ray meets the lip. At frame 78 the word is sharp, the moving paper is supported and the shadow misses the central letters. Compare a close crop of the brass and the paper. Reduce the edge light if both look like chrome.
